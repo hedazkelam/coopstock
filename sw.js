@@ -1,4 +1,4 @@
-const CACHE_NAME = 'coopstock-pwa-v7.3.6';
+const CACHE_NAME = 'coopstock-pwa-v7.4.0';
 const APP_SHELL = [
   './',
   './index.html',
