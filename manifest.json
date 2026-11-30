@@ -2,7 +2,7 @@
   "id": "./?app=coopstock",
   "name": "CoopStock",
   "short_name": "CoopStock",
-  "description": "مدیریت هوشمند انبار تخم‌مرغ، مالی، رانندگان، خریداران و گزارش‌گیری آفلاین",
+  "description": "انبارداری هوشمند تخم‌مرغ، مالی و رانندگان",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
