@@ -17,6 +17,9 @@
           'dark-blue':'#070d19','dark-black':'#090a0d','dark-red':'#12080a',
           'dark-green':'#05130e','dark-yellow':'#120f06','dark-orange':'#140c07',
           'dark-obsidian':'#000000','dark-rose':'#241217',
+          'soft-slate':'#181c24','soft-charcoal':'#1b1d21','soft-rose':'#23191d',
+          'soft-sage':'#16211d','soft-sand':'#221f17','soft-mocha':'#231b16',
+          'soft-indigo':'#1a1b26','soft-plum':'#211822',
           'red':'#faf2f4','black':'#f3f5f8','black-light':'#f7f7f8','blue':'#f0f6ff',
           'green':'#effaf5','yellow':'#fbf8eb','orange':'#fcf4ee'
         };
@@ -34,8 +37,9 @@
           var rawLm = localStorage.getItem('md_v5_settings');
           if (rawLm) savedLogoMode = (JSON.parse(rawLm) || {}).headerLogoMode;
         }
+        var validLm = ['default','light','dark','pixelated','minimal','fancy','theme-mono','theme-gradient','multicolor'];
         document.documentElement.setAttribute('data-logo-mode',
-          (savedLogoMode === 'multicolor' || savedLogoMode === 'theme-gradient' || savedLogoMode === 'theme-mono') ? savedLogoMode : 'theme-mono'
+          validLm.indexOf(savedLogoMode) !== -1 ? savedLogoMode : 'default'
         );
         var savedScale = parseFloat(localStorage.getItem('coopstock_font_scale'));
         if (!isFinite(savedScale)) {
@@ -86,14 +90,14 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-maskable-192.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20115'%3E%3Cdefs%3E%3ClinearGradient%20id='cs-shell-base'%20gradientUnits='userSpaceOnUse'%20x1='25'%20y1='10'%20x2='88'%20y2='96'%3E%3Cstop%20offset='0%25'%20stop-color='%23EA3829'/%3E%3Cstop%20offset='32%25'%20stop-color='%23F59E0B'/%3E%3Cstop%20offset='62%25'%20stop-color='%23EAB308'/%3E%3Cstop%20offset='100%25'%20stop-color='%2310B981'/%3E%3C/linearGradient%3E%3CradialGradient%20id='cs-shell-gold'%20gradientUnits='userSpaceOnUse'%20cx='22'%20cy='56'%20r='38'%3E%3Cstop%20offset='0%25'%20stop-color='%23F59E0B'%20stop-opacity='0.92'/%3E%3Cstop%20offset='55%25'%20stop-color='%23FBBF24'%20stop-opacity='0.55'/%3E%3Cstop%20offset='100%25'%20stop-color='%23FBBF24'%20stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient%20id='cs-shell-red'%20gradientUnits='userSpaceOnUse'%20cx='50'%20cy='14'%20r='34'%3E%3Cstop%20offset='0%25'%20stop-color='%23E11D48'%20stop-opacity='0.95'/%3E%3Cstop%20offset='55%25'%20stop-color='%23EF4444'%20stop-opacity='0.65'/%3E%3Cstop%20offset='100%25'%20stop-color='%23F59E0B'%20stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient%20id='cs-shell-green'%20gradientUnits='userSpaceOnUse'%20cx='84'%20cy='74'%20r='46'%3E%3Cstop%20offset='0%25'%20stop-color='%23059669'%20stop-opacity='0.98'/%3E%3Cstop%20offset='45%25'%20stop-color='%2310B981'%20stop-opacity='0.85'/%3E%3Cstop%20offset='100%25'%20stop-color='%2310B981'%20stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient%20id='cs-yolk-grad'%20gradientUnits='userSpaceOnUse'%20x1='38'%20y1='56'%20x2='76'%20y2='94'%3E%3Cstop%20offset='0%25'%20stop-color='%23FBBF24'/%3E%3Cstop%20offset='55%25'%20stop-color='%23F59E0B'/%3E%3Cstop%20offset='100%25'%20stop-color='%23EA580C'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='cs-eye-grad'%20gradientUnits='userSpaceOnUse'%20x1='40'%20y1='33'%20x2='49'%20y2='42'%3E%3Cstop%20offset='0%25'%20stop-color='%23DC2626'/%3E%3Cstop%20offset='100%25'%20stop-color='%23EA580C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill-rule='evenodd'%20fill='url(%23cs-shell-base)'%20d='M48.4%206.3%20Q47.6%206.0%2042.4%2010.2%20Q37.1%2014.4%2034.8%2020.9%20Q32.5%2027.3%2029.5%2031.8%20Q26.5%2036.2%2020.9%2038.6%20Q15.3%2041.0%2012.4%2043.4%20Q9.5%2045.7%2013.9%2046.6%20Q18.3%2047.5%2019.7%2048.9%20Q21.1%2050.3%2020.2%2056.7%20Q19.3%2063.1%2019.6%2069.5%20Q20.0%2075.8%2021.7%2081.2%20Q23.4%2086.7%2026.1%2090.9%20Q28.8%2095.1%2035.0%20100.2%20Q41.1%20105.3%2045.7%20106.8%20Q50.3%20108.3%2055.1%20108.4%20Q59.9%20108.5%2066.8%20106.1%20Q73.8%20103.7%2078.5%2099.0%20Q83.3%2094.2%2086.3%2087.6%20Q89.3%2080.9%2089.8%2073.8%20Q90.2%2066.8%2088.3%2059.8%20Q86.5%2052.9%2082.7%2046.0%20Q78.9%2039.2%2074.5%2034.2%20Q70.1%2029.2%2065.8%2026.0%20Q61.5%2022.9%2062.4%2020.2%20Q63.3%2017.6%2060.9%2016.6%20Q58.5%2015.7%2059.0%2013.8%20Q59.6%2011.8%2054.8%2011.8%20Q49.9%2011.8%2049.5%209.2%20Q49.2%206.7%2048.4%206.3%20Z%20M43.2%2025.7%20Q45.7%2024.8%2048.7%2024.7%20Q51.7%2024.6%2054.0%2025.1%20Q56.4%2025.7%2061.4%2028.8%20Q66.4%2031.8%2072.2%2038.6%20Q78.0%2045.4%2081.5%2053.8%20Q85.1%2062.1%2085.4%2068.8%20Q85.8%2075.6%2083.6%2082.1%20Q81.4%2088.6%2077.3%2093.2%20Q73.3%2097.9%2068.1%20100.5%20Q62.9%20103.0%2056.6%20103.1%20Q50.3%20103.2%2044.3%20100.6%20Q38.3%2097.9%2033.8%2093.0%20Q29.2%2088.1%2026.8%2082.2%20Q24.4%2076.3%2024.0%2068.4%20Q23.7%2060.5%2025.9%2051.6%20Q28.1%2042.7%2031.1%2037.5%20Q34.1%2032.4%2037.5%2029.5%20Q40.8%2026.6%2043.2%2025.7%20Z'/%3E%3Cpath%20fill-rule='evenodd'%20fill='url(%23cs-shell-gold)'%20d='M48.4%206.3%20Q47.6%206.0%2042.4%2010.2%20Q37.1%2014.4%2034.8%2020.9%20Q32.5%2027.3%2029.5%2031.8%20Q26.5%2036.2%2020.9%2038.6%20Q15.3%2041.0%2012.4%2043.4%20Q9.5%2045.7%2013.9%2046.6%20Q18.3%2047.5%2019.7%2048.9%20Q21.1%2050.3%2020.2%2056.7%20Q19.3%2063.1%2019.6%2069.5%20Q20.0%2075.8%2021.7%2081.2%20Q23.4%2086.7%2026.1%2090.9%20Q28.8%2095.1%2035.0%20100.2%20Q41.1%20105.3%2045.7%20106.8%20Q50.3%20108.3%2055.1%20108.4%20Q59.9%20108.5%2066.8%20106.1%20Q73.8%20103.7%2078.5%2099.0%20Q83.3%2094.2%2086.3%2087.6%20Q89.3%2080.9%2089.8%2073.8%20Q90.2%2066.8%2088.3%2059.8%20Q86.5%2052.9%2082.7%2046.0%20Q78.9%2039.2%2074.5%2034.2%20Q70.1%2029.2%2065.8%2026.0%20Q61.5%2022.9%2062.4%2020.2%20Q63.3%2017.6%2060.9%2016.6%20Q58.5%2015.7%2059.0%2013.8%20Q59.6%2011.8%2054.8%2011.8%20Q49.9%2011.8%2049.5%209.2%20Q49.2%206.7%2048.4%206.3%20Z%20M43.2%2025.7%20Q45.7%2024.8%2048.7%2024.7%20Q51.7%2024.6%2054.0%2025.1%20Q56.4%2025.7%2061.4%2028.8%20Q66.4%2031.8%2072.2%2038.6%20Q78.0%2045.4%2081.5%2053.8%20Q85.1%2062.1%2085.4%2068.8%20Q85.8%2075.6%2083.6%2082.1%20Q81.4%2088.6%2077.3%2093.2%20Q73.3%2097.9%2068.1%20100.5%20Q62.9%20103.0%2056.6%20103.1%20Q50.3%20103.2%2044.3%20100.6%20Q38.3%2097.9%2033.8%2093.0%20Q29.2%2088.1%2026.8%2082.2%20Q24.4%2076.3%2024.0%2068.4%20Q23.7%2060.5%2025.9%2051.6%20Q28.1%2042.7%2031.1%2037.5%20Q34.1%2032.4%2037.5%2029.5%20Q40.8%2026.6%2043.2%2025.7%20Z'/%3E%3Cpath%20fill-rule='evenodd'%20fill='url(%23cs-shell-red)'%20d='M48.4%206.3%20Q47.6%206.0%2042.4%2010.2%20Q37.1%2014.4%2034.8%2020.9%20Q32.5%2027.3%2029.5%2031.8%20Q26.5%2036.2%2020.9%2038.6%20Q15.3%2041.0%2012.4%2043.4%20Q9.5%2045.7%2013.9%2046.6%20Q18.3%2047.5%2019.7%2048.9%20Q21.1%2050.3%2020.2%2056.7%20Q19.3%2063.1%2019.6%2069.5%20Q20.0%2075.8%2021.7%2081.2%20Q23.4%2086.7%2026.1%2090.9%20Q28.8%2095.1%2035.0%20100.2%20Q41.1%20105.3%2045.7%20106.8%20Q50.3%20108.3%2055.1%20108.4%20Q59.9%20108.5%2066.8%20106.1%20Q73.8%20103.7%2078.5%2099.0%20Q83.3%2094.2%2086.3%2087.6%20Q89.3%2080.9%2089.8%2073.8%20Q90.2%2066.8%2088.3%2059.8%20Q86.5%2052.9%2082.7%2046.0%20Q78.9%2039.2%2074.5%2034.2%20Q70.1%2029.2%2065.8%2026.0%20Q61.5%2022.9%2062.4%2020.2%20Q63.3%2017.6%2060.9%2016.6%20Q58.5%2015.7%2059.0%2013.8%20Q59.6%2011.8%2054.8%2011.8%20Q49.9%2011.8%2049.5%209.2%20Q49.2%206.7%2048.4%206.3%20Z%20M43.2%2025.7%20Q45.7%2024.8%2048.7%2024.7%20Q51.7%2024.6%2054.0%2025.1%20Q56.4%2025.7%2061.4%2028.8%20Q66.4%2031.8%2072.2%2038.6%20Q78.0%2045.4%2081.5%2053.8%20Q85.1%2062.1%2085.4%2068.8%20Q85.8%2075.6%2083.6%2082.1%20Q81.4%2088.6%2077.3%2093.2%20Q73.3%2097.9%2068.1%20100.5%20Q62.9%20103.0%2056.6%20103.1%20Q50.3%20103.2%2044.3%20100.6%20Q38.3%2097.9%2033.8%2093.0%20Q29.2%2088.1%2026.8%2082.2%20Q24.4%2076.3%2024.0%2068.4%20Q23.7%2060.5%2025.9%2051.6%20Q28.1%2042.7%2031.1%2037.5%20Q34.1%2032.4%2037.5%2029.5%20Q40.8%2026.6%2043.2%2025.7%20Z'/%3E%3Cpath%20fill-rule='evenodd'%20fill='url(%23cs-shell-green)'%20d='M48.4%206.3%20Q47.6%206.0%2042.4%2010.2%20Q37.1%2014.4%2034.8%2020.9%20Q32.5%2027.3%2029.5%2031.8%20Q26.5%2036.2%2020.9%2038.6%20Q15.3%2041.0%2012.4%2043.4%20Q9.5%2045.7%2013.9%2046.6%20Q18.3%2047.5%2019.7%2048.9%20Q21.1%2050.3%2020.2%2056.7%20Q19.3%2063.1%2019.6%2069.5%20Q20.0%2075.8%2021.7%2081.2%20Q23.4%2086.7%2026.1%2090.9%20Q28.8%2095.1%2035.0%20100.2%20Q41.1%20105.3%2045.7%20106.8%20Q50.3%20108.3%2055.1%20108.4%20Q59.9%20108.5%2066.8%20106.1%20Q73.8%20103.7%2078.5%2099.0%20Q83.3%2094.2%2086.3%2087.6%20Q89.3%2080.9%2089.8%2073.8%20Q90.2%2066.8%2088.3%2059.8%20Q86.5%2052.9%2082.7%2046.0%20Q78.9%2039.2%2074.5%2034.2%20Q70.1%2029.2%2065.8%2026.0%20Q61.5%2022.9%2062.4%2020.2%20Q63.3%2017.6%2060.9%2016.6%20Q58.5%2015.7%2059.0%2013.8%20Q59.6%2011.8%2054.8%2011.8%20Q49.9%2011.8%2049.5%209.2%20Q49.2%206.7%2048.4%206.3%20Z%20M43.2%2025.7%20Q45.7%2024.8%2048.7%2024.7%20Q51.7%2024.6%2054.0%2025.1%20Q56.4%2025.7%2061.4%2028.8%20Q66.4%2031.8%2072.2%2038.6%20Q78.0%2045.4%2081.5%2053.8%20Q85.1%2062.1%2085.4%2068.8%20Q85.8%2075.6%2083.6%2082.1%20Q81.4%2088.6%2077.3%2093.2%20Q73.3%2097.9%2068.1%20100.5%20Q62.9%20103.0%2056.6%20103.1%20Q50.3%20103.2%2044.3%20100.6%20Q38.3%2097.9%2033.8%2093.0%20Q29.2%2088.1%2026.8%2082.2%20Q24.4%2076.3%2024.0%2068.4%20Q23.7%2060.5%2025.9%2051.6%20Q28.1%2042.7%2031.1%2037.5%20Q34.1%2032.4%2037.5%2029.5%20Q40.8%2026.6%2043.2%2025.7%20Z'/%3E%3Cpath%20fill-rule='evenodd'%20fill='url(%23cs-eye-grad)'%20d='M43.0%2033.4%20Q42.7%2033.4%2042.6%2033.5%20Q42.5%2033.6%2042.4%2033.6%20Q42.2%2033.6%2041.9%2034.0%20Q41.5%2034.3%2041.4%2034.3%20Q41.3%2034.3%2040.8%2034.9%20Q40.4%2035.5%2040.4%2035.7%20Q40.4%2035.9%2040.2%2036.0%20Q40.1%2036.2%2040.1%2036.5%20Q40.1%2036.9%2040.0%2037.0%20Q39.9%2037.1%2039.9%2037.7%20Q39.9%2038.2%2040.0%2038.4%20Q40.1%2038.5%2040.1%2038.9%20Q40.1%2039.2%2040.5%2039.7%20Q40.8%2040.1%2040.8%2040.2%20Q40.8%2040.3%2041.3%2040.8%20Q41.8%2041.3%2041.9%2041.3%20Q42.0%2041.3%2042.4%2041.5%20Q42.7%2041.7%2043.0%2041.7%20Q43.2%2041.7%2043.3%2041.9%20Q43.4%2042.0%2044.5%2042.0%20Q45.5%2042.0%2045.6%2041.9%20Q45.7%2041.7%2046.0%2041.7%20Q46.2%2041.7%2046.3%2041.6%20Q46.4%2041.5%2046.5%2041.5%20Q46.6%2041.5%2047.0%2041.1%20Q47.3%2040.8%2047.5%2040.8%20Q47.6%2040.8%2048.0%2040.1%20Q48.5%2039.4%2048.5%2039.1%20Q48.5%2038.9%2048.6%2038.8%20Q48.7%2038.7%2048.7%2037.5%20Q48.7%2036.4%2048.6%2036.3%20Q48.5%2036.2%2048.5%2036.0%20Q48.5%2035.7%2048.4%2035.6%20Q48.3%2035.5%2048.3%2035.4%20Q48.3%2035.2%2047.6%2034.5%20Q46.9%2033.8%2046.8%2033.8%20Q46.6%2033.8%2046.2%2033.6%20Q45.9%2033.4%2045.7%2033.4%20Q45.5%2033.4%2045.4%2033.2%20Q45.2%2033.1%2044.4%2033.1%20Q43.6%2033.1%2043.5%2033.2%20Q43.4%2033.4%2043.0%2033.4%20Z'/%3E%3Cpath%20fill-rule='evenodd'%20fill='url(%23cs-yolk-grad)'%20d='M58.2%2055.6%20Q55.0%2055.4%2051.3%2056.5%20Q47.6%2057.7%2044.9%2059.9%20Q42.2%2062.1%2041.2%2063.7%20Q40.1%2065.2%2039.2%2067.5%20Q38.3%2069.8%2038.0%2073.3%20Q37.8%2076.8%2038.4%2079.1%20Q39.0%2081.4%2039.7%2082.8%20Q40.4%2084.2%2042.2%2086.5%20Q44.1%2088.8%2046.9%2090.5%20Q49.7%2092.3%2051.8%2092.9%20Q53.8%2093.5%2055.8%2093.6%20Q57.8%2093.7%2061.2%2092.9%20Q64.7%2092.1%2066.9%2090.7%20Q69.1%2089.3%2070.4%2088.0%20Q71.7%2086.7%2073.5%2083.6%20Q75.2%2080.5%2075.6%2078.8%20Q75.9%2077.2%2075.9%2074.5%20Q75.9%2071.7%2074.8%2068.6%20Q73.8%2065.4%2071.2%2062.4%20Q68.7%2059.4%2065.1%2057.6%20Q61.5%2055.9%2058.2%2055.6%20Z%20M49.2%2060.8%20Q50.1%2060.3%2050.5%2060.5%20Q50.8%2060.7%2049.0%2062.5%20Q47.1%2064.2%2046.5%2065.1%20Q45.9%2065.9%2045.2%2067.6%20Q44.5%2069.3%2044.2%2071.4%20Q43.9%2073.5%2044.2%2076.0%20Q44.5%2078.6%2045.8%2081.0%20Q47.1%2083.5%2049.0%2085.2%20Q50.8%2087.0%2052.2%2087.8%20Q53.6%2088.6%2054.8%2088.9%20Q55.9%2089.3%2058.3%2089.5%20Q60.8%2089.7%2060.8%2090.1%20Q60.8%2090.4%2057.6%2090.4%20Q54.5%2090.4%2052.0%2089.4%20Q49.4%2088.4%2047.5%2086.8%20Q45.7%2085.1%2044.2%2082.5%20Q42.7%2080.0%2042.2%2077.9%20Q41.8%2075.8%2042.1%2072.7%20Q42.5%2069.6%2043.8%2067.2%20Q45.0%2064.7%2046.6%2063.0%20Q48.3%2061.4%2049.2%2060.8%20Z'/%3E%3C/svg%3E" />
-  <title>CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۷.۸.۲)</title>
+  <title>CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۷.۸.۳)</title>
   <!-- فونت وزیرمتن به‌صورت غیرمسدودکننده برای اجرای بدون وقفه در حالت آفلاین -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <style>
     /* =========================================================================
-       ۱. متغیرها و ۱۲ تم رنگی مدرن و یکپارچه (۸ تم دارک + ۶ تم روشن) — نسخه ۷.۸.۲
+       ۱. متغیرها و ۱۲ تم رنگی مدرن و یکپارچه (۸ تم دارک + ۶ تم روشن) — نسخه ۷.۸.۳
        ========================================================================= */
     :root, [data-theme="dark-blue"] {
       --bg: #070d19; --surface: #0f172a; --surface-2: #17233a; --input-bg: #0b1222;
@@ -1125,7 +1129,7 @@
 
 
     /* =========================================================================
-       ۱۷. سیستم طراحی مدرن و یکپارچه نسخه ۷.۸.۲ (Surface Elevation + Adaptive UI)
+       ۱۷. سیستم طراحی مدرن و یکپارچه نسخه ۷.۸.۳ (Surface Elevation + Adaptive UI)
        ========================================================================= */
 
     /* ب) پس‌زمینه اتمسفریک و تایپوگرافی تمیز */
@@ -1244,7 +1248,7 @@
       .hero-stock-side { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
     }
 
-    /* ه) هدر دوتکه مدرن با فاصله ۳ پیکسل، بردر ۴ طرف یکدست و هم‌سایزی دکمه‌های ردیف دوم (نسخه ۷.۸.۲) */
+    /* ه) هدر دوتکه مدرن با فاصله ۳ پیکسل، بردر ۴ طرف یکدست و هم‌سایزی دکمه‌های ردیف دوم (نسخه ۷.۸.۳) */
     .top-floating-wrap {
       background: transparent !important;
       border: none !important;
@@ -1356,7 +1360,7 @@
     }
 
 
-    /* تنظیم دقیق فاصله بالای صفحات از هدر دوتکه (متعادل و هم‌تراز با فاصله کارت‌ها — نسخه ۷.۸.۲) */
+    /* تنظیم دقیق فاصله بالای صفحات از هدر دوتکه (متعادل و هم‌تراز با فاصله کارت‌ها — نسخه ۷.۸.۳) */
     #app-shell {
       padding-top: calc(110px + env(safe-area-inset-top, 0px));
       padding-bottom: 102px;
@@ -1707,7 +1711,7 @@
     }
 
 
-    /* شیشه‌ای و بلور واقعی در سطح کیفیت iOS (Liquid Glass) برای هدر، فوتر و سایدبار در هر ۱۲ تم — نسخه ۷.۸.۲ */
+    /* شیشه‌ای و بلور واقعی در سطح کیفیت iOS (Liquid Glass) برای هدر، فوتر و سایدبار در هر ۱۲ تم — نسخه ۷.۸.۳ */
     :root {
       --glass-bg: linear-gradient(180deg, color-mix(in srgb, var(--surface) 58%, transparent) 0%, color-mix(in srgb, var(--surface) 42%, transparent) 100%);
       --glass-bg-fallback: rgba(15, 23, 42, 0.56);
@@ -1765,7 +1769,7 @@
     .wh-switcher-bar #wh-bar-share-btn {
       background: var(--glass-btn-bg);
     }
-    /* هماهنگی پویا رنگ تمام آیکون‌های نوار بالا با متغیرهای CSS تم فعال (نسخه ۷.۸.۲) */
+    /* هماهنگی پویا رنگ تمام آیکون‌های نوار بالا با متغیرهای CSS تم فعال (نسخه ۷.۸.۳) */
     .top-header-capsule .icon-btn {
       color: var(--header-icon-color, var(--accent));
       background: color-mix(in srgb, var(--accent) 11%, var(--glass-btn-bg));
@@ -1796,7 +1800,7 @@
       color: var(--logo-color);
       transition: color 0.2s ease;
     }
-    /* هماهنگی آنی و بدون خطای لوگوی هدر با متغیر --logo-color در همه مرورگرها (نسخه ۷.۸.۲) */
+    /* هماهنگی آنی و بدون خطای لوگوی هدر با متغیر --logo-color در همه مرورگرها (نسخه ۷.۸.۳) */
     .header-logo-box svg,
     .header-logo-box use {
       color: var(--logo-color);
@@ -1814,7 +1818,7 @@
     }
 
 
-    /* نوار گرافیکی قیمت ۳ ارز (دلار، یورو، لیر ترکیه) در داشبورد — نسخه ۷.۸.۲ */
+    /* نوار گرافیکی قیمت ۳ ارز (دلار، یورو، لیر ترکیه) در داشبورد — نسخه ۷.۸.۳ */
     .fx-strip-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -1924,7 +1928,7 @@
       .fx-val { font-size: 0.7188rem; }
     }
 
-    /* چیدمان منظم و خوانای بدنه کارت ثبت (تاریخچه و داشبورد) — نسخه ۷.۸.۲ */
+    /* چیدمان منظم و خوانای بدنه کارت ثبت (تاریخچه و داشبورد) — نسخه ۷.۸.۳ */
     .tx-info-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2027,7 +2031,7 @@
     }
 
 
-    /* کادر دوتایی گزارش پایان روز + گزارش کارگران در داشبورد و ماژول کارگران — نسخه ۷.۸.۲ */
+    /* کادر دوتایی گزارش پایان روز + گزارش کارگران در داشبورد و ماژول کارگران — نسخه ۷.۸.۳ */
     .cta-dual-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2196,7 +2200,7 @@
     .wk-details-acc.open .wk-details-body { display: flex; }
 
 
-    /* کارت‌های حساب بانکی پیمانکار با دکمه ارسال سریع — نسخه ۷.۸.۲ */
+    /* کارت‌های حساب بانکی پیمانکار با دکمه ارسال سریع — نسخه ۷.۸.۳ */
     .bank-acc-card {
       background: var(--surface-2);
       border: 1px solid var(--border-strong);
@@ -2299,7 +2303,7 @@
     #print-report-root { display: none; }
 
 
-    /* دکمه تغییر زبان در هدر بالا و پشتیبانی کامل چپ‌به‌راست (LTR / English — نسخه ۷.۸.۲) */
+    /* دکمه تغییر زبان در هدر بالا و پشتیبانی کامل چپ‌به‌راست (LTR / English — نسخه ۷.۸.۳) */
     .lang-toggle-btn {
       font-size: 0.7188rem;
       font-weight: 800;
@@ -2352,7 +2356,7 @@
 
     
     /* =========================================================================
-       ۱۸. تنظیم اندازه قلم و مقیاس نمایش هوشمند (Font & UI Scale — نسخه ۷.۸.۲)
+       ۱۸. تنظیم اندازه قلم و مقیاس نمایش هوشمند (Font & UI Scale — نسخه ۷.۸.۳)
        ========================================================================= */
     :root {
       --font-scale: 1;
@@ -2362,7 +2366,7 @@
     #app-shell {
       zoom: var(--page-zoom, 1);
     }
-    /* صحنه زوم این / زوم اوت تعاملی تصاویر و پیش‌نمایش گزارش‌ها (نسخه ۷.۸.۲) */
+    /* صحنه زوم این / زوم اوت تعاملی تصاویر و پیش‌نمایش گزارش‌ها (نسخه ۷.۸.۳) */
     .pv-stage {
       position: relative; width: 100%; height: 56vh; min-height: 220px; max-height: 62vh;
       overflow: hidden; border-radius: 13px; border: 1px solid var(--border);
@@ -2446,7 +2450,7 @@
     }
 
 
-    /* آموزش تصویری مصور و بخش‌بندی‌شده (نسخه ۷.۸.۲) */
+    /* آموزش تصویری مصور و بخش‌بندی‌شده (نسخه ۷.۸.۳) */
     .guide-nav-pills {
       display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px;
       scrollbar-width: none; -ms-overflow-style: none;
@@ -2503,7 +2507,7 @@
 
 
     /* =========================================================================
-       ۱۹. ماژول‌های جدید نسخه ۷.۸.۲ (الگوهای سریع، پیش‌بینی، امانی، سردخانه، QR، ماشین‌حساب، حافظه، Audit)
+       ۱۹. ماژول‌های جدید نسخه ۷.۸.۳ (الگوهای سریع، پیش‌بینی، امانی، سردخانه، QR، ماشین‌حساب، حافظه، Audit)
        ========================================================================= */
     .quick-tools-grid {
       display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
@@ -2654,7 +2658,7 @@
       transition: background-color 0.2s ease;
     }
   
-    /* حاشیه‌های گرد اپلی (Full Pill / iOS Liquid Glass) برای هدر و فوتر — نسخه ۷.۸.۲ */
+    /* حاشیه‌های گرد اپلی (Full Pill / iOS Liquid Glass) برای هدر و فوتر — نسخه ۷.۸.۳ */
     .top-header-capsule {
       border-radius: 999px !important;
       padding: 0 4px;
@@ -2691,7 +2695,7 @@
     }
   
     /* =========================================================================
-       ۲۰. سیستم انتخاب چندتایی سراسری و گزارش دوحالته (اطلاع‌رسانی / حواله حسابدار) — نسخه ۷.۸.۲
+       ۲۰. سیستم انتخاب چندتایی سراسری و گزارش دوحالته (اطلاع‌رسانی / حواله حسابدار) — نسخه ۷.۸.۳
        ========================================================================= */
     .ms-check {
       width: 22px; height: 22px; border-radius: 7px;
@@ -2735,7 +2739,323 @@
       font-size: 0.72rem; font-weight: 800; color: var(--text);
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
     }
-</style>
+
+    /* =========================================================================
+       پالت‌های ۸ تم دارک سافت (Dark Soft — ملایم و کم‌فشار برای چشم) — نسخه ۷.۸.۳
+       ========================================================================= */
+    [data-theme="dark-obsidian"] {
+      --bg: #000000; --surface: #0a0b0e; --surface-2: #13151b; --input-bg: #060709;
+      --text: #f8fafc; --text-muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.10); --border-strong: rgba(255, 255, 255, 0.20);
+      --accent: #e2c286; --accent-text: #050505; --accent-bg: rgba(226, 194, 134, 0.16);
+      --logo-color: #e2c286;
+      --in: #34d399; --in-bg: rgba(52, 211, 153, 0.14);
+      --out: #fb7185; --out-bg: rgba(251, 113, 133, 0.14);
+      --waste: #fbbf24; --waste-bg: rgba(251, 191, 36, 0.15);
+      --theme-hex: #000000; color-scheme: dark;
+      --glow-color: rgba(226, 194, 134, 0.08);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.45);
+      --shadow-float: 0 12px 34px rgba(0, 0, 0, 0.65);
+    }
+    [data-theme="dark-rose"] {
+      --bg: #241217; --surface: #301920; --surface-2: #3d212a; --input-bg: #29151b;
+      --text: #fdf2f5; --text-muted: #d1aeb8;
+      --border: rgba(244, 162, 184, 0.16); --border-strong: rgba(244, 162, 184, 0.28);
+      --accent: #f472b6; --accent-text: #241217; --accent-bg: rgba(244, 114, 182, 0.16);
+      --logo-color: #f472b6;
+      --in: #34d399; --in-bg: rgba(52, 211, 153, 0.14);
+      --out: #fda4af; --out-bg: rgba(253, 164, 175, 0.16);
+      --waste: #fbbf24; --waste-bg: rgba(251, 191, 36, 0.15);
+      --theme-hex: #241217; color-scheme: dark;
+      --glow-color: rgba(244, 114, 182, 0.09);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.24);
+      --shadow-float: 0 12px 34px rgba(0, 0, 0, 0.42);
+    }
+    [data-theme="black-light"] {
+      --bg: #f7f7f8; --surface: #ffffff; --surface-2: #ededf0; --input-bg: #fafafa;
+      --text: #09090b; --text-muted: #52525b;
+      --border: rgba(9, 9, 11, 0.11); --border-strong: rgba(9, 9, 11, 0.22);
+      --accent: #18181b; --accent-text: #ffffff; --accent-bg: rgba(24, 24, 27, 0.10);
+      --logo-color: #18181b;
+      --in: #15803d; --in-bg: rgba(21, 128, 61, 0.11);
+      --out: #b91c1c; --out-bg: rgba(185, 28, 28, 0.11);
+      --waste: #b45309; --waste-bg: rgba(180, 83, 9, 0.12);
+      --theme-hex: #f7f7f8; color-scheme: light;
+      --glow-color: rgba(24, 24, 27, 0.05);
+      --shadow-card: 0 2px 12px rgba(9, 9, 11, 0.06);
+      --shadow-float: 0 10px 28px rgba(9, 9, 11, 0.12);
+    }
+    /* ۸ تم دارک سافت (Dark Soft) */
+    [data-theme="soft-slate"] {
+      --bg: #181c24; --surface: #212733; --surface-2: #2a3242; --input-bg: #1c212b;
+      --text: #e2e8f0; --text-muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.16); --border-strong: rgba(148, 163, 184, 0.28);
+      --accent: #7dd3fc; --accent-text: #0f172a; --accent-bg: rgba(125, 211, 252, 0.16);
+      --logo-color: #7dd3fc;
+      --in: #6ee7b7; --in-bg: rgba(110, 231, 183, 0.14);
+      --out: #fda4af; --out-bg: rgba(253, 164, 175, 0.14);
+      --waste: #fcd34d; --waste-bg: rgba(252, 211, 77, 0.15);
+      --theme-hex: #181c24; color-scheme: dark;
+      --glow-color: rgba(125, 211, 252, 0.08);
+      --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.18);
+      --shadow-float: 0 12px 30px rgba(0, 0, 0, 0.34);
+    }
+    [data-theme="soft-charcoal"] {
+      --bg: #1b1d21; --surface: #25282e; --surface-2: #2f333b; --input-bg: #1f2227;
+      --text: #e5e7eb; --text-muted: #9ca3af;
+      --border: rgba(229, 231, 235, 0.13); --border-strong: rgba(229, 231, 235, 0.24);
+      --accent: #e5c990; --accent-text: #1b1d21; --accent-bg: rgba(229, 201, 144, 0.16);
+      --logo-color: #e5c990;
+      --in: #6ee7b7; --in-bg: rgba(110, 231, 183, 0.14);
+      --out: #fda4af; --out-bg: rgba(253, 164, 175, 0.14);
+      --waste: #fcd34d; --waste-bg: rgba(252, 211, 77, 0.15);
+      --theme-hex: #1b1d21; color-scheme: dark;
+      --glow-color: rgba(229, 201, 144, 0.07);
+      --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.18);
+      --shadow-float: 0 12px 30px rgba(0, 0, 0, 0.34);
+    }
+    [data-theme="soft-rose"] {
+      --bg: #23191d; --surface: #2e2126; --surface-2: #392930; --input-bg: #271c21;
+      --text: #f3e8ec; --text-muted: #c4abb4;
+      --border: rgba(244, 180, 198, 0.15); --border-strong: rgba(244, 180, 198, 0.26);
+      --accent: #f4a4b8; --accent-text: #23191d; --accent-bg: rgba(244, 164, 184, 0.16);
+      --logo-color: #f4a4b8;
+      --in: #6ee7b7; --in-bg: rgba(110, 231, 183, 0.14);
+      --out: #fda4af; --out-bg: rgba(253, 164, 175, 0.15);
+      --waste: #fcd34d; --waste-bg: rgba(252, 211, 77, 0.15);
+      --theme-hex: #23191d; color-scheme: dark;
+      --glow-color: rgba(244, 164, 184, 0.08);
+      --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.18);
+      --shadow-float: 0 12px 30px rgba(0, 0, 0, 0.34);
+    }
+    [data-theme="soft-sage"] {
+      --bg: #16211d; --surface: #1f2e28; --surface-2: #283b34; --input-bg: #1a2621;
+      --text: #e6f2ed; --text-muted: #9ebcb0;
+      --border: rgba(134, 239, 172, 0.15); --border-strong: rgba(134, 239, 172, 0.26);
+      --accent: #6ee7b7; --accent-text: #16211d; --accent-bg: rgba(110, 231, 183, 0.16);
+      --logo-color: #6ee7b7;
+      --in: #86efac; --in-bg: rgba(134, 239, 172, 0.14);
+      --out: #fda4af; --out-bg: rgba(253, 164, 175, 0.14);
+      --waste: #fcd34d; --waste-bg: rgba(252, 211, 77, 0.15);
+      --theme-hex: #16211d; color-scheme: dark;
+      --glow-color: rgba(110, 231, 183, 0.08);
+      --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.18);
+      --shadow-float: 0 12px 30px rgba(0, 0, 0, 0.34);
+    }
+    [data-theme="soft-sand"] {
+      --bg: #221f17; --surface: #2d291f; --surface-2: #383327; --input-bg: #26231a;
+      --text: #f5f2e6; --text-muted: #c2bba3;
+      --border: rgba(253, 224, 71, 0.15); --border-strong: rgba(253, 224, 71, 0.26);
+      --accent: #fcd34d; --accent-text: #221f17; --accent-bg: rgba(252, 211, 77, 0.16);
+      --logo-color: #fcd34d;
+      --in: #6ee7b7; --in-bg: rgba(110, 231, 183, 0.14);
+      --out: #fda4af; --out-bg: rgba(253, 164, 175, 0.14);
+      --waste: #fde047; --waste-bg: rgba(253, 224, 71, 0.15);
+      --theme-hex: #221f17; color-scheme: dark;
+      --glow-color: rgba(252, 211, 77, 0.07);
+      --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.18);
+      --shadow-float: 0 12px 30px rgba(0, 0, 0, 0.34);
+    }
+    [data-theme="soft-mocha"] {
+      --bg: #231b16; --surface: #2f241e; --surface-2: #3b2e26; --input-bg: #271e19;
+      --text: #f5ede8; --text-muted: #c4b0a5;
+      --border: rgba(251, 146, 60, 0.15); --border-strong: rgba(251, 146, 60, 0.26);
+      --accent: #fdba74; --accent-text: #231b16; --accent-bg: rgba(253, 186, 116, 0.16);
+      --logo-color: #fdba74;
+      --in: #6ee7b7; --in-bg: rgba(110, 231, 183, 0.14);
+      --out: #fda4af; --out-bg: rgba(253, 164, 175, 0.14);
+      --waste: #fcd34d; --waste-bg: rgba(252, 211, 77, 0.15);
+      --theme-hex: #231b16; color-scheme: dark;
+      --glow-color: rgba(253, 186, 116, 0.08);
+      --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.18);
+      --shadow-float: 0 12px 30px rgba(0, 0, 0, 0.34);
+    }
+    [data-theme="soft-indigo"] {
+      --bg: #1a1b26; --surface: #24283b; --surface-2: #2f354d; --input-bg: #1e202e;
+      --text: #c0caf5; --text-muted: #9aa5ce;
+      --border: rgba(169, 177, 214, 0.16); --border-strong: rgba(169, 177, 214, 0.28);
+      --accent: #7aa2f7; --accent-text: #1a1b26; --accent-bg: rgba(122, 162, 247, 0.16);
+      --logo-color: #7aa2f7;
+      --in: #9ece6a; --in-bg: rgba(158, 206, 106, 0.15);
+      --out: #f7768e; --out-bg: rgba(247, 118, 142, 0.15);
+      --waste: #e0af68; --waste-bg: rgba(224, 175, 104, 0.16);
+      --theme-hex: #1a1b26; color-scheme: dark;
+      --glow-color: rgba(122, 162, 247, 0.09);
+      --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.18);
+      --shadow-float: 0 12px 30px rgba(0, 0, 0, 0.34);
+    }
+    [data-theme="soft-plum"] {
+      --bg: #211822; --surface: #2c202e; --surface-2: #37283a; --input-bg: #251b26;
+      --text: #f3e8f5; --text-muted: #c1adc4;
+      --border: rgba(216, 180, 254, 0.15); --border-strong: rgba(216, 180, 254, 0.26);
+      --accent: #d8b4fe; --accent-text: #211822; --accent-bg: rgba(216, 180, 254, 0.16);
+      --logo-color: #d8b4fe;
+      --in: #6ee7b7; --in-bg: rgba(110, 231, 183, 0.14);
+      --out: #fda4af; --out-bg: rgba(253, 164, 175, 0.14);
+      --waste: #fcd34d; --waste-bg: rgba(252, 211, 77, 0.15);
+      --theme-hex: #211822; color-scheme: dark;
+      --glow-color: rgba(216, 180, 254, 0.08);
+      --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.18);
+      --shadow-float: 0 12px 30px rgba(0, 0, 0, 0.34);
+    }
+
+    /* =========================================================================
+       اصلاح حاشیه‌های نرم و گرد هدر دوکپسولی (هماهنگ با فوتر ۲۲px) — نسخه ۷.۸.۳
+       ========================================================================= */
+    .top-header-capsule {
+      border-radius: 24px !important;
+      padding: 2px 6px !important;
+      border: 1.25px solid var(--border-strong) !important;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.22) !important;
+    }
+    .wh-switcher-bar {
+      border-radius: 22px !important;
+      padding: 6px 12px !important;
+      border: 1.25px solid var(--border-strong) !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.20) !important;
+    }
+
+    /* =========================================================================
+       پک آیکون و استایل لوگو (Default, Light, Dark, Pixelated, Minimal, Fancy)
+       ========================================================================= */
+    .icon-pack-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .icon-pack-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 6px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      transition: all 0.16s ease;
+      min-height: 78px;
+    }
+    .icon-pack-card.active {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .icon-pack-preview {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.16s ease;
+    }
+    .icon-pack-preview.ip-default { background: linear-gradient(135deg, #1e293b, #0f172a); color: #fbbf24; border: 1px solid rgba(251,191,36,0.35); }
+    .icon-pack-preview.ip-light { background: #ffffff; color: #0f172a; border: 1px solid rgba(15,23,42,0.16); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .icon-pack-preview.ip-dark { background: #090a0d; color: #e2c286; border: 1px solid rgba(226,194,134,0.3); }
+    .icon-pack-preview.ip-pixelated { background: #1e1b4b; color: #38bdf8; border-radius: 4px; border: 2px solid #818cf8; image-rendering: pixelated; }
+    .icon-pack-preview.ip-minimal { background: transparent; color: var(--text); border: 1.5px solid var(--border-strong); }
+    .icon-pack-preview.ip-fancy { background: linear-gradient(135deg, #ec4899, #8b5cf6, #f59e0b); color: #ffffff; box-shadow: 0 3px 10px rgba(236,72,153,0.35); }
+
+    [data-logo-mode="pixelated"] svg use[href="#coopstock-logo"],
+    [data-logo-mode="pixelated"] .brand-logo-wrap svg,
+    [data-logo-mode="pixelated"] .ic {
+      shape-rendering: crispEdges;
+      stroke-width: 2.4;
+    }
+    [data-logo-mode="minimal"] .brand-logo-wrap {
+      background: transparent !important;
+      box-shadow: none !important;
+      border: 1.5px solid var(--border-strong) !important;
+    }
+    [data-logo-mode="light"] .brand-logo-wrap {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border: 1px solid rgba(15,23,42,0.14) !important;
+    }
+    [data-logo-mode="dark"] .brand-logo-wrap {
+      background: #090a0d !important;
+      color: #e2c286 !important;
+      border: 1px solid rgba(226,194,134,0.28) !important;
+    }
+    [data-logo-mode="fancy"] .brand-logo-wrap {
+      background: linear-gradient(135deg, rgba(236,72,153,0.22), rgba(139,92,246,0.24), rgba(245,158,11,0.22)) !important;
+      border: 1px solid rgba(244,114,182,0.45) !important;
+    }
+
+    /* =========================================================================
+       گریدبندی ۲ ستونه یکدست در کل بخش‌ها، پروفایل‌ها، آمار کارگران و مودال‌ها
+       ========================================================================= */
+    .theme-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+    }
+    @media (min-width: 540px) {
+      .theme-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+    }
+    .theme-chip {
+      min-height: 40px;
+      justify-content: flex-start;
+      padding: 7px 10px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+    .theme-section-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .theme-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .profile-rec-row,
+    .forecast-pills,
+    .ms-float-meta,
+    #wrep-stats-pills {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 7px !important;
+      align-items: stretch !important;
+    }
+    .profile-rec-row > *,
+    .forecast-pills > *,
+    .ms-float-meta > *,
+    #wrep-stats-pills > * {
+      width: 100%;
+      justify-content: center;
+      text-align: center;
+    }
+
+    /* بخش ارزهای دیجیتال (BTC, ETH, XRP به دلار) در داشبورد */
+    .crypto-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+    .crypto-subhead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.675rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+    .fx-icon-btc { background: rgba(247, 147, 26, 0.16); color: #f7931a; }
+    .fx-icon-eth { background: rgba(98, 126, 234, 0.16); color: #627eea; }
+    .fx-icon-xrp { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+
+  </style>
 </head>
 <body translate="no" class="notranslate">
   <!-- کتابخانه آیکون‌های برداری فلت و لوگوی رسمی CoopStock -->
@@ -2858,7 +3178,7 @@
 
   <!-- ۱. صفحه اینترو (خروج خودکار ۷۰۰ میلی‌ثانیه بدون عبارت لمس فوری) -->
   <div id="intro-screen">
-    <div class="ver-pill">CoopStock — نسخه ۷.۸.۲</div>
+    <div class="ver-pill">CoopStock — نسخه ۷.۸.۳</div>
     <div class="intro-center">
       <div class="intro-logo-loader" aria-label="در حال بارگذاری CoopStock">
         <svg class="logo-base" width="88" height="100"><use href="#coopstock-logo"/></svg>
@@ -2893,7 +3213,7 @@
         <svg width="60" height="70" style="color:var(--logo-color);"><use href="#coopstock-logo"/></svg>
         <div style="display:flex;align-items:center;gap:6px;">
           <h2 style="margin:0;font-size:1.25rem;font-weight:800;">CoopStock</h2>
-          <span class="ver-pill">نسخه ۷.۸.۲</span>
+          <span class="ver-pill">نسخه ۷.۸.۳</span>
         </div>
         <p id="auth-gate-subtitle" style="margin:0;font-size:0.75rem;color:var(--text-muted);">ورود به پنل انبار</p>
       </div>
@@ -2948,7 +3268,7 @@
 
   <!-- ۳. بدنه اصلی اپلیکیشن -->
   <div id="app-shell">
-    <!-- سایدبار هوشمند برای تبلت و دسکتاپ (مخفی در موبایل — نسخه ۷.۸.۲) -->
+    <!-- سایدبار هوشمند برای تبلت و دسکتاپ (مخفی در موبایل — نسخه ۷.۸.۳) -->
     <aside class="app-sidebar no-print" aria-label="منوی اصلی">
       <div style="display:flex;flex-direction:column;gap:12px;">
         <div class="sb-brand">
@@ -2958,7 +3278,7 @@
           <div class="sb-brand-meta">
             <div style="display:flex;align-items:center;gap:6px;">
               <span style="font-size:1rem;font-weight:800;color:var(--text);">CoopStock</span>
-              <span class="ver-pill mono">۷.۸.۲</span>
+              <span class="ver-pill mono">۷.۸.۳</span>
             </div>
             <span id="sb-date" class="mono truncate" style="font-size:0.6562rem;color:var(--text-muted);">امروز: --</span>
           </div>
@@ -3002,7 +3322,7 @@
       </div>
     </aside>
 
-    <!-- دو کپسول شیشه‌ای جداگانه و یکدست هدر بالا با فاصله ۳ پیکسل (نسخه ۷.۸.۲) -->
+    <!-- دو کپسول شیشه‌ای جداگانه و یکدست هدر بالا با فاصله ۳ پیکسل (نسخه ۷.۸.۳) -->
     <div class="top-floating-wrap no-print">
       <div class="top-header-capsule">
       <header class="app-header">
@@ -3014,7 +3334,7 @@
           <div style="min-width:0;">
             <div style="display:flex;align-items:center;gap:5px;">
               <span class="brand-name">CoopStock</span>
-              <span class="ver-pill mono">۷.۸.۲</span>
+              <span class="ver-pill mono">۷.۸.۳</span>
               <span id="offline-pill" class="ver-pill hidden" style="background:var(--waste-bg);color:var(--waste);border-color:var(--waste);">آفلاین</span>
             </div>
             <p id="header-date" class="header-date mono truncate">امروز: --</p>
@@ -3142,6 +3462,34 @@
               </div>
             </div>
           </div>
+          <div class="crypto-divider"></div>
+          <div class="crypto-subhead">
+            <span id="crypto-strip-title">ارزهای دیجیتال (دلار $)</span>
+            <span class="mono" style="opacity:0.75;">USD ($)</span>
+          </div>
+          <div class="fx-grid">
+            <div class="fx-tile" onclick="openFxEditModal()" title="بیت‌کوین (BTC) به دلار">
+              <span class="fx-icon fx-icon-btc">₿</span>
+              <div class="fx-info">
+                <span class="fx-lbl-crypto">BTC</span>
+                <span id="fx-val-btc" class="fx-val mono">--</span>
+              </div>
+            </div>
+            <div class="fx-tile" onclick="openFxEditModal()" title="اتریوم (ETH) به دلار">
+              <span class="fx-icon fx-icon-eth">Ξ</span>
+              <div class="fx-info">
+                <span class="fx-lbl-crypto">ETH</span>
+                <span id="fx-val-eth" class="fx-val mono">--</span>
+              </div>
+            </div>
+            <div class="fx-tile" onclick="openFxEditModal()" title="ریپل (XRP) به دلار">
+              <span class="fx-icon fx-icon-xrp">✕</span>
+              <div class="fx-info">
+                <span class="fx-lbl-crypto">XRP</span>
+                <span id="fx-val-xrp" class="fx-val mono">--</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- ردیف اول بنتو داشبورد: موجودی لحظه‌ای (راست) + عملیات سریع و گزارش کارفرما (چپ) -->
@@ -3175,7 +3523,7 @@
             </button>
 
 
-            <!-- نوار ابزارهای هوشمند کف انبار: امانی/پالت، دمای سردخانه، اسکن QR، ماشین‌حساب (نسخه ۷.۸.۲) -->
+            <!-- نوار ابزارهای هوشمند کف انبار: امانی/پالت، دمای سردخانه، اسکن QR، ماشین‌حساب (نسخه ۷.۸.۳) -->
             <div class="quick-tools-grid">
               <button type="button" class="quick-tool-tile" onclick="openContainersModal()">
                 <span class="quick-tool-ic" style="background:var(--waste-bg);color:var(--waste);"><svg class="ic ic-sm"><use href="#ic-pallet"/></svg></span>
@@ -3298,7 +3646,7 @@
 
       <!-- ==================== تب ۲: ثبت ==================== -->
       <section id="tab-entry" class="tab-pane">
-        <!-- نوار الگوهای ثبت سریع ۱ لمسی + ماشین‌حساب (نسخه ۷.۸.۲) -->
+        <!-- نوار الگوهای ثبت سریع ۱ لمسی + ماشین‌حساب (نسخه ۷.۸.۳) -->
         <div id="quick-tpl-bar" class="tpl-strip"></div>
         <form id="entry-form" onsubmit="submitEntry(event)" style="display:flex;flex-direction:column;gap:14px;">
           <div class="entry-desktop-grid">
@@ -3730,7 +4078,7 @@
             <div id="report-profit-body"></div>
           </div>
 
-          <!-- اجاره و هزینه‌های ثابت انبار (نسخه ۷.۸.۲) -->
+          <!-- اجاره و هزینه‌های ثابت انبار (نسخه ۷.۸.۳) -->
           <div id="report-fixed-costs-card" class="card">
             <div class="card-header">
               <h3 class="card-title"><svg class="ic" style="color:var(--accent);"><use href="#ic-building"/></svg> اجاره و هزینه‌های ثابت</h3>
@@ -3786,7 +4134,7 @@
           </div>
         </div>
 
-        <!-- زیرتب ۲.۵: مدیریت پیمانکار / کارگر ارشد و صورت‌حساب کارگران (نسخه ۷.۸.۲) -->
+        <!-- زیرتب ۲.۵: مدیریت پیمانکار / کارگر ارشد و صورت‌حساب کارگران (نسخه ۷.۸.۳) -->
         <div id="rep-pane-workers" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
           <div class="card">
             <div class="card-header">
@@ -3807,7 +4155,7 @@
             <div id="workers-crm-list" style="display:flex;flex-direction:column;gap:9px;"></div>
           </div>
 
-          <!-- کارت اختصاصی لیست سرویس‌ها و بارهای انجام‌شده توسط کارگران (نسخه ۷.۸.۲) -->
+          <!-- کارت اختصاصی لیست سرویس‌ها و بارهای انجام‌شده توسط کارگران (نسخه ۷.۸.۳) -->
           <div class="card">
             <div class="card-header">
               <h3 class="card-title"><svg class="ic"><use href="#ic-truck"/></svg> سرویس‌ها و بارهای کارگران</h3>
@@ -3834,7 +4182,7 @@
           </div>
         </div>
 
-        <!-- زیرتب ۳: دیتابیس و پرونده اختصاصی رانندگان (Driver CRM — نسخه ۷.۸.۲) -->
+        <!-- زیرتب ۳: دیتابیس و پرونده اختصاصی رانندگان (Driver CRM — نسخه ۷.۸.۳) -->
         <div id="rep-pane-drivers" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
           <div class="card">
             <div class="card-header">
@@ -3951,17 +4299,31 @@
               <svg class="ic ic-sm set-acc-chev"><use href="#ic-chev-down"/></svg>
             </span>
           </button>
-          <div class="set-acc-body">
-            <div style="font-size:0.6875rem;color:var(--text-muted);font-weight:700;">تم‌های دارک</div>
-            <div id="settings-themes-dark" class="theme-grid"></div>
-            <div style="font-size:0.6875rem;color:var(--text-muted);font-weight:700;margin-top:4px;">تم‌های اصلی</div>
-            <div id="settings-themes-light" class="theme-grid"></div>
-            <div style="font-size:0.6875rem;color:var(--text-muted);font-weight:700;margin-top:6px;padding-top:8px;border-top:1px solid var(--border);">رنگ لوگو</div>
-            <div id="settings-logo-modes" class="grid-3"></div>
-            <div style="font-size:0.6875rem;color:var(--text-muted);font-weight:700;margin-top:6px;padding-top:8px;border-top:1px solid var(--border);">اندازه قلم</div>
-            <div id="settings-font-scale-box" class="font-scale-box"></div>
-            <div style="font-size:0.6875rem;color:var(--text-muted);font-weight:700;margin-top:6px;padding-top:8px;border-top:1px solid var(--border);">زوم صفحه</div>
-            <div id="settings-page-zoom-box" class="font-scale-box"></div>
+                    <div class="set-acc-body" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="theme-section-card">
+              <div class="theme-section-head"><span>۸ تم دارک</span><span class="badge mono">Dark</span></div>
+              <div id="settings-themes-dark" class="theme-grid"></div>
+            </div>
+            <div class="theme-section-card">
+              <div class="theme-section-head"><span>۸ تم دارک سافت (ملایم برای چشم)</span><span class="badge mono">Dark Soft</span></div>
+              <div id="settings-themes-dark-soft" class="theme-grid"></div>
+            </div>
+            <div class="theme-section-card">
+              <div class="theme-section-head"><span>۷ تم روشن</span><span class="badge mono">Light</span></div>
+              <div id="settings-themes-light" class="theme-grid"></div>
+            </div>
+            <div class="theme-section-card">
+              <div class="theme-section-head"><span>پک آیکون و استایل لوگو</span><span class="badge mono">Icons</span></div>
+              <div id="settings-logo-modes" class="icon-pack-grid"></div>
+            </div>
+            <div class="theme-section-card">
+              <div class="theme-section-head"><span>اندازه قلم</span></div>
+              <div id="settings-font-scale-box" class="font-scale-box"></div>
+            </div>
+            <div class="theme-section-card">
+              <div class="theme-section-head"><span>زوم صفحه</span></div>
+              <div id="settings-page-zoom-box" class="font-scale-box"></div>
+            </div>
           </div>
         </div>
 
@@ -3993,7 +4355,7 @@
               <label for="inp-import-csv" class="btn btn-sm btn-secondary">ورود از اکسل CSV</label>
               <input id="inp-import-csv" class="file-input-hidden" type="file" accept=".csv,text/csv" onchange="importCSVFile(this)" />
             </div>
-            <!-- نوار سلامت حافظه دستگاه و بایگانی عکس‌های قدیمی (نسخه ۷.۸.۲) -->
+            <!-- نوار سلامت حافظه دستگاه و بایگانی عکس‌های قدیمی (نسخه ۷.۸.۳) -->
             <div class="storage-bar-wrap">
               <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.7rem;">
                 <span style="font-weight:800;color:var(--text);">سلامت حافظه</span>
@@ -4196,7 +4558,7 @@
           <button type="button" class="set-acc-head" onclick="toggleSettingsAcc('set-acc-about')">
             <span class="set-acc-title"><svg class="ic"><use href="#ic-user"/></svg> <span class="truncate">درباره CoopStock</span></span>
             <span class="set-acc-right">
-              <span class="set-acc-pill mono">نسخه ۷.۸.۲</span>
+              <span class="set-acc-pill mono">نسخه ۷.۸.۳</span>
               <svg class="ic ic-sm set-acc-chev"><use href="#ic-chev-down"/></svg>
             </span>
           </button>
@@ -4226,7 +4588,7 @@
               </a>
             </div>
 
-            <!-- آکاردئون بازشو معرفی کامل امکانات و قابلیت‌های اپلیکیشن (بروزرسانی ۵۴ قابلیت — نسخه ۷.۸.۲) -->
+            <!-- آکاردئون بازشو معرفی کامل امکانات و قابلیت‌های اپلیکیشن (بروزرسانی ۵۴ قابلیت — نسخه ۷.۸.۳) -->
             <div id="app-features-acc" class="feat-acc-wrap" style="margin-top:4px;">
               <button type="button" class="feat-acc-head" onclick="toggleFeaturesAccordion()">
                 <span style="display:flex;align-items:center;gap:7px;">
@@ -4242,7 +4604,7 @@
           </div>
         </div>
 
-        <!-- بخش ۸ (پایانی): آموزش تصویری اصولی، مصور و بخش‌بندی‌شده برای کاربران (۶ فصل آفلاین و هم‌تم — نسخه ۷.۸.۲) -->
+        <!-- بخش ۸ (پایانی): آموزش تصویری اصولی، مصور و بخش‌بندی‌شده برای کاربران (۶ فصل آفلاین و هم‌تم — نسخه ۷.۸.۳) -->
         <div id="set-acc-guide" class="set-acc settings-bento-full">
           <button type="button" class="set-acc-head" onclick="toggleSettingsAcc('set-acc-guide'); renderUserGuide();">
             <span class="set-acc-title">
@@ -4295,16 +4657,30 @@
         <h3 class="card-title"><svg class="ic"><use href="#ic-palette"/></svg> انتخاب تم رنگی</h3>
         <button type="button" class="btn btn-xs btn-secondary" onclick="closeModal('theme-modal')">بستن</button>
       </div>
-      <div style="font-size:0.6875rem;color:var(--text-muted);font-weight:700;">۸ تم دارک</div>
-      <div id="modal-themes-dark" class="theme-grid"></div>
-      <div style="font-size:0.6875rem;color:var(--text-muted);font-weight:700;">۷ تم اصلی</div>
-      <div id="modal-themes-light" class="theme-grid"></div>
-      <div style="font-size:0.6875rem;color:var(--text-muted);font-weight:700;margin-top:4px;padding-top:8px;border-top:1px solid var(--border);">رنگ لوگو</div>
-      <div id="modal-logo-modes" class="grid-3"></div>
-      <div style="font-size:0.6875rem;color:var(--text-muted);font-weight:700;margin-top:4px;padding-top:8px;border-top:1px solid var(--border);">اندازه قلم</div>
-      <div id="modal-font-scale-box" class="font-scale-box"></div>
-      <div style="font-size:0.6875rem;color:var(--text-muted);font-weight:700;margin-top:4px;padding-top:8px;border-top:1px solid var(--border);">زوم صفحه</div>
-      <div id="modal-page-zoom-box" class="font-scale-box"></div>
+            <div class="theme-section-card">
+        <div class="theme-section-head"><span>۸ تم دارک</span><span class="badge mono">Dark</span></div>
+        <div id="modal-themes-dark" class="theme-grid"></div>
+      </div>
+      <div class="theme-section-card">
+        <div class="theme-section-head"><span>۸ تم دارک سافت (ملایم برای چشم)</span><span class="badge mono">Dark Soft</span></div>
+        <div id="modal-themes-dark-soft" class="theme-grid"></div>
+      </div>
+      <div class="theme-section-card">
+        <div class="theme-section-head"><span>۷ تم روشن</span><span class="badge mono">Light</span></div>
+        <div id="modal-themes-light" class="theme-grid"></div>
+      </div>
+      <div class="theme-section-card">
+        <div class="theme-section-head"><span>پک آیکون و استایل لوگو</span><span class="badge mono">Icons</span></div>
+        <div id="modal-logo-modes" class="icon-pack-grid"></div>
+      </div>
+      <div class="theme-section-card">
+        <div class="theme-section-head"><span>اندازه قلم</span></div>
+        <div id="modal-font-scale-box" class="font-scale-box"></div>
+      </div>
+      <div class="theme-section-card">
+        <div class="theme-section-head"><span>زوم صفحه</span></div>
+        <div id="modal-page-zoom-box" class="font-scale-box"></div>
+      </div>
     </div>
   </div>
 
@@ -4538,7 +4914,7 @@
     </div>
   </div>
 
-  <!-- مودال ۹: ویرایش ثبت (کامل و هم‌سطح صفحه ثبت — نسخه ۷.۸.۲) -->
+  <!-- مودال ۹: ویرایش ثبت (کامل و هم‌سطح صفحه ثبت — نسخه ۷.۸.۳) -->
   <div id="edit-modal" class="modal-backdrop hidden" style="z-index:9450;" onclick="if(event.target===this) closeModal('edit-modal')">
     <form class="modal-box" onsubmit="saveEditRecord(event)">
       <div class="card-header">
@@ -4944,7 +5320,7 @@
     </div>
   </div>
 
-  <!-- مودال ۱۷.۵: پرونده، سوابق و گالری عکس مرغداری (نسخه ۷.۸.۲) -->
+  <!-- مودال ۱۷.۵: پرونده، سوابق و گالری عکس مرغداری (نسخه ۷.۸.۳) -->
   <div id="farm-profile-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('farm-profile-modal')">
     <div class="modal-box">
       <div class="card-header">
@@ -5134,7 +5510,7 @@
       </label>
       <div class="field"><label>آدرس دقیق انبار</label><textarea id="wh-address" class="textarea" placeholder="آدرس کامل برای ارسال به رانندگان..."></textarea></div>
       <div class="field"><label>لینک لوکیشن</label><input id="wh-location" class="input ltr" type="url" placeholder="https://maps.google.com/..." /></div>
-      <!-- قرارداد اجاره و پول پیش / رهن انبار (نسخه ۷.۸.۲) -->
+      <!-- قرارداد اجاره و پول پیش / رهن انبار (نسخه ۷.۸.۳) -->
       <div style="background:var(--surface-2);border:1px solid var(--border-strong);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:9px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <span style="font-size:0.75rem;font-weight:800;color:var(--accent);">وضعیت ملک</span>
@@ -5235,7 +5611,7 @@
     </form>
   </div>
 
-  <!-- مودال ۲۵: رسید رسمی تحویل/دریافت بار با امضای لمسی، عکس و متن خودکار (نسخه ۷.۸.۲) -->
+  <!-- مودال ۲۵: رسید رسمی تحویل/دریافت بار با امضای لمسی، عکس و متن خودکار (نسخه ۷.۸.۳) -->
   <div id="receipt-modal" class="modal-backdrop hidden" style="z-index:9460;" onclick="if(event.target===this) closeModal('receipt-modal')">
     <div class="modal-box">
       <div class="card-header">
@@ -5355,7 +5731,7 @@
     </form>
   </div>
 
-  <!-- مودال ۲۸: راهنما و کد SQL راه‌اندازی ثبت‌نام ابری Supabase (نسخه ۷.۸.۲) -->
+  <!-- مودال ۲۸: راهنما و کد SQL راه‌اندازی ثبت‌نام ابری Supabase (نسخه ۷.۸.۳) -->
   <div id="supabase-sql-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('supabase-sql-modal')">
     <div class="modal-box" style="max-width:520px;">
       <div class="card-header">
@@ -5450,6 +5826,20 @@ create policy "Users manage own sync" on public.coopstock_sync
         <label>قیمت لیر ترکیه (تومان)</label>
         <input id="fx-inp-try" class="input mono" type="text" inputmode="numeric" placeholder="مثلاً ۲,۹۵۰" />
       </div>
+      <div class="grid-3">
+        <div class="field">
+          <label>BTC ($)</label>
+          <input id="fx-inp-btc" class="input mono" type="text" inputmode="decimal" placeholder="95000" />
+        </div>
+        <div class="field">
+          <label>ETH ($)</label>
+          <input id="fx-inp-eth" class="input mono" type="text" inputmode="decimal" placeholder="3400" />
+        </div>
+        <div class="field">
+          <label>XRP ($)</label>
+          <input id="fx-inp-xrp" class="input mono" type="text" inputmode="decimal" placeholder="2.45" />
+        </div>
+      </div>
       <div class="grid-2">
         <button type="button" class="btn btn-sm btn-secondary" onclick="closeModal('fx-edit-modal'); fetchFxRates(true);"><svg class="ic ic-sm"><use href="#ic-refresh"/></svg> دریافت آنلاین</button>
         <button type="submit" class="btn btn-sm btn-primary">ذخیره نرخ‌ها</button>
@@ -5457,7 +5847,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     </form>
   </div>
 
-  <!-- مودال ۳۰: افزودن / ویرایش کارگر ارشد یا پیمانکار با چند حساب بانکی (نسخه ۷.۸.۲) -->
+  <!-- مودال ۳۰: افزودن / ویرایش کارگر ارشد یا پیمانکار با چند حساب بانکی (نسخه ۷.۸.۳) -->
   <div id="worker-form-modal" class="modal-backdrop hidden" style="z-index:9360;" onclick="if(event.target===this) closeModal('worker-form-modal')">
     <form class="modal-box" style="max-width:460px;" onsubmit="saveWorkerCRM(event)">
       <div class="card-header">
@@ -5496,7 +5886,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     </form>
   </div>
 
-  <!-- مودال ۳۰.۵: افزودن / ویرایش یک حساب بانکی مجزا برای پیمانکار (نسخه ۷.۸.۲) -->
+  <!-- مودال ۳۰.۵: افزودن / ویرایش یک حساب بانکی مجزا برای پیمانکار (نسخه ۷.۸.۳) -->
   <div id="worker-bank-modal" class="modal-backdrop hidden" style="z-index:9375;" onclick="if(event.target===this) closeModal('worker-bank-modal')">
     <form class="modal-box" style="max-width:420px;" onsubmit="saveWorkerBankAccount(event)">
       <div class="card-header">
@@ -5531,7 +5921,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     </form>
   </div>
 
-  <!-- مودال ۳۰.۸: انتخابگر جستجوپذیر بانک‌های ایران (نسخه ۷.۸.۲) -->
+  <!-- مودال ۳۰.۸: انتخابگر جستجوپذیر بانک‌های ایران (نسخه ۷.۸.۳) -->
   <div id="bank-picker-modal" class="modal-backdrop hidden" style="z-index:9560;" onclick="if(event.target===this) closeModal('bank-picker-modal')">
     <div class="modal-box" style="max-width:400px;">
       <div class="card-header">
@@ -5665,7 +6055,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     </div>
   </div>
 
-  <!-- مودال ۳۲: ارسال گزارش تک‌بار (کارت تصویری PNG + متن + عکس‌های اصلی + تفکیک مدیر/مشتری — نسخه ۷.۸.۲) -->
+  <!-- مودال ۳۲: ارسال گزارش تک‌بار (کارت تصویری PNG + متن + عکس‌های اصلی + تفکیک مدیر/مشتری — نسخه ۷.۸.۳) -->
   <div id="record-share-modal" class="modal-backdrop hidden" style="z-index:9460;" onclick="if(event.target===this) closeModal('record-share-modal')">
     <div class="modal-box">
       <div class="card-header">
@@ -5716,7 +6106,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     </div>
   </div>
 
-  <!-- مودال ۳۳: گزارش تفکیک‌شده رانندگان تسویه‌شده و تسویه‌نشده (PNG + متن + ارسال — نسخه ۷.۸.۲) -->
+  <!-- مودال ۳۳: گزارش تفکیک‌شده رانندگان تسویه‌شده و تسویه‌نشده (PNG + متن + ارسال — نسخه ۷.۸.۳) -->
   <div id="drivers-report-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('drivers-report-modal')">
     <div class="modal-box">
       <div class="card-header">
@@ -5851,7 +6241,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     </div>
   </div>
 
-  <!-- مودال ۳۷.۵: گزارش اختصاصی کارفرمای کارگران (فقط لیست کارکرد، ماشین، دستمزد و طلب — بدون عکس بار — نسخه ۷.۸.۲) -->
+  <!-- مودال ۳۷.۵: گزارش اختصاصی کارفرمای کارگران (فقط لیست کارکرد، ماشین، دستمزد و طلب — بدون عکس بار — نسخه ۷.۸.۳) -->
   <div id="worker-employer-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('worker-employer-modal')">
     <div class="modal-box">
       <div class="card-header">
@@ -5937,7 +6327,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     </div>
   </div>
 
-  <!-- مودال ۳۹: ارسال حواله و اطلاعات پرداخت کرایه راننده برای حسابدار (PNG 3x + متن رسمی — نسخه ۷.۸.۲) -->
+  <!-- مودال ۳۹: ارسال حواله و اطلاعات پرداخت کرایه راننده برای حسابدار (PNG 3x + متن رسمی — نسخه ۷.۸.۳) -->
   <div id="driver-payout-modal" class="modal-backdrop hidden" style="z-index:9410;" onclick="if(event.target===this) closeModal('driver-payout-modal')">
     <div class="modal-box">
       <div class="card-header">
@@ -5979,7 +6369,7 @@ create policy "Users manage own sync" on public.coopstock_sync
   </div>
 
 
-    <!-- مودال ۳۹.۵: حواله رسمی پرداخت دستمزد کارگران برای حسابدار (PNG 3x + متن رسمی — نسخه ۷.۸.۲) -->
+    <!-- مودال ۳۹.۵: حواله رسمی پرداخت دستمزد کارگران برای حسابدار (PNG 3x + متن رسمی — نسخه ۷.۸.۳) -->
   <div id="worker-payout-modal" class="modal-backdrop hidden" style="z-index:9415;" onclick="if(event.target===this) closeModal('worker-payout-modal')">
     <div class="modal-box">
       <div class="card-header">
@@ -6024,7 +6414,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     </div>
   </div>
 
-    <!-- مودال ۳۹.۶: مشاهده اختصاصی سرویس کارگر (بدون اطلاعات راننده، کرایه و طرف حساب — نسخه ۷.۸.۲) -->
+    <!-- مودال ۳۹.۶: مشاهده اختصاصی سرویس کارگر (بدون اطلاعات راننده، کرایه و طرف حساب — نسخه ۷.۸.۳) -->
   <div id="worker-job-preview-modal" class="modal-backdrop hidden" style="z-index:9435;" onclick="if(event.target===this) closeModal('worker-job-preview-modal')">
     <div class="modal-box">
       <div class="card-header">
@@ -6043,7 +6433,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     </div>
   </div>
 
-  <!-- مودال ۳۹.۷: ارسال گزارش اختصاصی تک‌سرویس کارگر (PNG 3x + متن بدون نشت اطلاعات تجاری — نسخه ۷.۸.۲) -->
+  <!-- مودال ۳۹.۷: ارسال گزارش اختصاصی تک‌سرویس کارگر (PNG 3x + متن بدون نشت اطلاعات تجاری — نسخه ۷.۸.۳) -->
   <div id="worker-job-share-modal" class="modal-backdrop hidden" style="z-index:9465;" onclick="if(event.target===this) closeModal('worker-job-share-modal')">
     <div class="modal-box">
       <div class="card-header">
@@ -6080,7 +6470,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     </div>
   </div>
 
-    <!-- مودال ۳۹.۸: ارسال هوشمند گالری عکس‌ها (PDF یکپارچه + دسته‌های ۸تایی بدون دانلود ناخواسته — نسخه ۷.۸.۲) -->
+    <!-- مودال ۳۹.۸: ارسال هوشمند گالری عکس‌ها (PDF یکپارچه + دسته‌های ۸تایی بدون دانلود ناخواسته — نسخه ۷.۸.۳) -->
   <div id="gallery-share-modal" class="modal-backdrop hidden" style="z-index:9570;" onclick="if(event.target===this) closeModal('gallery-share-modal')">
     <div class="modal-box" style="max-width:440px;">
       <div class="card-header">
@@ -6102,7 +6492,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     </div>
   </div>
 
-    <!-- مودال ۳۹.۷: ثبت پرداخت اجاره و هزینه ثابت انبار (نسخه ۷.۸.۲) -->
+    <!-- مودال ۳۹.۷: ثبت پرداخت اجاره و هزینه ثابت انبار (نسخه ۷.۸.۳) -->
   <div id="fixed-cost-modal" class="modal-backdrop hidden" style="z-index:9465;" onclick="if(event.target===this) closeModal('fixed-cost-modal')">
     <form class="modal-box" style="max-width:430px;" onsubmit="saveFixedCost(event)">
       <div class="card-header">
@@ -6131,7 +6521,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     </form>
   </div>
 
-  <!-- مودال ۳۹.۷۵: گزارش لیست‌وار فیلترشده سرویس‌ها و بارهای کارگران (نسخه ۷.۸.۲) -->
+  <!-- مودال ۳۹.۷۵: گزارش لیست‌وار فیلترشده سرویس‌ها و بارهای کارگران (نسخه ۷.۸.۳) -->
   <div id="worker-jobs-report-modal" class="modal-backdrop hidden" style="z-index:9467;" onclick="if(event.target===this) closeModal('worker-jobs-report-modal')">
     <div class="modal-box">
       <div class="card-header">
@@ -6152,7 +6542,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     </div>
   </div>
 
-  <!-- مودال ۳۹.۸: حواله پرداخت اجاره انبار به حسابدار (PNG 3x + متن — نسخه ۷.۸.۲) -->
+  <!-- مودال ۳۹.۸: حواله پرداخت اجاره انبار به حسابدار (PNG 3x + متن — نسخه ۷.۸.۳) -->
   <div id="rent-payout-modal" class="modal-backdrop hidden" style="z-index:9468;" onclick="if(event.target===this) closeModal('rent-payout-modal')">
     <div class="modal-box">
       <div class="card-header">
@@ -6173,7 +6563,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     </div>
   </div>
 
-  <!-- مودال ۳۹.۹: گزارش دوره‌ای اختصاصی خریدار و مرغداری (روز، ساعت، ماشین، وزن، ورود/خروج + PNG 3x + PDF + CSV — نسخه ۷.۸.۲) -->
+  <!-- مودال ۳۹.۹: گزارش دوره‌ای اختصاصی خریدار و مرغداری (روز، ساعت، ماشین، وزن، ورود/خروج + PNG 3x + PDF + CSV — نسخه ۷.۸.۳) -->
   <div id="entity-period-report-modal" class="modal-backdrop hidden" style="z-index:9470;" onclick="if(event.target===this) closeModal('entity-period-report-modal')">
     <div class="modal-box">
       <div class="card-header">
@@ -6238,7 +6628,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     </div>
   </div>
 
-  <!-- مودال ۴۰: مدیریت امانی‌ها (پالت، سبد پلاستیکی و کارتن برگشتی — نسخه ۷.۸.۲) -->
+  <!-- مودال ۴۰: مدیریت امانی‌ها (پالت، سبد پلاستیکی و کارتن برگشتی — نسخه ۷.۸.۳) -->
   <div id="containers-modal" class="modal-backdrop hidden" style="z-index:9425;" onclick="if(event.target===this) closeModal('containers-modal')">
     <div class="modal-box">
       <div class="card-header">
@@ -6283,7 +6673,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     </div>
   </div>
 
-  <!-- مودال ۴۱: ثبت دمای روزانه سردخانه / انبار (Cold-Chain HACCP — نسخه ۷.۸.۲) -->
+  <!-- مودال ۴۱: ثبت دمای روزانه سردخانه / انبار (Cold-Chain HACCP — نسخه ۷.۸.۳) -->
   <div id="coldchain-modal" class="modal-backdrop hidden" style="z-index:9425;" onclick="if(event.target===this) closeModal('coldchain-modal')">
     <div class="modal-box">
       <div class="card-header">
@@ -6308,7 +6698,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     </div>
   </div>
 
-  <!-- مودال ۴۲: برچسب QR کد پارت بار (آفلاین ۱۰۰٪ + Ultra-HD 3x PNG — نسخه ۷.۸.۲) -->
+  <!-- مودال ۴۲: برچسب QR کد پارت بار (آفلاین ۱۰۰٪ + Ultra-HD 3x PNG — نسخه ۷.۸.۳) -->
   <div id="qr-label-modal" class="modal-backdrop hidden" style="z-index:9500;" onclick="if(event.target===this) closeModal('qr-label-modal')">
     <div class="modal-box" style="max-width:410px;">
       <div class="card-header">
@@ -6326,7 +6716,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     </div>
   </div>
 
-  <!-- مودال ۴۳: اسکنر QR پارت با دوربین یا کد پارت (نسخه ۷.۸.۲) -->
+  <!-- مودال ۴۳: اسکنر QR پارت با دوربین یا کد پارت (نسخه ۷.۸.۳) -->
   <div id="qr-scan-modal" class="modal-backdrop hidden" style="z-index:9490;" onclick="if(event.target===this) closeQrScanModal()">
     <div class="modal-box" style="max-width:420px;">
       <div class="card-header">
@@ -6350,7 +6740,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     </div>
   </div>
 
-  <!-- مودال ۴۴: ماشین‌حساب مینیاتوری سریع (قابل درج مستقیم در فیلدها — نسخه ۷.۸.۲) -->
+  <!-- مودال ۴۴: ماشین‌حساب مینیاتوری سریع (قابل درج مستقیم در فیلدها — نسخه ۷.۸.۳) -->
   <div id="mini-calc-modal" class="modal-backdrop hidden" style="z-index:9540;" onclick="if(event.target===this) closeModal('mini-calc-modal')">
     <div class="modal-box" style="max-width:350px;">
       <div class="card-header">
@@ -6389,7 +6779,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     </div>
   </div>
 
-  <!-- مودال ۴۵: سبک‌سازی عکس‌ها (Storage Health — نسخه ۷.۸.۲) -->
+  <!-- مودال ۴۵: سبک‌سازی عکس‌ها (Storage Health — نسخه ۷.۸.۳) -->
   <div id="storage-clean-modal" class="modal-backdrop hidden" style="z-index:9480;" onclick="if(event.target===this) closeModal('storage-clean-modal')">
     <div class="modal-box" style="max-width:420px;">
       <div class="card-header">
@@ -6410,7 +6800,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     </div>
   </div>
 
-  <!-- مودال ۴۶: گزارش تاریخچه تغییرات (Audit Log — نسخه ۷.۸.۲) -->
+  <!-- مودال ۴۶: گزارش تاریخچه تغییرات (Audit Log — نسخه ۷.۸.۳) -->
   <div id="audit-log-modal" class="modal-backdrop hidden" style="z-index:9485;" onclick="if(event.target===this) closeModal('audit-log-modal')">
     <div class="modal-box">
       <div class="card-header">
@@ -6434,7 +6824,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     /* =========================================================================
        ۰. خطایاب ظریف غیرمسدودکننده (ضدقفل در اجرای موبایل)
        ========================================================================= */
-    const APP_VERSION = '7.8.2';
+    const APP_VERSION = '7.8.3';
     const APP_VERSION_SLUG = 'v' + APP_VERSION.replace(/\./g, '_');
 
     (function setupSafeErrorTrap() {
@@ -6548,8 +6938,18 @@ create policy "Users manage own sync" on public.coopstock_sync
       { id: 'dark-green', name: 'زمردی دارک', color: '#0b2018' },
       { id: 'dark-yellow', name: 'طلایی دارک', color: '#29220f' },
       { id: 'dark-orange', name: 'کهربایی دارک', color: '#2d1b11' },
-      { id: 'dark-obsidian', name: 'بلک دارک', color: '#000000' },
-      { id: 'dark-rose', name: 'قرمز دارک یواش', color: '#3e212a' }
+      { id: 'dark-obsidian', name: 'مشکی مطلق', color: '#000000' },
+      { id: 'dark-rose', name: 'رز دارک', color: '#3e212a' }
+    ];
+    const THEMES_DARK_SOFT = [
+      { id: 'soft-slate', name: 'سرمه‌ای سافت', color: '#212733' },
+      { id: 'soft-charcoal', name: 'ذغالی سافت', color: '#25282e' },
+      { id: 'soft-rose', name: 'رز سافت', color: '#2e2126' },
+      { id: 'soft-sage', name: 'سبز سافت', color: '#1f2e28' },
+      { id: 'soft-sand', name: 'شنی سافت', color: '#2d291f' },
+      { id: 'soft-mocha', name: 'موکا سافت', color: '#2f241e' },
+      { id: 'soft-indigo', name: 'نیلی سافت', color: '#24283b' },
+      { id: 'soft-plum', name: 'یاسی سافت', color: '#2c202e' }
     ];
     const THEMES_LIGHT = [
       { id: 'red', name: 'قرمز', color: '#9f1239' },
@@ -6643,6 +7043,7 @@ create policy "Users manage own sync" on public.coopstock_sync
       const n = Number(state?.settings?.eggsPerCarton) || 180;
       return n === 360 ? 360 : 180;
     }
+    function getCurrencyUnit() { return getCurrencySymbol(); }
     function getCurrencySymbol() {
       const c = state?.settings?.currency || 'auto';
       if (c && c !== 'auto') return c;
@@ -6839,12 +7240,12 @@ create policy "Users manage own sync" on public.coopstock_sync
       records: [],
       payments: [],
       drivers: [],      // دیتابیس اختصاصی رانندگان (نسخه ۵.۷.۰)
-      workers: [],      // کارگران و پیمانکاران (نسخه ۷.۸.۲)
+      workers: [],      // کارگران و پیمانکاران (نسخه ۷.۸.۳)
       buyers: [],       // دیتابیس اختصاصی خریداران (نسخه ۵.۹.۹)
-      templates: [],    // الگوهای ثبت سریع ۱ لمسی (نسخه ۷.۸.۲)
-      containers: [],   // مدیریت امانی‌ها: پالت، سبد و کارتن برگشتی (نسخه ۷.۸.۲)
-      coldLogs: [],     // پایش دمای سردخانه / انبار (نسخه ۷.۸.۲)
-      auditLogs: [],    // تاریخچه تغییرات و حسابرسی (نسخه ۷.۸.۲)
+      templates: [],    // الگوهای ثبت سریع ۱ لمسی (نسخه ۷.۸.۳)
+      containers: [],   // مدیریت امانی‌ها: پالت، سبد و کارتن برگشتی (نسخه ۷.۸.۳)
+      coldLogs: [],     // پایش دمای سردخانه / انبار (نسخه ۷.۸.۳)
+      auditLogs: [],    // تاریخچه تغییرات و حسابرسی (نسخه ۷.۸.۳)
       containerForm: { dir: 'given', item: 'pallet' },
       storageCleanDays: 90,
       qrLabelUrl: '',
@@ -6858,8 +7259,8 @@ create policy "Users manage own sync" on public.coopstock_sync
       shareCard: { dataUrl: '', blob: null, filename: 'profile.png' },
       manualDebts: [],  // بدهی‌های دستی / مانده قبلی (نسخه ۵.۷.۰)
       cheques: [],      // چک‌ها و سررسیدها (نسخه ۶.۷.۰)
-      fixedCosts: [],   // اجاره و هزینه‌های ثابت انبار (نسخه ۷.۸.۲)
-      fxRates: { usd: 0, eur: 0, try: 0, updatedAt: 0, source: '' },
+      fixedCosts: [],   // اجاره و هزینه‌های ثابت انبار (نسخه ۷.۸.۳)
+      fxRates: { usd: 0, eur: 0, try: 0, btc: 0, eth: 0, xrp: 0, updatedAt: 0, source: '' },
       chequeFilter: 'pending',
       chequeModal: { id: '', type: 'in' },
       trendDays: 7,
@@ -6983,13 +7384,17 @@ create policy "Users manage own sync" on public.coopstock_sync
     function applyTheme(id) {
       state.settings.theme = id || 'dark-blue';
       document.documentElement.setAttribute('data-theme', state.settings.theme);
-      const isDark = state.settings.theme.startsWith('dark-');
+      const isDark = state.settings.theme.startsWith('dark-') || state.settings.theme.startsWith('soft-');
       const cs = getComputedStyle(document.documentElement);
       const bgHex = cs.getPropertyValue('--bg').trim() || (isDark ? '#070d19' : '#f3f5f8');
       const THEME_BAR_COLORS = {
         'dark-blue': '#070d19', 'dark-black': '#000000', 'dark-red': '#1a080c',
         'dark-green': '#051a12', 'dark-yellow': '#1a1506', 'dark-orange': '#1c0f07',
-        'red': '#9f1239', 'black': '#1e293b', 'blue': '#1d4ed8',
+        'dark-obsidian': '#000000', 'dark-rose': '#241217',
+        'soft-slate': '#181c24', 'soft-charcoal': '#1b1d21', 'soft-rose': '#23191d',
+        'soft-sage': '#16211d', 'soft-sand': '#221f17', 'soft-mocha': '#231b16',
+        'soft-indigo': '#1a1b26', 'soft-plum': '#211822',
+        'red': '#9f1239', 'black': '#1e293b', 'black-light': '#09090b', 'blue': '#1d4ed8',
         'green': '#047857', 'yellow': '#92400e', 'orange': '#c2410c'
       };
       const barHex = THEME_BAR_COLORS[state.settings.theme] || (isDark ? bgHex : (cs.getPropertyValue('--accent').trim() || '#1e293b'));
@@ -7035,9 +7440,12 @@ create policy "Users manage own sync" on public.coopstock_sync
     }
 
     const LOGO_MODES = [
-      { id: 'theme-mono', name: 'تک‌رنگ هم‌تم' },
-      { id: 'theme-gradient', name: 'گرادینت هم‌تم' },
-      { id: 'multicolor', name: 'چندرنگ رسمی' }
+      { id: 'default', name: 'دیفالت', cls: 'ip-default' },
+      { id: 'light', name: 'لایت', cls: 'ip-light' },
+      { id: 'dark', name: 'دارک', cls: 'ip-dark' },
+      { id: 'pixelated', name: 'پیکسلی', cls: 'ip-pixelated' },
+      { id: 'minimal', name: 'مینیمال', cls: 'ip-minimal' },
+      { id: 'fancy', name: 'فانتزی', cls: 'ip-fancy' }
     ];
     let _defaultSvgFaviconHref = '';
 
@@ -7316,10 +7724,16 @@ create policy "Users manage own sync" on public.coopstock_sync
           <span class="theme-dot" style="background:${t.color};"></span><span>${t.name}</span>
         </button>`).join('');
       ['modal-themes-dark', 'settings-themes-dark'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = mk(THEMES_DARK); });
+      ['modal-themes-dark-soft', 'settings-themes-dark-soft'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = mk(THEMES_DARK_SOFT); });
       ['modal-themes-light', 'settings-themes-light'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = mk(THEMES_LIGHT); });
-      const curMode = state.settings.headerLogoMode || 'theme-mono';
+      const curMode = state.settings.headerLogoMode || 'default';
       const mkLm = LOGO_MODES.map(m => `
-        <button type="button" class="choice-btn ${curMode === m.id ? 'active' : ''}" style="min-height:34px;font-size:0.6875rem;padding:4px 6px;" onclick="applyLogoMode('${m.id}')">${m.name}</button>`).join('');
+        <button type="button" class="icon-pack-card ${curMode === m.id ? 'active' : ''}" onclick="applyLogoMode('${m.id}')">
+          <span class="icon-pack-preview ${m.cls}">
+            <svg class="ic" style="width:20px;height:20px;"><use href="#coopstock-logo"/></svg>
+          </span>
+          <span style="font-size:0.6875rem;font-weight:800;">${t(m.name, m.id.charAt(0).toUpperCase() + m.id.slice(1), m.id === 'default' ? 'Varsayılan' : m.id === 'light' ? 'Açık' : m.id === 'dark' ? 'Koyu' : m.id === 'pixelated' ? 'Piksel' : m.id === 'minimal' ? 'Minimal' : 'Fantastik')}</span>
+        </button>`).join('');
       ['modal-logo-modes', 'settings-logo-modes'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = mkLm; });
       renderFontScaleControls();
       renderPageZoomControls();
@@ -7328,7 +7742,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     function toggleFeaturesAccordion() { const el = document.getElementById('app-features-acc'); if (el) { el.classList.toggle('open'); if (el.classList.contains('open')) renderAppFeatures(); } }
 
     /* =========================================================================
-       ۲۰. موتور امکانات بروزرسانی‌شده (۵۴ قابلیت) و آموزش تصویری ۶ فصلی مصور (FA/EN/TR) — نسخه ۷.۸.۲
+       ۲۰. موتور امکانات بروزرسانی‌شده (۵۴ قابلیت) و آموزش تصویری ۶ فصلی مصور (FA/EN/TR) — نسخه ۷.۸.۳
        ========================================================================= */
     let _activeGuideChapter = 0;
 
@@ -7411,7 +7825,7 @@ create policy "Users manage own sync" on public.coopstock_sync
         },
         {
           icon: 'ic-qr',
-          title: t('ابزارهای هوشمند میدانی، QR، سردخانه و پایداری (جدید در ۷.۸.۲)', 'Pro Field Tools: Templates, QR, Containers, Cold-Chain & Audit (v7.8.2)', 'Saha Araçları: Şablon, QR, Emanet, Soğuk Zincir & Denetim (v7.8.2)'),
+          title: t('ابزارهای هوشمند میدانی، QR، سردخانه و پایداری (جدید در ۷.۸.۳)', 'Pro Field Tools: Templates, QR, Containers, Cold-Chain & Audit (v7.8.3)', 'Saha Araçları: Şablon, QR, Emanet, Soğuk Zincir & Denetim (v7.8.3)'),
           items: [
             [t('الگوهای ثبت سریع ۱ لمسی (Quick Templates):', '1-Tap Quick Entry Templates:', 'Tek Dokunuşlu Hızlı Kayıt Şablonları:'),
              t('ذخیره بارهای پرتکرار (راننده، پلاک، مرغداری، وزن و نرخ) برای ثبت در ۳ ثانیه.', 'Save recurring loads (driver, plate, farm, weight & rates) to record entries in 3 seconds.', 'Sık tekrarlanan yükleri (şoför, plaka, çiftlik, ağırlık) kaydedip 3 saniyede işlem yapın.')],
@@ -7441,7 +7855,7 @@ create policy "Users manage own sync" on public.coopstock_sync
         },
         {
           icon: 'ic-users',
-          title: t('امکانات جدید نسخه ۷.۸.۲ (کارگران FIFO، گالری هوشمند و گزارش خریدار)', 'New in v7.8.2 (Crew FIFO, Smart Gallery & Party Reports)', 'v7.8.2 Yenilikleri (Ekip FIFO, Akıllı Galeri ve Cari Raporlar)'),
+          title: t('امکانات جدید نسخه ۷.۸.۳ (کارگران FIFO، گالری هوشمند و گزارش خریدار)', 'New in v7.8.3 (Crew FIFO, Smart Gallery & Party Reports)', 'v7.8.3 Yenilikleri (Ekip FIFO, Akıllı Galeri ve Cari Raporlar)'),
           items: [
             [t('کارت و نمای اختصاصی کارگران با محرمانگی تجاری:', 'Dedicated Crew Job Cards & Commercial Privacy:', 'Özel Ekip İş Kartları ve Ticari Gizlilik:'),
              t('لیست مجزای سرویس‌های کارگران بدون نمایش نام/کرایه راننده، مرغداری، خریدار و اسناد تجاری (فقط عکس خود بار).', 'Isolated crew job list & preview hiding driver freight, buyer/farm names & commercial bills (cargo photo only).', 'Şoför navlunu, alıcı/çiftlik ve irsaliyeleri gizleyen özel ekip iş listesi ve paylaşım kartı.')],
@@ -10487,7 +10901,7 @@ create policy "Users manage own sync" on public.coopstock_sync
 
       ctx.textAlign = 'right';
       ctx.fillStyle = C.muted; ctx.font = `700 19px ${fontBase}`;
-      ctx.fillText('CoopStock • کارت مشخصات رسمی (نسخه ۷.۸.۲)', W - pad, H - 30);
+      ctx.fillText('CoopStock • کارت مشخصات رسمی (نسخه ۷.۸.۳)', W - pad, H - 30);
 
       const dataUrl = canvas.toDataURL('image/png');
       state.shareCard.dataUrl = dataUrl;
@@ -10599,7 +11013,7 @@ create policy "Users manage own sync" on public.coopstock_sync
         }
       }
 
-      // بدهی‌های دستی، پاداش و کسر خسارت (نسخه ۷.۸.۲)
+      // بدهی‌های دستی، پاداش و کسر خسارت (نسخه ۷.۸.۳)
       let manualWorker = 0, manualDriver = 0;
       for (const d of scopedMds) {
         if (!d) continue;
@@ -11321,7 +11735,7 @@ create policy "Users manage own sync" on public.coopstock_sync
       const st = calcDriverStats(driverName);
       if (!st || st.balance <= 0) return showToast('این راننده مانده بدهی ندارد');
       const ok = confirm(t(
-        `تسویه کامل حساب «${driverName}» به مبلغ ${fmtNum(st.balance)} ${getCurrencyUnit()} ثبت شود؟`,
+        `تسویه کامل حساب «${driverName}» به مبلغ ${fmtMoney(st.balance)} ثبت شود؟`,
         `Record full settlement of ${fmtMoney(st.balance)} for "${driverName}"?`,
         `"${driverName}" için ${fmtMoney(st.balance)} tam ödeme kaydedilsin mi?`
       ));
@@ -11350,7 +11764,7 @@ create policy "Users manage own sync" on public.coopstock_sync
       const st = calcBuyerStats(buyerName);
       if (!st || st.balance <= 0) return showToast('این خریدار مانده بدهی ندارد');
       const ok = confirm(t(
-        `تسویه کامل طلب از «${buyerName}» به مبلغ ${fmtNum(st.balance)} ${getCurrencyUnit()} ثبت شود؟`,
+        `تسویه کامل طلب از «${buyerName}» به مبلغ ${fmtMoney(st.balance)} ثبت شود؟`,
         `Record full receipt of ${fmtMoney(st.balance)} from "${buyerName}"?`,
         `"${buyerName}" için ${fmtMoney(st.balance)} tam tahsilat kaydedilsin mi?`
       ));
@@ -11785,7 +12199,7 @@ create policy "Users manage own sync" on public.coopstock_sync
       if (!document.getElementById('worker-report-modal').classList.contains('hidden')) renderWorkerReportModal();
       showToast('واریزی ذخیره شد');
     }
-    // موتور تسویه خودکار علی‌الحساب کارگران به ترتیب قدیمی‌ترین‌ها (FIFO — نسخه ۷.۸.۲)
+    // موتور تسویه خودکار علی‌الحساب کارگران به ترتیب قدیمی‌ترین‌ها (FIFO — نسخه ۷.۸.۳)
     function computeWorkerFifoAllocation(workerId = 'all', whId = state.activeWarehouseId) {
       const activePayIds = new Set((state.payments || []).map(p => p && p.id).filter(Boolean));
       const recs = getScopedRecords(state.records, whId).filter(r =>
@@ -12482,7 +12896,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     }
 
     /* =========================================================================
-       گزارش تفکیک‌شده رانندگان تسویه‌شده و تسویه‌نشده (PNG Ultra-HD + متن — نسخه ۷.۸.۲)
+       گزارش تفکیک‌شده رانندگان تسویه‌شده و تسویه‌نشده (PNG Ultra-HD + متن — نسخه ۷.۸.۳)
        ========================================================================= */
     function openDriversSettlementReportModal(modeOverride) {
       const cur = modeOverride || (state.driverPayFilter === 'settled' ? 'settled' : (state.driverPayFilter === 'unpaid' ? 'unpaid' : 'unpaid'));
@@ -12711,7 +13125,7 @@ create policy "Users manage own sync" on public.coopstock_sync
 
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
-      ctx.fillText(`CoopStock v7.8.2 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
+      ctx.fillText(`CoopStock v7.8.3 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
 
       const dataUrl = canvas.toDataURL('image/png');
       state.driversRep.dataUrl = dataUrl;
@@ -14051,7 +14465,7 @@ create policy "Users manage own sync" on public.coopstock_sync
       ctx.textAlign = 'right';
       ctx.fillStyle = C.muted;
       ctx.font = `700 20px ${fontBase}`;
-      ctx.fillText('CoopStock  •  گزارش هوشمند انبارداری (نسخه ۷.۸.۲)', W - pad, H - 30);
+      ctx.fillText('CoopStock  •  گزارش هوشمند انبارداری (نسخه ۷.۸.۳)', W - pad, H - 30);
 
       ctx.textAlign = 'left';
       ctx.fillStyle = C.muted;
@@ -15111,7 +15525,7 @@ create policy "Users manage own sync" on public.coopstock_sync
 
       ctx.textAlign = 'right';
       ctx.fillStyle = C.muted; ctx.font = `700 17px ${fontBase}`;
-      ctx.fillText('CoopStock • رسید رسمی دیجیتال امضادار (نسخه ۷.۸.۲)', W - pad, H - 22);
+      ctx.fillText('CoopStock • رسید رسمی دیجیتال امضادار (نسخه ۷.۸.۳)', W - pad, H - 22);
 
       const dataUrl = canvas.toDataURL('image/png');
       state.receiptCard.dataUrl = dataUrl;
@@ -15411,7 +15825,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     }
 
     // =========================================================================
-    // مدیریت اجاره، رهن/پول پیش و هزینه‌های ثابت انبار (نسخه ۷.۸.۲)
+    // مدیریت اجاره، رهن/پول پیش و هزینه‌های ثابت انبار (نسخه ۷.۸.۳)
     // =========================================================================
     const FIXED_COST_CATS = ['اجاره ماهانه', 'برق سردخانه', 'نگهبانی', 'آب/گاز/شارژ', 'تعمیرات', 'سایر'];
     const _fcModal = { warehouseId: '', category: 'اجاره ماهانه', method: 'کارت‌به‌کارت', photo: '' };
@@ -15730,7 +16144,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     }
 
     // =========================================================================
-    // گزارش دوره‌ای اختصاصی خریدار و مرغداری (روز، ساعت، ماشین، وزن، ورود/خروج + PNG + PDF + CSV — نسخه ۷.۸.۲)
+    // گزارش دوره‌ای اختصاصی خریدار و مرغداری (روز، ساعت، ماشین، وزن، ورود/خروج + PNG + PDF + CSV — نسخه ۷.۸.۳)
     // =========================================================================
     const _eprState = { kind: 'buyer', name: '', period: 'week', dataUrl: '', blob: null, filename: 'party-report.png', renderSeq: 0, lastData: null };
 
@@ -16038,7 +16452,7 @@ create policy "Users manage own sync" on public.coopstock_sync
       }
 
       ctx.textAlign = 'center'; ctx.fillStyle = C.muted; ctx.font = `700 16px ${fontBase}`;
-      ctx.fillText(`CoopStock v7.8.2  •  ${formatDateForUI(getShamsiDateEn(0))}`, W / 2, H - 26);
+      ctx.fillText(`CoopStock v7.8.3  •  ${formatDateForUI(getShamsiDateEn(0))}`, W / 2, H - 26);
 
       _eprState.dataUrl = canvas.toDataURL('image/png');
       _eprState.filename = `coopstock-${kind}-${sanitizePhotoFileName(name)}.png`;
@@ -16412,7 +16826,7 @@ create policy "Users manage own sync" on public.coopstock_sync
       });
       ctx.textAlign = 'right';
       ctx.fillStyle = C.muted; ctx.font = `700 18px ${fontBase}`;
-      ctx.fillText('CoopStock • صورت‌حساب رسمی (نسخه ۷.۸.۲)', W - pad, H - 26);
+      ctx.fillText('CoopStock • صورت‌حساب رسمی (نسخه ۷.۸.۳)', W - pad, H - 26);
 
       const dataUrl = canvas.toDataURL('image/png');
       state.shareCard.dataUrl = dataUrl;
@@ -16558,7 +16972,7 @@ create policy "Users manage own sync" on public.coopstock_sync
       try { input.value = ''; } catch (e) {}
     }
 
-    /* تصویر سازنده در نسخه ۷.۸.۲ به‌صورت ثابت و غیرقابل‌تغییر قفل شده است */
+    /* تصویر سازنده در نسخه ۷.۸.۳ به‌صورت ثابت و غیرقابل‌تغییر قفل شده است */
 
     /* =========================================================================
        ۱۵. سیستم هوشمند Autocomplete (متصل به دیتابیس رانندگان)
@@ -16956,7 +17370,7 @@ create policy "Users manage own sync" on public.coopstock_sync
         if (u === (state.settings.authUser || 'admin') && p === toEnDigits(state.settings.authPass || '1234')) {
           document.getElementById('login-screen').classList.add('hidden');
           document.getElementById('app-shell').classList.remove('hidden');
-          showToast('خوش آمدید به CoopStock نسخه ۷.۸.۲');
+          showToast('خوش آمدید به CoopStock نسخه ۷.۸.۳');
         } else {
           showAuthGateAlert('نام کاربری یا رمز عبور اشتباه است.', 'err');
         }
@@ -17209,7 +17623,7 @@ create policy "Users manage own sync" on public.coopstock_sync
        ۱۶. راه‌اندازی فوری بدون قفل شدن روی اندروید
        ========================================================================= */
     /* =========================================================================
-       نوار قیمت لحظه‌ای ۳ ارز (دلار، یورو، لیر ترکیه) با کش آفلاین — نسخه ۷.۸.۲
+       نوار قیمت لحظه‌ای ۳ ارز (دلار، یورو، لیر ترکیه) با کش آفلاین — نسخه ۷.۸.۳
        ========================================================================= */
     function renderFxStrip() {
       const fx = state.fxRates || {};
@@ -17262,6 +17676,15 @@ create policy "Users manage own sync" on public.coopstock_sync
         if (eEl) eEl.textContent = fx.eur > 0 ? fmtNum(fx.eur) : '--';
         if (tEl) tEl.textContent = fx.try > 0 ? fmtNum(fx.try) : '--';
       }
+
+      const btcEl = document.getElementById('fx-val-btc');
+      const ethEl = document.getElementById('fx-val-eth');
+      const xrpEl = document.getElementById('fx-val-xrp');
+      const cTitle = document.getElementById('crypto-strip-title');
+      if (cTitle) cTitle.textContent = t('ارزهای دیجیتال (دلار $)', 'Crypto Prices (USD $)', 'Kripto Paralar (USD $)');
+      if (btcEl) btcEl.textContent = Number(fx.btc) > 0 ? '$' + fmtNum(fx.btc, 0) : '--';
+      if (ethEl) ethEl.textContent = Number(fx.eth) > 0 ? '$' + fmtNum(fx.eth, 0) : '--';
+      if (xrpEl) xrpEl.textContent = Number(fx.xrp) > 0 ? '$' + fmtNum(fx.xrp, 3) : '--';
 
       if (mEl) {
         if (fx.updatedAt) {
@@ -17422,14 +17845,48 @@ create policy "Users manage own sync" on public.coopstock_sync
       }
     }
 
+    async function fetchCryptoUsdLive() {
+      try {
+        const cg = await fetchWithTimeout('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,ripple&vs_currencies=usd', 5500);
+        if (cg && cg.bitcoin && cg.ethereum && cg.ripple) {
+          return {
+            btc: Number(cg.bitcoin.usd) || 0,
+            eth: Number(cg.ethereum.usd) || 0,
+            xrp: Number(cg.ripple.usd) || 0
+          };
+        }
+      } catch (e) {}
+      try {
+        const [b, e, x] = await Promise.all([
+          fetchWithTimeout('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT', 5000).catch(() => null),
+          fetchWithTimeout('https://api.binance.com/api/v3/ticker/price?symbol=ETHUSDT', 5000).catch(() => null),
+          fetchWithTimeout('https://api.binance.com/api/v3/ticker/price?symbol=XRPUSDT', 5000).catch(() => null)
+        ]);
+        if ((b && b.price) || (e && e.price) || (x && x.price)) {
+          return {
+            btc: Number(b && b.price) || 0,
+            eth: Number(e && e.price) || 0,
+            xrp: Number(x && x.price) || 0
+          };
+        }
+      } catch (e) {}
+      return { btc: 0, eth: 0, xrp: 0 };
+    }
+
     function openFxEditModal() {
       const fx = state.fxRates || {};
       const u = document.getElementById('fx-inp-usd');
       const e = document.getElementById('fx-inp-eur');
       const t = document.getElementById('fx-inp-try');
+      const b = document.getElementById('fx-inp-btc');
+      const et = document.getElementById('fx-inp-eth');
+      const x = document.getElementById('fx-inp-xrp');
       if (u) u.value = fx.usd > 0 ? fmtNum(fx.usd) : '';
       if (e) e.value = fx.eur > 0 ? fmtNum(fx.eur) : '';
       if (t) t.value = fx.try > 0 ? fmtNum(fx.try) : '';
+      if (b) b.value = fx.btc > 0 ? fmtNum(fx.btc, 0) : '';
+      if (et) et.value = fx.eth > 0 ? fmtNum(fx.eth, 0) : '';
+      if (x) x.value = fx.xrp > 0 ? fmtNum(fx.xrp, 3) : '';
       document.getElementById('fx-edit-modal').classList.remove('hidden');
     }
 
@@ -17438,21 +17895,27 @@ create policy "Users manage own sync" on public.coopstock_sync
       const usd = Math.round(parseNum(document.getElementById('fx-inp-usd').value));
       const eur = Math.round(parseNum(document.getElementById('fx-inp-eur').value));
       const tr = Math.round(parseNum(document.getElementById('fx-inp-try').value));
+      const btc = parseNum(document.getElementById('fx-inp-btc')?.value);
+      const eth = parseNum(document.getElementById('fx-inp-eth')?.value);
+      const xrp = parseNum(document.getElementById('fx-inp-xrp')?.value);
       state.fxRates = {
         usd: usd > 0 ? usd : (state.fxRates.usd || 0),
         eur: eur > 0 ? eur : (state.fxRates.eur || 0),
         try: tr > 0 ? tr : (state.fxRates.try || 0),
+        btc: btc > 0 ? btc : (state.fxRates.btc || 0),
+        eth: eth > 0 ? eth : (state.fxRates.eth || 0),
+        xrp: xrp > 0 ? xrp : (state.fxRates.xrp || 0),
         updatedAt: Date.now(),
         source: 'manual'
       };
       await SafeDB.setKV('fxRates', state.fxRates);
       renderFxStrip();
       closeModal('fx-edit-modal');
-      showToast('نرخ‌های ارز ذخیره شد');
+      showToast('نرخ‌های ارز و کریپتو ذخیره شد');
     }
 
     /* =========================================================================
-       ماژول مدیریت پیمانکار / کارگر ارشد و صورت‌حساب دوره‌ای کارگران — نسخه ۷.۸.۲
+       ماژول مدیریت پیمانکار / کارگر ارشد و صورت‌حساب دوره‌ای کارگران — نسخه ۷.۸.۳
        ========================================================================= */
     function isDeductionCategory(cat) {
       return String(cat || '').includes('کسر') || String(cat || '').includes('جریمه');
@@ -17504,7 +17967,7 @@ create policy "Users manage own sync" on public.coopstock_sync
         <button type="button" class="choice-btn ${state.form.workerId === w.id ? 'active' : ''}" onclick="state.form.workerId='${w.id}';renderEntryWorkerPicker()">${escapeHtml(w.name)}</button>`).join('');
     }
 
-    /* --- مدیریت چند حساب بانکی مجزا برای پیمانکار + ارسال مستقیم به شبکه‌های اجتماعی (نسخه ۷.۸.۲) --- */
+    /* --- مدیریت چند حساب بانکی مجزا برای پیمانکار + ارسال مستقیم به شبکه‌های اجتماعی (نسخه ۷.۸.۳) --- */
     function normalizeCardDigits(raw) {
       return toEnDigits(String(raw || '')).replace(/[^0-9]/g, '');
     }
@@ -18436,7 +18899,7 @@ create policy "Users manage own sync" on public.coopstock_sync
 
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 17px ${fontBase}`;
-      ctx.fillText(`CoopStock v7.8.2 • ${t('گزارش اختصاصی کارکرد کارگران', 'Crew Work Report', 'Ekip İş Raporu')}`, W / 2, H - 28);
+      ctx.fillText(`CoopStock v7.8.3 • ${t('گزارش اختصاصی کارکرد کارگران', 'Crew Work Report', 'Ekip İş Raporu')}`, W / 2, H - 28);
 
       state.workerJobShare.dataUrl = canvas.toDataURL('image/png');
       state.workerJobShare.filename = `coopstock-crew-job-${normDateEn(r.date).replace(/\//g, '-')}.png`;
@@ -18489,7 +18952,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     }
 
     // =========================================================================
-    // گزارش لیست‌وار فیلترشده سرویس‌ها و بارهای کارگران (نسخه ۷.۸.۲)
+    // گزارش لیست‌وار فیلترشده سرویس‌ها و بارهای کارگران (نسخه ۷.۸.۳)
     // =========================================================================
     const _wkjrState = { dataUrl: '', blob: null, filename: 'worker-jobs-list.png' };
 
@@ -19026,7 +19489,7 @@ create policy "Users manage own sync" on public.coopstock_sync
 
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
-      ctx.fillText(`CoopStock v7.8.2 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
+      ctx.fillText(`CoopStock v7.8.3 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
 
       const dataUrl = canvas.toDataURL('image/png');
       state.workerPayout.dataUrl = dataUrl;
@@ -19475,7 +19938,7 @@ create policy "Users manage own sync" on public.coopstock_sync
 
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 16px ${fontBase}`;
-      ctx.fillText(`CoopStock v7.8.2 • ${formatDateForUI(getShamsiDateEn(0))}`, W / 2, H - 26);
+      ctx.fillText(`CoopStock v7.8.3 • ${formatDateForUI(getShamsiDateEn(0))}`, W / 2, H - 26);
 
       state.workerRep.dataUrl = canvas.toDataURL('image/png');
       state.workerRep.filename = `worker-statement-${sf}-${getShamsiDateEn(0).replace(/\//g, '-')}.png`;
@@ -19607,7 +20070,7 @@ create policy "Users manage own sync" on public.coopstock_sync
 
     
     /* =========================================================================
-       ۱۵.۵. گزارش اختصاصی کارفرمای کارگران (لیست تمیز، بدون عکس بار، PNG + متن + PDF — نسخه ۷.۸.۲)
+       ۱۵.۵. گزارش اختصاصی کارفرمای کارگران (لیست تمیز، بدون عکس بار، PNG + متن + PDF — نسخه ۷.۸.۳)
        ========================================================================= */
     function syncWorkerEmployerPeriodBtns(mode) {
       state.workerEmpRep.period = mode;
@@ -19922,7 +20385,7 @@ create policy "Users manage own sync" on public.coopstock_sync
 
       ctx.textAlign = 'right';
       ctx.fillStyle = C.muted; ctx.font = `700 17px ${fontBase}`;
-      ctx.fillText('CoopStock • گزارش اختصاصی کارفرمای کارگران (نسخه ۷.۸.۲)', W - pad, H - 18);
+      ctx.fillText('CoopStock • گزارش اختصاصی کارفرمای کارگران (نسخه ۷.۸.۳)', W - pad, H - 18);
 
       const fname = `worker-employer-${getShamsiDateEn(0).replace(/\//g, '-')}.png`;
       state.workerEmpRep.filename = fname;
@@ -19994,7 +20457,7 @@ create policy "Users manage own sync" on public.coopstock_sync
           </div>
           <div style="text-align:left;font-size:10.5px;color:#4b5563;">
             <div>تاریخ چاپ: ${toFaDigits(getShamsiDateEn(0))}</div>
-            <div>CoopStock v7.8.2</div>
+            <div>CoopStock v7.8.3</div>
           </div>
         </div>
         <div class="pr-kpi-grid">
@@ -20035,7 +20498,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     }
 
 /* =========================================================================
-       ماژول ارسال گزارش اختصاصی تک‌بار (PNG + عکس‌های اصلی + تفکیک مالی) — نسخه ۷.۸.۲
+       ماژول ارسال گزارش اختصاصی تک‌بار (PNG + عکس‌های اصلی + تفکیک مالی) — نسخه ۷.۸.۳
        ========================================================================= */
     function getRecordAttachedPhotos(r) {
       if (!r) return [];
@@ -20286,7 +20749,7 @@ create policy "Users manage own sync" on public.coopstock_sync
       // فوتر
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 17px ${fontBase}`;
-      ctx.fillText(`CoopStock نسخه ۷.۸.۲ • گزارش اختصاصی ثبت انبار`, W / 2, H - 28);
+      ctx.fillText(`CoopStock نسخه ۷.۸.۳ • گزارش اختصاصی ثبت انبار`, W / 2, H - 28);
 
       state.recordShare.dataUrl = canvas.toDataURL('image/png');
       state.recordShare.filename = `coopstock-${r.op}-${normDateEn(r.date).replace(/\//g, '-')}.png`;
@@ -20354,17 +20817,17 @@ create policy "Users manage own sync" on public.coopstock_sync
 
 
     /* =========================================================================
-       ۱۸. موتور جامع دوزبانه (فارسی / انگلیسی آمریکایی — فاز ۱، نسخه ۷.۸.۲)
+       ۱۸. موتور جامع دوزبانه (فارسی / انگلیسی آمریکایی — فاز ۱، نسخه ۷.۸.۳)
        ========================================================================= */
     const CoopI18n = (() => {
       const EXACT = {
         // Brand & Header
-        'CoopStock — نسخه ۷.۸.۲': 'CoopStock — v7.8.2',
-        'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۷.۸.۲)': 'CoopStock — Smart Egg Warehouse & Finance (v7.8.2)',
+        'CoopStock — نسخه ۷.۸.۳': 'CoopStock — v7.8.3',
+        'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۷.۸.۳)': 'CoopStock — Smart Egg Warehouse & Finance (v7.8.3)',
         'مدیریت هوشمند انبار تخم‌مرغ، مالی و رانندگان': 'Smart Egg Warehouse, Finance & Driver Management',
         'ساخته‌شده توسط': 'Created by',
-        'نسخه ۷.۸.۲': 'v7.8.2',
-        '۷.۸.۲': '7.8.2',
+        'نسخه ۷.۸.۳': 'v7.8.3',
+        '۷.۸.۳': '7.8.3',
         'آفلاین': 'Offline',
         'امروز: --': 'Today: --',
         'انبار فعال': 'Active Warehouse',
@@ -21121,7 +21584,7 @@ create policy "Users manage own sync" on public.coopstock_sync
         "خطا در برش تصویر": "Error cropping image",
         "خطا در خواندن CSV": "Error reading CSV",
         "خطا در خواندن تصویر": "Error reading image",
-        "خوش آمدید به CoopStock نسخه ۷.۸.۲": "Welcome to CoopStock v7.8.2",
+        "خوش آمدید به CoopStock نسخه ۷.۸.۳": "Welcome to CoopStock v7.8.3",
         "بکاپ کامل CoopStock": "CoopStock Full Backup",
         "صورت‌حساب کارگران CoopStock": "CoopStock Crew Statement",
         "مستندات بار CoopStock": "CoopStock Load Photos",
@@ -21136,6 +21599,30 @@ create policy "Users manage own sync" on public.coopstock_sync
         'استاندارد': 'Normal',
         'بزرگ': 'Large',
         'خیلی بزرگ': 'XL',
+        'بلک دارک': 'Pure Black',
+        'مشکی مطلق': 'Pure Black',
+        'قرمز دارک یواش': 'Soft Dark Rose',
+        'رز دارک': 'Dark Rose',
+        'بلک لایت': 'Pure Light',
+        'سرمه‌ای سافت': 'Soft Slate',
+        'ذغالی سافت': 'Soft Charcoal',
+        'رز سافت': 'Soft Rose',
+        'سبز سافت': 'Soft Sage',
+        'شنی سافت': 'Soft Sand',
+        'موکا سافت': 'Soft Mocha',
+        'نیلی سافت': 'Soft Indigo',
+        'یاسی سافت': 'Soft Plum',
+        '۸ تم دارک': '8 Dark Themes',
+        '۸ تم دارک سافت (ملایم برای چشم)': '8 Dark Soft Themes (Eye Comfort)',
+        '۷ تم روشن': '7 Light Themes',
+        'پک آیکون و استایل لوگو': 'App Icon Pack & Logo Style',
+        'دیفالت': 'Default',
+        'لایت': 'Light',
+        'دارک': 'Dark',
+        'پیکسلی': 'Pixelated',
+        'مینیمال': 'Minimal',
+        'فانتزی': 'Fancy',
+        'ارزهای دیجیتال (دلار $)': 'Crypto Prices (USD $)',
         'سرمه‌ای مدرن': 'Modern Navy',
         'ذغالی طلایی': 'Obsidian Gold',
         'زرشکی دارک': 'Dark Crimson',
@@ -21516,7 +22003,7 @@ create policy "Users manage own sync" on public.coopstock_sync
         'مثلاً انبارگردانی پایان هفته': 'e.g. Weekend stocktake',
         'مثلاً: کل بار فردا صبح بارگیری می‌شود...': 'e.g. Remaining stock ships tomorrow morning...',
       
-        // --- Simplified UI Copy (v7.8.2) ---
+        // --- Simplified UI Copy (v7.8.3) ---
         'پیمانکار پیش‌فرض انبار': 'Default Contractor',
         'پیمانکار پیش‌فرض (کل بارها خودکار به حساب این نفر منظور شود)': 'Default Contractor',
         'جستجو در تاریخچه...': 'Search history...',
@@ -22215,10 +22702,10 @@ create policy "Users manage own sync" on public.coopstock_sync
         try {
           walkAndApply(document.body, isLtr());
           document.title = isTr()
-            ? 'CoopStock — Akıllı Yumurta Deposu ve Finans (v7.8.2)'
+            ? 'CoopStock — Akıllı Yumurta Deposu ve Finans (v7.8.3)'
             : (isEn()
-              ? 'CoopStock — Smart Egg Warehouse & Finance (v7.8.2)'
-              : 'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۷.۸.۲)');
+              ? 'CoopStock — Smart Egg Warehouse & Finance (v7.8.3)'
+              : 'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۷.۸.۳)');
         } finally {
           isTranslating = false;
         }
@@ -22244,7 +22731,7 @@ create policy "Users manage own sync" on public.coopstock_sync
 
     /* =========================================================================
        ۱۹. فاز ۱، ۲ و ۳ جامع: مطالبات خریداران، سطل زباله، دمو، پلاک بین‌المللی،
-           همگام‌سازی ابری Supabase، نقش‌های کاربری، پلن Pro و زبان ترکی (TR) — نسخه ۷.۸.۲
+           همگام‌سازی ابری Supabase، نقش‌های کاربری، پلن Pro و زبان ترکی (TR) — نسخه ۷.۸.۳
        ========================================================================= */
 
     /* --- ۱. سطل زباله هوشمند ۷ روزه (Smart Trash & Restore) --- */
@@ -22552,7 +23039,7 @@ create policy "Users manage own sync" on public.coopstock_sync
 
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
-      ctx.fillText(`CoopStock v7.8.2 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
+      ctx.fillText(`CoopStock v7.8.3 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
 
       const dataUrl = canvas.toDataURL('image/png');
       state.buyersRep.dataUrl = dataUrl;
@@ -22677,7 +23164,7 @@ create policy "Users manage own sync" on public.coopstock_sync
       setPh('df-bank-iban', 'IR...', 'IBAN / Routing #', 'TR00 ...');
     }
 
-    /* --- موتور حواله رسمی پرداخت کرایه راننده برای حسابدار (نسخه ۷.۸.۲) --- */
+    /* --- موتور حواله رسمی پرداخت کرایه راننده برای حسابدار (نسخه ۷.۸.۳) --- */
     function openDriverPayoutModal(driverName, recordId = '') {
       const name = String(driverName || '').trim();
       if (!name) return showToast(t('نام راننده مشخص نیست', 'Driver name is missing', 'Şoför adı eksik'));
@@ -22820,7 +23307,7 @@ create policy "Users manage own sync" on public.coopstock_sync
 
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
-      ctx.fillText(`CoopStock v7.8.2 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
+      ctx.fillText(`CoopStock v7.8.3 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
 
       const dataUrl = canvas.toDataURL('image/png');
       state.driverPayout.dataUrl = dataUrl;
@@ -22996,12 +23483,12 @@ create policy "Users manage own sync" on public.coopstock_sync
     }
 
     const TR_EXACT = {
-      "CoopStock — نسخه ۷.۸.۲": "CoopStock — v7.8.2",
-      "CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۷.۸.۲)": "CoopStock — Akıllı Yumurta Deposu ve Finans (v7.8.2)",
+      "CoopStock — نسخه ۷.۸.۳": "CoopStock — v7.8.3",
+      "CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۷.۸.۳)": "CoopStock — Akıllı Yumurta Deposu ve Finans (v7.8.3)",
       "مدیریت هوشمند انبار تخم‌مرغ، مالی و رانندگان": "Akıllı Yumurta Deposu, Finans ve Şoför Yönetimi",
       "ساخته‌شده توسط": "Geliştiren:",
-      "نسخه ۷.۸.۲": "v7.8.2",
-      "۷.۸.۲": "7.8.2",
+      "نسخه ۷.۸.۳": "v7.8.3",
+      "۷.۸.۳": "7.8.3",
       "آفلاین": "Çevrimdışı",
       "امروز: --": "Bugün: --",
       "انبار فعال": "Aktif Depo",
@@ -23441,6 +23928,30 @@ create policy "Users manage own sync" on public.coopstock_sync
       "تم‌های اصلی": "Açık Temalar",
       "۸ تم دارک": "6 Koyu Tema",
       "۷ تم اصلی": "6 Açık Tema",
+      "بلک دارک": "Tam Siyah",
+      "مشکی مطلق": "Tam Siyah",
+      "قرمز دارک یواش": "Yumuşak Koyu Gül",
+      "رز دارک": "Koyu Gül",
+      "بلک لایت": "Saf Beyaz",
+      "سرمه‌ای سافت": "Yumuşak Lacivert",
+      "ذغالی سافت": "Yumuşak Antrasit",
+      "رز سافت": "Yumuşak Gül",
+      "سبز سافت": "Yumuşak Adaçayı",
+      "شنی سافت": "Yumuşak Kum",
+      "موکا سافت": "Yumuşak Moka",
+      "نیلی سافت": "Yumuşak İndigo",
+      "یاسی سافت": "Yumuşak Erik",
+      "۸ تم دارک": "8 Koyu Tema",
+      "۸ تم دارک سافت (ملایم برای چشم)": "8 Yumuşak Koyu Tema (Göz Dostu)",
+      "۷ تم روشن": "7 Açık Tema",
+      "پک آیکون و استایل لوگو": "Uygulama Simge Paketi ve Logo Stili",
+      "دیفالت": "Varsayılan",
+      "لایت": "Açık",
+      "دارک": "Koyu",
+      "پیکسلی": "Piksel",
+      "مینیمال": "Minimal",
+      "فانتزی": "Fantastik",
+      "ارزهای دیجیتال (دلار $)": "Kripto Paralar (USD $)",
       "سرمه‌ای مدرن": "Modern Lacivert",
       "ذغالی طلایی": "Altın Antrasit",
       "زرشکی دارک": "Koyu Bordo",
@@ -23869,7 +24380,7 @@ create policy "Users manage own sync" on public.coopstock_sync
       "نرخ‌های ارز ذخیره شد": "Döviz kurları kaydedildi",
       "امضای لمسی روی رسید ثبت شد": "Dokunmatik imza makbuza eklendi",
       "امضای لمسی روی صورت‌حساب ثبت شد": "Dokunmatik imza ekstreye eklendi",
-      "خوش آمدید به CoopStock نسخه ۷.۸.۲": "CoopStock v7.8.2 sürümüne hoş geldiniz",
+      "خوش آمدید به CoopStock نسخه ۷.۸.۳": "CoopStock v7.8.3 sürümüne hoş geldiniz",
       "تفاوت: ۰ کارتن": "Fark: 0 Koli",
       "معادل کل: ۰ کارتن": "Toplam Eşdeğer: 0 Koli",
       "نرخ: ۰٪": "Oran: %0",
@@ -23879,7 +24390,7 @@ create policy "Users manage own sync" on public.coopstock_sync
       "سال قبل": "Önceki Yıl",
       "سال بعد": "Sonraki Yıl",
     
-        // --- Simplified UI Copy (v7.8.2) ---
+        // --- Simplified UI Copy (v7.8.3) ---
         'پیمانکار پیش‌فرض انبار': 'Varsayılan Taşeron',
         'پیمانکار پیش‌فرض (کل بارها خودکار به حساب این نفر منظور شود)': 'Varsayılan Taşeron',
         'جستجو در تاریخچه...': 'Geçmişte ara...',
@@ -24483,7 +24994,7 @@ create policy "Users manage own sync" on public.coopstock_sync
 
 
     /* =========================================================================
-       ۲۱. موتور جامع نسخه ۷.۸.۲: الگوهای سریع، امانی/پالت، سردخانه، پیش‌بینی موجودی،
+       ۲۱. موتور جامع نسخه ۷.۸.۳: الگوهای سریع، امانی/پالت، سردخانه، پیش‌بینی موجودی،
            ماشین‌حساب داخل فیلد، سلامت حافظه، Auto-Sync، Audit Log و QR آفلاین واقعی
        ========================================================================= */
 
@@ -25632,7 +26143,7 @@ create policy "Users manage own sync" on public.coopstock_sync
   </script>
 
   <script>
-    /* رفع قطعی باگ بالا ماندن مودال‌ها و گپ زیر کیبورد در موبایل و PWA — نسخه ۷.۸.۲ */
+    /* رفع قطعی باگ بالا ماندن مودال‌ها و گپ زیر کیبورد در موبایل و PWA — نسخه ۷.۸.۳ */
     (function setupViewportKeyboardFix() {
       var root = document.documentElement;
       function syncVV() {
@@ -25675,7 +26186,7 @@ create policy "Users manage own sync" on public.coopstock_sync
   </script>
   <div id="android-sys-nav-bar" aria-hidden="true"></div>
 
-  <!-- نوار شناور انتخاب چندتایی (نسخه ۷.۸.۲) -->
+  <!-- نوار شناور انتخاب چندتایی (نسخه ۷.۸.۳) -->
   <div id="ms-float-bar" class="ms-float-bar hidden no-print">
     <div class="ms-float-top">
       <div class="ms-float-meta">
@@ -25697,7 +26208,7 @@ create policy "Users manage own sync" on public.coopstock_sync
     </div>
   </div>
 
-  <!-- مودال گزارش انتخابی دوحالته (اطلاع‌رسانی مدیر / حواله پرداخت حسابدار — نسخه ۷.۸.۲) -->
+  <!-- مودال گزارش انتخابی دوحالته (اطلاع‌رسانی مدیر / حواله پرداخت حسابدار — نسخه ۷.۸.۳) -->
   <div id="ms-report-modal" class="modal-backdrop hidden" style="z-index:9470;" onclick="if(event.target===this) closeModal('ms-report-modal')">
     <div class="modal-box">
       <div class="card-header">
@@ -25736,7 +26247,7 @@ create policy "Users manage own sync" on public.coopstock_sync
 
   <script>
     /* =========================================================================
-       موتور سراسری انتخاب چندتایی و گزارش‌ساز دوحالته (اطلاع‌رسانی / حواله حسابدار) — نسخه ۷.۸.۲
+       موتور سراسری انتخاب چندتایی و گزارش‌ساز دوحالته (اطلاع‌رسانی / حواله حسابدار) — نسخه ۷.۸.۳
        ========================================================================= */
     const MS_SCOPES = {
       history:     { listId: 'history-list',             btnId: 'ms-btn-history',     label: 'ثبت‌های تاریخچه' },
@@ -26292,7 +26803,7 @@ create policy "Users manage own sync" on public.coopstock_sync
 
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
-      ctx.fillText(`CoopStock v7.8.2 • ${title}`, W / 2, H - 22);
+      ctx.fillText(`CoopStock v7.8.3 • ${title}`, W / 2, H - 22);
 
       _msState.dataUrl = canvas.toDataURL('image/png');
       _msState.filename = `coopstock-selected-${mode}-${getShamsiDateEn(0).replace(/\//g, '-')}.png`;
