@@ -14211,9 +14211,17 @@ create policy "Users manage own sync" on public.coopstock_sync
       let tripsIn = 0, tripsOut = 0, inCartons = 0, outCartons = 0, totalCartons = 0, totalKg = 0, freightUnpaid = 0, freightTotal = 0;
       let wasteCount = 0, wasteCartons = 0, wasteLoss = 0;
       let lastPlate = '';
+      let lastPhone = '';
       const cargoMap = {};
+      const sortedRecsByDate = recs.slice().sort((a, b) => normDateEn(b.date).localeCompare(normDateEn(a.date)) || String(b.time || '').localeCompare(String(a.time || '')));
+      for (const sr of sortedRecsByDate) {
+        if (!lastPlate && sr.plate) lastPlate = sr.plate;
+        if (!lastPhone && sr.driverPhone) lastPhone = String(sr.driverPhone).trim();
+        if (lastPlate && lastPhone) break;
+      }
       for (const r of recs) {
         if (!lastPlate && r.plate) lastPlate = r.plate;
+        if (!lastPhone && r.driverPhone) lastPhone = String(r.driverPhone).trim();
         const q = Number(r.qty) || 0;
         const cType = (r.cargo || 'ساده').trim() || 'ساده';
         if (r.op === 'in') {
@@ -14252,7 +14260,31 @@ create policy "Users manage own sync" on public.coopstock_sync
           if (j >= lastPayJdn) { lastPayJdn = j; lastPayDate = r.date || ''; }
         }
       }
-      return { recs, pays, mds, tripsIn, tripsOut, totalTrips: tripsIn + tripsOut, inCartons, outCartons, totalCartons, totalKg, cargoMap, freightUnpaid, freightTotal, freightPaidDirect, manualTotal, paidTotal, totalPaidOverall, balance, hasFinance, settlementStatus, lastPayDate, lastPlate, wasteCount, wasteCartons, wasteLoss };
+      return { recs, pays, mds, tripsIn, tripsOut, totalTrips: tripsIn + tripsOut, inCartons, outCartons, totalCartons, totalKg, cargoMap, freightUnpaid, freightTotal, freightPaidDirect, manualTotal, paidTotal, totalPaidOverall, balance, hasFinance, settlementStatus, lastPayDate, lastPlate, lastPhone, wasteCount, wasteCartons, wasteLoss };
+    }
+
+    function getDriverPhone(driverName, explicitPhone = '') {
+      const direct = String(explicitPhone || '').trim();
+      if (direct) return direct;
+      const nm = String(driverName || '').trim();
+      if (!nm) return '';
+      const reg = findRegisteredDriver(nm);
+      if (reg && reg.phone && String(reg.phone).trim()) return String(reg.phone).trim();
+      const k = normalizeFaText(nm);
+      let found = '';
+      let bestDate = '';
+      for (const r of (state.records || [])) {
+        if (!r || !r.driver || !r.driverPhone) continue;
+        if (normalizeFaText(r.driver) === k) {
+          const ph = String(r.driverPhone).trim();
+          const d = normDateEn(r.date);
+          if (ph && (!found || d >= bestDate)) {
+            found = ph;
+            bestDate = d;
+          }
+        }
+      }
+      return found;
     }
 
     function applyDriverObjToEntryForm(d) {
@@ -14445,7 +14477,8 @@ create policy "Users manage own sync" on public.coopstock_sync
         const p = (state.payments || []).find(x => x && x.id === idOrName);
         if (!p) return showToast('واریزی یافت نشد');
         photoKey = p.photoKey || '';
-        const who = p.target === 'driver' ? ((en ? 'Driver: ' : 'راننده: ') + (p.driver || '')) : getWorkerDisplayNameById(p.workerId);
+        const drvPhP = p.target === 'driver' ? getDriverPhone(p.driver) : '';
+        const who = p.target === 'driver' ? ((en ? 'Driver: ' : 'راننده: ') + (p.driver || '') + (drvPhP ? ` (${en ? 'Tel: ' + drvPhP : 'تماس: ' + toFaDigits(drvPhP)})` : '')) : getWorkerDisplayNameById(p.workerId);
         title = en ? 'Payment Receipt' : 'رسید واریزی';
         lines = [
           `💳 ${title} — ${bp.name || 'CoopStock'}`,
@@ -14460,7 +14493,8 @@ create policy "Users manage own sync" on public.coopstock_sync
         const d = (state.manualDebts || []).find(x => x && x.id === idOrName);
         if (!d) return showToast('بدهی دستی یافت نشد');
         const isDed = isDeductionCategory(d.category);
-        const who = d.target === 'driver' ? ((en ? 'Driver: ' : 'راننده: ') + (d.driver || '')) : getWorkerDisplayNameById(d.workerId);
+        const drvPhD = d.target === 'driver' ? getDriverPhone(d.driver) : '';
+        const who = d.target === 'driver' ? ((en ? 'Driver: ' : 'راننده: ') + (d.driver || '') + (drvPhD ? ` (${en ? 'Tel: ' + drvPhD : 'تماس: ' + toFaDigits(drvPhD)})` : '')) : getWorkerDisplayNameById(d.workerId);
         title = en ? 'Manual Ledger Entry' : 'سند بدهی دستی / مانده';
         lines = [
           `🧾 ${title} — ${bp.name || 'CoopStock'}`,
@@ -14728,11 +14762,12 @@ create policy "Users manage own sync" on public.coopstock_sync
         lines.push(en ? `🔴 UNPAID DRIVERS (${unpaidList.length}) — Total: $${fmtNum(totalUnpaidSum)}` : `🔴 رانندگان تسویه‌نشده (${fmtNum(unpaidList.length)} نفر) — جمع مانده: ${fmtNum(totalUnpaidSum)} تومان`);
         if (unpaidList.length) {
           unpaidList.forEach((it, idx) => {
+            const ph = getDriverPhone(it.name);
             const pl = it.reg?.plate || it.st.lastPlate || '';
             const cInfo = formatCargoBreakdown(it.st.cargoMap, it.st.totalCartons, en);
             lines.push(en
-              ? `${idx + 1}. ${it.name}${pl ? ' [' + formatPlateDisplay(pl, true) + ']' : ''}${cInfo ? ' | ' + cInfo : ''} | Trips: ${it.st.totalTrips} | Due: $${fmtNum(it.st.balance)}`
-              : `${fmtNum(idx + 1)}. ${it.name}${pl ? ' (' + formatPlateDisplay(pl) + ')' : ''}${cInfo ? ' | ' + cInfo : ''} | ${fmtNum(it.st.totalTrips)} سرویس | مانده: ${fmtNum(it.st.balance)} تومان`);
+              ? `${idx + 1}. ${it.name}${ph ? ' | Tel: ' + ph : ''}${pl ? ' [' + formatPlateDisplay(pl, true) + ']' : ''}${cInfo ? ' | ' + cInfo : ''} | Trips: ${it.st.totalTrips} | Due: $${fmtNum(it.st.balance)}`
+              : `${fmtNum(idx + 1)}. ${it.name}${ph ? ' | تماس: ' + toFaDigits(ph) : ''}${pl ? ' (' + formatPlateDisplay(pl) + ')' : ''}${cInfo ? ' | ' + cInfo : ''} | ${fmtNum(it.st.totalTrips)} سرویس | مانده: ${fmtNum(it.st.balance)} تومان`);
           });
         } else {
           lines.push(en ? '• No unpaid drivers.' : '• هیچ راننده تسویه‌نشده‌ای وجود ندارد.');
@@ -14743,11 +14778,12 @@ create policy "Users manage own sync" on public.coopstock_sync
         lines.push(en ? `🟢 SETTLED DRIVERS (${settledList.length}) — Total Paid: $${fmtNum(totalSettledSum)}` : `🟢 رانندگان تسویه‌شده (${fmtNum(settledList.length)} نفر) — جمع پرداختی: ${fmtNum(totalSettledSum)} تومان`);
         if (settledList.length) {
           settledList.forEach((it, idx) => {
+            const ph = getDriverPhone(it.name);
             const dt = it.st.lastPayDate ? formatDateForUI(it.st.lastPayDate) : '';
             const cInfo = formatCargoBreakdown(it.st.cargoMap, it.st.totalCartons, en);
             lines.push(en
-              ? `${idx + 1}. ${it.name}${cInfo ? ' | ' + cInfo : ''} | Trips: ${it.st.totalTrips} | Paid: $${fmtNum(it.st.totalPaidOverall)}${dt ? ' (' + dt + ')' : ''}`
-              : `${fmtNum(idx + 1)}. ${it.name}${cInfo ? ' | ' + cInfo : ''} | ${fmtNum(it.st.totalTrips)} سرویس | تسویه: ${fmtNum(it.st.totalPaidOverall)} تومان${dt ? ' (' + dt + ')' : ''}`);
+              ? `${idx + 1}. ${it.name}${ph ? ' | Tel: ' + ph : ''}${cInfo ? ' | ' + cInfo : ''} | Trips: ${it.st.totalTrips} | Paid: $${fmtNum(it.st.totalPaidOverall)}${dt ? ' (' + dt + ')' : ''}`
+              : `${fmtNum(idx + 1)}. ${it.name}${ph ? ' | تماس: ' + toFaDigits(ph) : ''}${cInfo ? ' | ' + cInfo : ''} | ${fmtNum(it.st.totalTrips)} سرویس | تسویه: ${fmtNum(it.st.totalPaidOverall)} تومان${dt ? ' (' + dt + ')' : ''}`);
           });
         } else {
           lines.push(en ? '• No settled drivers recorded.' : '• راننده تسویه‌شده‌ای ثبت نشده است.');
@@ -14858,11 +14894,12 @@ create policy "Users manage own sync" on public.coopstock_sync
 
           const nameX = en ? pad + 22 : W - pad - 22;
           const amtX = en ? W - pad - 20 : pad + 20;
+          const ph = getDriverPhone(it.name);
           const pl = it.reg?.plate || it.st.lastPlate || '';
           const cInfo = formatCargoBreakdown(it.st.cargoMap, it.st.totalCartons, en) || (en ? 'No cargo qty' : 'بدون کارتن');
           const sub = isUnpaidSec
-            ? (en ? `Trips: ${it.st.totalTrips}${pl ? ' • ' + formatPlateDisplay(pl, true) : ''}` : `${fmtNum(it.st.totalTrips)} سرویس${pl ? ' • پلاک: ' + formatPlateDisplay(pl) : ''}`)
-            : (en ? `Trips: ${it.st.totalTrips}${it.st.lastPayDate ? ' • Paid: ' + formatDateForUI(it.st.lastPayDate) : ''}` : `${fmtNum(it.st.totalTrips)} سرویس${it.st.lastPayDate ? ' • آخرین تسویه: ' + formatDateForUI(it.st.lastPayDate) : ''}`);
+            ? (en ? `Trips: ${it.st.totalTrips}${ph ? ' • Tel: ' + ph : ''}${pl ? ' • ' + formatPlateDisplay(pl, true) : ''}` : `${fmtNum(it.st.totalTrips)} سرویس${ph ? ' • تماس: ' + toFaDigits(ph) : ''}${pl ? ' • پلاک: ' + formatPlateDisplay(pl) : ''}`)
+            : (en ? `Trips: ${it.st.totalTrips}${ph ? ' • Tel: ' + ph : ''}${it.st.lastPayDate ? ' • Paid: ' + formatDateForUI(it.st.lastPayDate) : ''}` : `${fmtNum(it.st.totalTrips)} سرویس${ph ? ' • تماس: ' + toFaDigits(ph) : ''}${it.st.lastPayDate ? ' • آخرین تسویه: ' + formatDateForUI(it.st.lastPayDate) : ''}`);
 
           ctx.textAlign = alignPrimary;
           ctx.fillStyle = C.text; ctx.font = `800 20px ${fontBase}`;
@@ -14948,10 +14985,10 @@ create policy "Users manage own sync" on public.coopstock_sync
             <span>پلاک: <strong class="ltr" dir="ltr">${escapeHtml(plate === 'ثبت نشده' ? plate : formatPlateDisplay(plate))}</strong></span>
             <span>ماشین: <strong>${vLabel}</strong></span>
           </div>
-          ${reg?.phone ? `<div style="display:flex;justify-content:space-between;align-items:center;">
-            <span>موبایل: <strong class="ltr mono">${toFaDigits(reg.phone)}</strong></span>
-            <a href="tel:${reg.phone}" class="btn btn-xs btn-in"><svg class="ic ic-sm"><use href="#ic-phone"/></svg> تماس مستقیم</a>
-          </div>` : ''}
+          ${(() => { const dpPh = getDriverPhone(driverName); return dpPh ? `<div style="display:flex;justify-content:space-between;align-items:center;">
+            <span>موبایل: <strong class="ltr mono">${toFaDigits(dpPh)}</strong></span>
+            <a href="tel:${escapeHtml(toEnDigits(dpPh))}" class="btn btn-xs btn-in"><svg class="ic ic-sm"><use href="#ic-phone"/></svg> تماس مستقیم</a>
+          </div>` : ''; })()}
           ${(reg && (reg.bankName || reg.bankCard || reg.bankAccount || reg.bankIban)) ? `<div style="background:var(--input-bg);border:1px solid var(--border);border-radius:10px;padding:7px 9px;display:flex;flex-direction:column;gap:3px;font-size:0.6875rem;">
             <div style="display:flex;justify-content:space-between;align-items:center;"><span style="color:var(--accent);font-weight:800;">${escapeHtml(reg.bankName || t('اطلاعات حساب بانکی', 'Bank Account', 'Banka Hesabı'))}</span>${reg.bankHolder ? `<span style="color:var(--text-muted);">${escapeHtml(reg.bankHolder)}</span>` : ''}</div>
             ${reg.bankCard ? `<div>${t('کارت:', 'Card/Pay:', 'Kart:')} <strong class="ltr mono" dir="ltr">${escapeHtml(ltrSafeText(formatCardGrouped(reg.bankCard)))}</strong></div>` : ''}
@@ -17184,7 +17221,8 @@ create policy "Users manage own sync" on public.coopstock_sync
     function sendReceiptToDriverWhatsApp() {
       const r = state.records.find(x => x.id === state.receiptCard.recordId);
       if (!r) return;
-      const rawPhone = toEnDigits(r.driverPhone || '').replace(/[^\d]/g, '');
+      const drvPhone = r.driver ? getDriverPhone(r.driver, r.driverPhone || '') : (r.driverPhone || '');
+      const rawPhone = toEnDigits(drvPhone).replace(/[^\d]/g, '');
       if (!rawPhone) return showToast('شماره موبایل راننده ثبت نشده است');
       let waPhone = rawPhone;
       if (waPhone.startsWith('0') && waPhone.length === 11) waPhone = '98' + waPhone.slice(1);
@@ -17208,9 +17246,10 @@ create policy "Users manage own sync" on public.coopstock_sync
       const waBtn = document.getElementById('rcp-wa-driver-btn');
       const waLbl = document.getElementById('rcp-wa-driver-lbl');
       if (waBtn) {
-        const hasPhone = !!toEnDigits(r.driverPhone || '').replace(/[^\d]/g, '');
+        const drvPhone = r.driver ? getDriverPhone(r.driver, r.driverPhone || '') : (r.driverPhone || '');
+        const hasPhone = !!toEnDigits(drvPhone).replace(/[^\d]/g, '');
         waBtn.classList.toggle('hidden', !hasPhone);
-        if (hasPhone && waLbl) waLbl.textContent = `ارسال مستقیم واتساپ به ${r.driver || 'راننده'} (${toFaDigits(r.driverPhone)})`;
+        if (hasPhone && waLbl) waLbl.textContent = `ارسال مستقیم واتساپ به ${r.driver || 'راننده'} (${toFaDigits(drvPhone)})`;
       }
 
       syncReceiptSigDots();
@@ -17241,7 +17280,8 @@ create policy "Users manage own sync" on public.coopstock_sync
         ['مقدار و نوع بار', qtyTxt + (totalKg > 0 ? `  |  وزن کل: ${fmtQty(totalKg)} کیلو` : '')]
       ];
       if (r.op === 'transfer') rows.push(['مسیر انتقال', `از ${getWhById(r.fromWarehouseId).name} به ${getWhById(r.toWarehouseId).name}`]);
-      if (r.driver || r.driverPhone) rows.push(['راننده / همراه', [r.driver, r.driverPhone ? toFaDigits(r.driverPhone) : ''].filter(Boolean).join('  •  ')]);
+      const rcpDrvPhone = r.driver ? getDriverPhone(r.driver, r.driverPhone || '') : (r.driverPhone || '');
+      if (r.driver || rcpDrvPhone) rows.push(['راننده / تماس', [r.driver, rcpDrvPhone ? toFaDigits(rcpDrvPhone) : ''].filter(Boolean).join('  •  ')]);
       if (r.plate || r.op !== 'waste') rows.push(['خودرو و پلاک', [formatVehicleDisplay(r), r.plate ? formatPlateDisplay(r.plate) : ''].filter(Boolean).join('  |  ')]);
       if (r.buyer) rows.push(['خریدار / مقصد', r.buyer + (r.exitSlipNo ? ' (حواله ' + toFaDigits(r.exitSlipNo) + ')' : '')]);
       if (r.farm) rows.push(['مرغداری / مبدأ', r.farm + (r.seller ? ' • ' + r.seller : '')]);
@@ -18622,10 +18662,15 @@ create policy "Users manage own sync" on public.coopstock_sync
       const isDriver = kind === 'driver';
       const bp = state.businessProfile || DEFAULT_BUSINESS_PROFILE;
       const st = isDriver ? calcDriverStats(partyName) : calcBuyerStats(partyName);
+      const drvReg = isDriver ? findRegisteredDriver(partyName) : null;
+      const drvPhone = isDriver ? getDriverPhone(partyName) : '';
+      const drvPlate = isDriver ? (drvReg?.plate || st.lastPlate || '') : '';
       const title = isDriver ? `صورت‌حساب راننده: ${partyName}` : `صورت‌حساب خریدار: ${partyName}`;
       const cargoTypeStr = formatCargoTypesOnly(st.cargoMap, false);
       const rows = [
         ['طرف حساب', partyName],
+        ...(isDriver ? [['شماره تماس راننده', drvPhone ? toFaDigits(drvPhone) : 'ثبت نشده']] : []),
+        ...(isDriver && drvPlate ? [['پلاک خودرو', formatPlateDisplay(drvPlate)]] : []),
         ['تاریخ صدور', `${toFaDigits(getShamsiDateEn(0))} — ساعت ${toFaDigits(getNowTimeEn())}`],
         ['تعداد سرویس', `${fmtNum(isDriver ? st.totalTrips : st.totalOrders)} بار`],
         ['جمع کل کارتن', `${fmtQty(st.totalCartons)} کارتن${st.totalKg > 0 ? ' (' + fmtQty(st.totalKg) + ' کیلو)' : ''}`],
@@ -22491,10 +22536,10 @@ create policy "Users manage own sync" on public.coopstock_sync
         const party = [r.farm ? `مرغداری ${r.farm}` : '', r.seller ? `واسطه: ${r.seller}` : ''].filter(Boolean).join(' • ');
         rows.push(['مرغداری / مبدأ', party]);
       }
-      if (r.driver || r.plate) {
-        const drvPhone = r.driverPhone || (r.driver ? (findRegisteredDriver(r.driver)?.phone || '') : '');
-        const drvStr = [r.driver || '', drvPhone ? toFaDigits(drvPhone) : '', r.plate ? `پلاک: ${formatPlateDisplay(r.plate)}` : ''].filter(Boolean).join(' | ');
-        rows.push(['راننده و پلاک', drvStr]);
+      if (r.driver || r.plate || r.driverPhone) {
+        const drvPhone = r.driver ? getDriverPhone(r.driver, r.driverPhone || '') : (r.driverPhone || '');
+        const drvStr = [r.driver || '', drvPhone ? `تماس: ${toFaDigits(drvPhone)}` : '', r.plate ? `پلاک: ${formatPlateDisplay(r.plate)}` : ''].filter(Boolean).join(' | ');
+        rows.push(['راننده و تماس', drvStr]);
       }
 
       if (includeFin) {
@@ -25130,7 +25175,7 @@ create policy "Users manage own sync" on public.coopstock_sync
 
       const amount = Math.round(parseNum(document.getElementById('dpo-amount')?.value || 0));
       const note = (document.getElementById('dpo-note')?.value || '').trim();
-      const phone = reg?.phone || rec?.driverPhone || '';
+      const phone = getDriverPhone(name, rec?.driverPhone || '');
       const plate = rec?.plate || reg?.plate || st.lastPlate || '';
       const dtStr = rec
         ? `${formatDateForUI(rec.date)} — ${toFaDigits(rec.time || '')}`
@@ -28386,11 +28431,13 @@ create policy "Users manage own sync" on public.coopstock_sync
                 r.plate ? formatPlateDisplay(r.plate) : ''
               ].filter(Boolean).join(' • ');
           const bank = isWk ? getBankInfoForItem('worker', r.workerId) : (r.driver ? getBankInfoForItem('driver', r.driver) : null);
+          const drvPhone = (!isWk && r.driver) ? getDriverPhone(r.driver, r.driverPhone || '') : '';
           rows.push({
             date: normDateEn(r.date),
             time: r.time || '00:00',
             title,
             sub,
+            phone: drvPhone,
             qty,
             amount: amt,
             amountLabel: isWk ? 'دستمزد' : ((Number(r.freightCost) || 0) > 0 ? 'کرایه' : 'کارگر'),
@@ -28401,6 +28448,7 @@ create policy "Users manage own sync" on public.coopstock_sync
         ids.forEach(name => {
           const st = calcDriverStats(name);
           const reg = findRegisteredDriver(name);
+          const drvPhone = getDriverPhone(name);
           const latestRec = (st.recs || []).slice().sort((a, b) => normDateEn(b.date).localeCompare(normDateEn(a.date)))[0];
           const dt = latestRec ? normDateEn(latestRec.date) : getShamsiDateEn(0);
           const amt = st.balance > 0 ? st.balance : (st.freightTotal || 0);
@@ -28410,6 +28458,7 @@ create policy "Users manage own sync" on public.coopstock_sync
             time: latestRec?.time || '00:00',
             title: name,
             sub: `${fmtNum(st.totalTrips)} سرویس${cInfo ? ' • ' + cInfo : ''}${reg?.plate || st.lastPlate ? ' • ' + formatPlateDisplay(reg?.plate || st.lastPlate) : ''}`,
+            phone: drvPhone,
             qty: st.totalCartons,
             amount: amt,
             amountLabel: st.balance > 0 ? 'مانده طلب' : 'کرایه کل',
@@ -28493,6 +28542,7 @@ create policy "Users manage own sync" on public.coopstock_sync
             time: d.time || '00:00',
             title: who,
             sub: `${d.category || 'بدهی دستی'}${d.notes ? ' • ' + d.notes : ''}`,
+            phone: (d.target === 'driver' && d.driver) ? getDriverPhone(d.driver) : '',
             qty: 0,
             amount: Number(d.amount) || 0,
             amountLabel: 'بدهی دستی',
@@ -28509,6 +28559,7 @@ create policy "Users manage own sync" on public.coopstock_sync
             time: p.time || '00:00',
             title: who,
             sub: `واریزی (${p.method || 'نقدی'})${p.notes ? ' • ' + p.notes : ''}`,
+            phone: (p.target === 'driver' && p.driver) ? getDriverPhone(p.driver) : '',
             qty: 0,
             amount: Number(p.amount) || 0,
             amountLabel: 'واریزی',
@@ -28597,6 +28648,7 @@ create policy "Users manage own sync" on public.coopstock_sync
       ];
       rows.forEach((r, idx) => {
         lines.push(`${fmtNum(idx + 1)}. 📅 ${formatDateForUI(r.date)} | 👤 ${r.title}`);
+        if (r.phone) lines.push(`   • 📱 شماره تماس راننده: ${toFaDigits(r.phone)}`);
         if (r.sub) lines.push(`   • ${r.sub}`);
         if (r.amount > 0) lines.push(`   • 💰 ${r.amountLabel || 'مبلغ'}: ${fmtMoney(r.amount)}`);
         if (isPayout) {
@@ -28633,7 +28685,8 @@ create policy "Users manage own sync" on public.coopstock_sync
       const W = 1040, pad = 42, innerW = W - pad * 2;
 
       const rowHeights = rows.map(r => {
-        if (!isPayout) return 96;
+        const phExtra = r.phone ? 30 : 0;
+        if (!isPayout) return 96 + phExtra;
         let bankLines = 0;
         if (r.bank) {
           if (r.bank.bankName) bankLines++;
@@ -28641,7 +28694,7 @@ create policy "Users manage own sync" on public.coopstock_sync
           if (r.bank.account) bankLines++;
           if (r.bank.iban) bankLines++;
         }
-        return 102 + Math.max(1, bankLines) * 30 + 14;
+        return 102 + phExtra + Math.max(1, bankLines) * 30 + 14;
       });
       const totalRowsH = rowHeights.reduce((a, b) => a + b + 12, 0);
       const noteH = customNote ? 56 : 0;
@@ -28697,8 +28750,16 @@ create policy "Users manage own sync" on public.coopstock_sync
         ctx.fillStyle = C.muted; ctx.font = `700 17.5px ${fontBase}`;
         ctx.fillText(`${formatDateForUI(r.date)}  •  ${String(r.sub || '').slice(0, 68)}`, W - pad - 24, y + 66);
 
+        let extraY = 0;
+        if (r.phone) {
+          ctx.textAlign = 'right';
+          ctx.fillStyle = C.accent; ctx.font = `700 17.5px ${fontBase}`;
+          ctx.fillText(`شماره تماس راننده: ${toFaDigits(r.phone)}`, W - pad - 24, y + 98);
+          extraY = 30;
+        }
+
         if (isPayout) {
-          let by = y + 100;
+          let by = y + 100 + extraY;
           ctx.fillStyle = C.text; ctx.font = `700 17.5px ${fontBase}`;
           if (r.bank && (r.bank.bankName || r.bank.card || r.bank.account || r.bank.iban)) {
             if (r.bank.bankName) {
@@ -28816,7 +28877,7 @@ create policy "Users manage own sync" on public.coopstock_sync
                 return `<tr>
                   <td>${fmtNum(i + 1)}</td>
                   <td>${formatDateForUI(r.date)}</td>
-                  <td><strong>${escapeHtml(r.title)}</strong></td>
+                  <td><strong>${escapeHtml(r.title)}</strong>${r.phone ? `<br/><span style="font-size:9.5px;color:#374151;">تماس: ${escapeHtml(toFaDigits(r.phone))}</span>` : ''}</td>
                   <td>${escapeHtml(r.sub || '—')}</td>
                   <td><strong>${r.amount > 0 ? fmtMoney(r.amount) : '—'}</strong></td>
                   ${isPayout ? `<td style="direction:ltr;text-align:left;font-size:9.5px;">${bankHtml}</td>` : ''}
