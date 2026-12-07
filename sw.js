@@ -1,4 +1,4 @@
-const CACHE_NAME = 'coopstock-pwa-v8.2.4';
+const CACHE_NAME = 'coopstock-pwa-v8.2.5';
 const APP_SHELL = [
   './',
   './index.html',
@@ -59,7 +59,7 @@ self.addEventListener('fetch', (event) => {
   // Ensures sub-second startup even when internet is dead, weak, or power is out
   if (req.mode === 'navigate') {
     event.respondWith(
-      caches.match('./index.html').then((cached) => {
+      caches.match('./index.html', { ignoreSearch: true }).then((cached) => {
         const bgFetch = fetch(req)
           .then((res) => {
             if (res && res.ok) {
@@ -68,17 +68,17 @@ self.addEventListener('fetch', (event) => {
             }
             return res;
           })
-          .catch(() => cached || caches.match('./'));
+          .catch(() => cached || caches.match('./', { ignoreSearch: true }));
         return cached || bgFetch;
       })
     );
     return;
   }
 
-  // Same-origin static files: Cache-first with background refresh
+  // Same-origin static files: Cache-first with background refresh (ignoreSearch for ?v=... icons)
   if (url.origin === self.location.origin) {
     event.respondWith(
-      caches.match(req).then((cached) => {
+      caches.match(req, { ignoreSearch: true }).then((cached) => {
         const networkFetch = fetch(req).then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
