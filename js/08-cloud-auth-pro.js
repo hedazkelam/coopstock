@@ -257,7 +257,7 @@
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
           }
-          showToast('خوش آمدید به CoopStock نسخه ۸.۳.۰');
+          showToast('خوش آمدید به CoopStock نسخه ۸.۳.۱');
         } else {
           showAuthGateAlert('نام کاربری یا رمز عبور اشتباه است.', 'err');
         }
@@ -529,10 +529,11 @@
       const ta = document.getElementById('sb-sql-code');
       if (!ta) return;
       ta.select();
-      try { document.execCommand('copy'); showToast('کد SQL کپی شد؛ در Supabase Run کنید'); }
+      try { document.execCommand('copy'); showToast('کد SQL کپی شد؛ در Supabase Run کنید'); } catch (e) {}
+    }
 
     /* =========================================================================
-       ۱۵.۶. قفل سخت‌افزاری دستگاه، اعتبارسنجی لایسنس ابری و پرداخت تتر Pro (نسخه ۸.۳.۰)
+       ۱۵.۶. قفل سخت‌افزاری دستگاه، اعتبارسنجی لایسنس ابری و پرداخت تتر Pro (نسخه ۸.۳.۱)
        ========================================================================= */
     function getDeviceFingerprint() {
       try {
@@ -766,8 +767,6 @@
       } catch (err) {
         showToast('خطا در تغییر پلن کاربر: ' + (err.message || ''));
       }
-    }
- catch (e) {}
     }
 
     /* =========================================================================
