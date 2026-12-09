@@ -1,4 +1,4 @@
-    /* =========================================================================
+/* =========================================================================
        ۱۵.۵. سیستم احراز هویت ابری واقعی (Supabase) و پنل مدیریت کاربران
        ========================================================================= */
     function getCloudCfg() {
@@ -168,6 +168,7 @@
                 full_name: fullName,
                 phone,
                 role: autoAdmin ? 'admin' : 'user',
+                status: autoAdmin ? 'approved' : 'pending',
                 is_active: autoAdmin ? true : false
               }
             });
@@ -209,14 +210,15 @@
 
       if (Array.isArray(rows) && rows.length > 0) {
         const prof = rows[0];
-        if (autoAdmin && !prof.is_active) {
+        if (autoAdmin && (!prof.is_active || prof.role !== 'admin' || prof.status !== 'approved')) {
           try {
             await sbFetch(`/rest/v1/app_users?id=eq.${encodeURIComponent(session.user_id)}`, {
               method: 'PATCH',
               token: session.access_token,
-              body: { role: 'admin', is_active: true }
+              body: { role: 'admin', status: 'approved', is_active: true }
             });
             prof.role = 'admin';
+            prof.status = 'approved';
             prof.is_active = true;
           } catch (e) {}
         }
@@ -229,6 +231,7 @@
         full_name: session.full_name || '',
         phone: session.phone || '',
         role: autoAdmin ? 'admin' : 'user',
+        status: autoAdmin ? 'approved' : 'pending',
         is_active: autoAdmin ? true : false
       };
       try {
@@ -362,7 +365,7 @@
       state.settings.sbAdminEmail = adminEmail || 'deeas.hedazkelam@gmail.com';
       if (url && key) state.settings.authEnabled = true;
       await SafeDB.setKV('settings', state.settings);
-      updateSettingsAccPills();
+      if (typeof updateSettingsAccPills === 'function') updateSettingsAccPills();
       configureAuthGateUI();
       renderCloudAccountUI();
       if (url && key) {
@@ -372,6 +375,7 @@
         showToast('اتصال سرور ابری پاک شد');
       }
     }
+    window.saveCloudConfig = saveCloudConfig;
 
     function renderCloudAccountUI() {
       const cfg = getCloudCfg();
