@@ -8,11 +8,12 @@
       return { url, key, adminEmail, enabled: Boolean(url && key) };
     }
 
+    const MASTER_OWNER_EMAIL = 'deeas.hedazkelam@gmail.com';
     function isCloudAdmin() {
       const cfg = getCloudCfg();
+      if (!cfg.enabled || !state.cloud.session || !state.cloud.session.access_token) return false;
       const em = (state.cloud.session?.email || state.cloud.profile?.email || '').trim().toLowerCase();
-      if (!em) return false;
-      return em === cfg.adminEmail || state.cloud.profile?.role === 'admin' || state.cloud.profile?.role === 'super_admin';
+      return Boolean(em && em === MASTER_OWNER_EMAIL);
     }
 
     function switchAuthGateTab(tab) {
@@ -257,7 +258,7 @@
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
           }
-          showToast('خوش آمدید به CoopStock نسخه ۸.۵.۰');
+          showToast('خوش آمدید به CoopStock نسخه ۸.۵.۱');
         } else {
           showAuthGateAlert('نام کاربری یا رمز عبور اشتباه است.', 'err');
         }
@@ -357,10 +358,9 @@
     async function saveCloudConfig() {
       const url = (document.getElementById('set-sb-url')?.value || '').trim().replace(/\/+$/, '');
       const key = (document.getElementById('set-sb-key')?.value || '').trim();
-      const adminEmail = (document.getElementById('set-sb-admin')?.value || '').trim().toLowerCase();
       state.settings.sbUrl = url;
       state.settings.sbKey = key;
-      state.settings.sbAdminEmail = adminEmail || 'deeas.hedazkelam@gmail.com';
+      state.settings.sbAdminEmail = MASTER_OWNER_EMAIL;
       if (url && key) state.settings.authEnabled = true;
       await SafeDB.setKV('settings', state.settings);
       updateSettingsAccPills();
@@ -404,15 +404,18 @@
 
       if (admPanel) {
         admPanel.classList.toggle('hidden', !adm);
+        admPanel.style.display = adm ? 'flex' : 'none';
       }
       if (rolePlanBox) {
         rolePlanBox.classList.toggle('hidden', adm);
       }
       if (hdrSaBtn) {
         hdrSaBtn.classList.toggle('hidden', !adm);
+        hdrSaBtn.style.display = adm ? '' : 'none';
       }
       if (sbSaBtn) {
         sbSaBtn.classList.toggle('hidden', !adm);
+        sbSaBtn.style.display = adm ? '' : 'none';
       }
       if (adm) {
         state.settings.plan = 'pro';
@@ -544,7 +547,116 @@
       }
     }
 
+    function renderSupabaseSqlModal() {
+      const ta = document.getElementById('sb-sql-code');
+      if (!ta) return;
+      if (isCloudAdmin()) {
+        ta.value = `-- ============================================================================
+-- CoopStock v8.5.1 — Master Cloud Auth, Device License Lock, USDT Pro, Visits & Sync
+-- ============================================================================
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
+CREATE TABLE IF NOT EXISTS public.app_settings (
+    key TEXT PRIMARY KEY,
+    value JSONB NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+INSERT INTO public.app_settings (key, value) VALUES
+    ('usdt_trc20_wallet', '"TPoH5von9EieKngbvifrU53N8HsrVAaYBG"'::jsonb),
+    ('pro_pricing', '{"monthly_usdt": 9, "yearly_usdt": 79, "free_max_devices": 1, "pro_max_devices": 5}'::jsonb)
+ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW();
+
+CREATE TABLE IF NOT EXISTS public.app_users (
+    id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+    email TEXT UNIQUE NOT NULL,
+    full_name TEXT DEFAULT '',
+    phone TEXT DEFAULT '',
+    company_name TEXT DEFAULT '',
+    role TEXT NOT NULL DEFAULT 'owner',
+    owner_id UUID REFERENCES public.app_users(id) ON DELETE SET NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    is_active BOOLEAN NOT NULL DEFAULT FALSE,
+    plan TEXT NOT NULL DEFAULT 'free',
+    pro_expires_at TIMESTAMPTZ,
+    max_devices INTEGER NOT NULL DEFAULT 1,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.device_licenses (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES public.app_users(id) ON DELETE CASCADE,
+    device_fingerprint TEXT NOT NULL,
+    device_name TEXT DEFAULT 'Unknown Device',
+    platform TEXT DEFAULT 'Web',
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (user_id, device_fingerprint)
+);
+
+CREATE TABLE IF NOT EXISTS public.usdt_orders (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES public.app_users(id) ON DELETE CASCADE,
+    user_email TEXT NOT NULL,
+    plan_type TEXT NOT NULL DEFAULT 'monthly',
+    amount_usdt NUMERIC(10, 2) NOT NULL,
+    wallet_address TEXT NOT NULL,
+    tx_hash TEXT UNIQUE NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    admin_note TEXT DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    verified_at TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS public.coopstock_sync (
+    owner_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+    payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.app_visits (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    visitor_id TEXT NOT NULL,
+    user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+    user_email TEXT DEFAULT '',
+    page_path TEXT DEFAULT '/',
+    lang TEXT DEFAULT 'fa',
+    platform TEXT DEFAULT 'Web',
+    is_pwa BOOLEAN DEFAULT FALSE,
+    referrer TEXT DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE OR REPLACE FUNCTION public.is_super_admin()
+RETURNS BOOLEAN LANGUAGE sql SECURITY DEFINER STABLE AS $$
+    SELECT EXISTS (
+        SELECT 1 FROM public.app_users
+        WHERE id = auth.uid() AND LOWER(email) = 'deeas.hedazkelam@gmail.com'
+    );
+$$;
+
+ALTER TABLE public.app_visits ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Anyone insert app_visits" ON public.app_visits;
+CREATE POLICY "Anyone insert app_visits" ON public.app_visits FOR INSERT TO anon, authenticated WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin read app_visits" ON public.app_visits;
+CREATE POLICY "Admin read app_visits" ON public.app_visits FOR SELECT TO authenticated USING (public.is_super_admin());`;
+      } else {
+        ta.value = `-- CoopStock v8.5.1 — Personal Cloud Backup & Sync Table
+CREATE TABLE IF NOT EXISTS public.coopstock_sync (
+    owner_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+    payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE public.coopstock_sync ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Users manage own sync" ON public.coopstock_sync;
+CREATE POLICY "Users manage own sync" ON public.coopstock_sync
+    FOR ALL TO authenticated USING (auth.uid() = owner_id) WITH CHECK (auth.uid() = owner_id);`;
+      }
+    }
+
     function copySupabaseSQL() {
+      renderSupabaseSqlModal();
       const ta = document.getElementById('sb-sql-code');
       if (!ta) return;
       ta.select();
@@ -552,7 +664,7 @@
     }
 
     /* =========================================================================
-       ۱۵.۶. قفل سخت‌افزاری دستگاه، اعتبارسنجی لایسنس ابری، پرداخت تتر Pro و پنل سوپرادمین (نسخه ۸.۵.۰)
+       ۱۵.۶. قفل سخت‌افزاری دستگاه، اعتبارسنجی لایسنس ابری، پرداخت تتر Pro و پنل سوپرادمین (نسخه ۸.۵.۱)
        ========================================================================= */
     const DEFAULT_USDT_TRC20_WALLET = 'TPoH5von9EieKngbvifrU53N8HsrVAaYBG';
 
@@ -1060,7 +1172,7 @@
 
 
     /* =========================================================================
-       ۱۵.۸. مرکز فرماندهی، داشبورد آماری و ردیاب هوشمند بازدیدهای سوپرادمین (v8.5.0)
+       ۱۵.۸. مرکز فرماندهی، داشبورد آماری و ردیاب هوشمند بازدیدهای سوپرادمین (v8.5.1)
        ========================================================================= */
     state.cloud.visits = state.cloud.visits || [];
     state.cloud.visitsTableMissing = false;
@@ -1089,7 +1201,7 @@
       try {
         const cfg = getCloudCfg();
         if (!cfg.enabled || !navigator.onLine) return;
-        const sessKey = 'coopstock_visit_logged_v850';
+        const sessKey = 'coopstock_visit_logged_v851';
         const loggedUser = state.cloud.session?.user_id || '';
         const prevLogged = sessionStorage.getItem(sessKey);
         if (!force && prevLogged && (prevLogged === '1' || prevLogged === loggedUser)) return;

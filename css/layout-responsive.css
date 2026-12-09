@@ -1,5 +1,5 @@
     /* =========================================================================
-       ۱۷. سیستم طراحی مدرن و یکپارچه نسخه ۸.۵.۰ (Surface Elevation + Adaptive UI)
+       ۱۷. سیستم طراحی مدرن و یکپارچه نسخه ۸.۵.۱ (Surface Elevation + Adaptive UI)
        ========================================================================= */
 
     /* ب) پس‌زمینه اتمسفریک و تایپوگرافی تمیز */
@@ -116,7 +116,7 @@
       .hero-stock-side { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
     }
 
-    /* ه) هدر دوتکه مدرن با فاصله ۳ پیکسل، بردر ۴ طرف یکدست و هم‌سایزی دکمه‌های ردیف دوم (نسخه ۸.۵.۰) */
+    /* ه) هدر دوتکه مدرن با فاصله ۳ پیکسل، بردر ۴ طرف یکدست و هم‌سایزی دکمه‌های ردیف دوم (نسخه ۸.۵.۱) */
     .top-floating-wrap {
       background: transparent !important;
       border: none !important;
@@ -228,7 +228,7 @@
     }
 
 
-    /* تنظیم دقیق فاصله بالای صفحات از هدر دوتکه (متعادل و هم‌تراز با فاصله کارت‌ها — نسخه ۸.۵.۰) */
+    /* تنظیم دقیق فاصله بالای صفحات از هدر دوتکه (متعادل و هم‌تراز با فاصله کارت‌ها — نسخه ۸.۵.۱) */
     #app-shell {
       padding-top: calc(110px + env(safe-area-inset-top, 0px));
       padding-bottom: 102px;
@@ -579,7 +579,7 @@
     }
 
 
-    /* شیشه‌ای و بلور واقعی در سطح کیفیت iOS (Liquid Glass) برای هدر، فوتر و سایدبار در هر ۱۲ تم — نسخه ۸.۵.۰ */
+    /* شیشه‌ای و بلور واقعی در سطح کیفیت iOS (Liquid Glass) برای هدر، فوتر و سایدبار در هر ۱۲ تم — نسخه ۸.۵.۱ */
     :root {
       --glass-bg: linear-gradient(180deg, color-mix(in srgb, var(--surface) 58%, transparent) 0%, color-mix(in srgb, var(--surface) 42%, transparent) 100%);
       --glass-bg-fallback: rgba(15, 23, 42, 0.56);
@@ -637,7 +637,7 @@
     .wh-switcher-bar #wh-bar-share-btn {
       background: var(--glass-btn-bg);
     }
-    /* هماهنگی پویا رنگ تمام آیکون‌های نوار بالا با متغیرهای CSS تم فعال (نسخه ۸.۵.۰) */
+    /* هماهنگی پویا رنگ تمام آیکون‌های نوار بالا با متغیرهای CSS تم فعال (نسخه ۸.۵.۱) */
     .top-header-capsule .icon-btn {
       color: var(--header-icon-color, var(--accent));
       background: color-mix(in srgb, var(--accent) 11%, var(--glass-btn-bg));
@@ -668,7 +668,7 @@
       color: var(--logo-color);
       transition: color 0.2s ease;
     }
-    /* هماهنگی آنی و بدون خطای لوگوی هدر با متغیر --logo-color در همه مرورگرها (نسخه ۸.۵.۰) */
+    /* هماهنگی آنی و بدون خطای لوگوی هدر با متغیر --logo-color در همه مرورگرها (نسخه ۸.۵.۱) */
     .header-logo-box svg,
     .header-logo-box use {
       color: var(--logo-color);
@@ -686,7 +686,7 @@
     }
 
 
-    /* نوار گرافیکی فشرده قیمت ۶ ارز (دلار، یورو، لیر + BTC, ETH, XRP) — نسخه ۸.۵.۰ */
+    /* نوار گرافیکی فشرده قیمت ۶ ارز (دلار، یورو، لیر + BTC, ETH, XRP) — نسخه ۸.۵.۱ */
     .fx-strip-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -808,7 +808,7 @@
       .fx-val { font-size: 0.67rem; }
     }
 
-    /* چیدمان منظم و خوانای بدنه کارت ثبت (تاریخچه و داشبورد) — نسخه ۸.۵.۰ */
+    /* چیدمان منظم و خوانای بدنه کارت ثبت (تاریخچه و داشبورد) — نسخه ۸.۵.۱ */
     .tx-info-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -911,7 +911,7 @@
     }
 
 
-    /* کادر دوتایی گزارش پایان روز + گزارش کارگران در داشبورد و ماژول کارگران — نسخه ۸.۵.۰ */
+    /* کادر دوتایی گزارش پایان روز + گزارش کارگران در داشبورد و ماژول کارگران — نسخه ۸.۵.۱ */
     .cta-dual-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1080,7 +1080,7 @@
     .wk-details-acc.open .wk-details-body { display: flex; }
 
 
-    /* کارت‌های حساب بانکی پیمانکار با دکمه ارسال سریع — نسخه ۸.۵.۰ */
+    /* کارت‌های حساب بانکی پیمانکار با دکمه ارسال سریع — نسخه ۸.۵.۱ */
     .bank-acc-card {
       background: var(--surface-2);
       border: 1px solid var(--border-strong);
@@ -1183,7 +1183,7 @@
     #print-report-root { display: none; }
 
 
-    /* دکمه تغییر زبان در هدر بالا و پشتیبانی کامل چپ‌به‌راست (LTR / English — نسخه ۸.۵.۰) */
+    /* دکمه تغییر زبان در هدر بالا و پشتیبانی کامل چپ‌به‌راست (LTR / English — نسخه ۸.۵.۱) */
     .lang-toggle-btn {
       font-size: 0.7188rem;
       font-weight: 800;
@@ -1236,7 +1236,7 @@
 
     
     /* =========================================================================
-       ۱۸. تنظیم اندازه قلم و مقیاس نمایش هوشمند (Font & UI Scale — نسخه ۸.۵.۰)
+       ۱۸. تنظیم اندازه قلم و مقیاس نمایش هوشمند (Font & UI Scale — نسخه ۸.۵.۱)
        ========================================================================= */
     :root {
       --font-scale: 1;
@@ -1246,7 +1246,7 @@
     #app-shell {
       zoom: var(--page-zoom, 1);
     }
-    /* صحنه زوم این / زوم اوت تعاملی تصاویر و پیش‌نمایش گزارش‌ها (نسخه ۸.۵.۰) */
+    /* صحنه زوم این / زوم اوت تعاملی تصاویر و پیش‌نمایش گزارش‌ها (نسخه ۸.۵.۱) */
     .pv-stage {
       position: relative; width: 100%; height: 56vh; min-height: 220px; max-height: 62vh;
       overflow: hidden; border-radius: 13px; border: 1px solid var(--border);
@@ -1330,7 +1330,7 @@
     }
 
 
-    /* آموزش تصویری مصور و بخش‌بندی‌شده (نسخه ۸.۵.۰) */
+    /* آموزش تصویری مصور و بخش‌بندی‌شده (نسخه ۸.۵.۱) */
     .guide-nav-pills {
       display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px;
       scrollbar-width: none; -ms-overflow-style: none;
