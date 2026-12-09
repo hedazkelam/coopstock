@@ -1,5 +1,5 @@
     /* =========================================================================
-       ۱۷. سیستم طراحی مدرن و یکپارچه نسخه ۸.۵.۸ (Surface Elevation + Adaptive UI)
+       ۱۷. سیستم طراحی مدرن و یکپارچه نسخه ۸.۵.۰ (Surface Elevation + Adaptive UI)
        ========================================================================= */
 
     /* ب) پس‌زمینه اتمسفریک و تایپوگرافی تمیز */
@@ -116,7 +116,7 @@
       .hero-stock-side { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
     }
 
-    /* ه) هدر دوتکه مدرن با فاصله ۳ پیکسل، بردر ۴ طرف یکدست و هم‌سایزی دکمه‌های ردیف دوم (نسخه ۸.۵.۸) */
+    /* ه) هدر دوتکه مدرن با فاصله ۳ پیکسل، بردر ۴ طرف یکدست و هم‌سایزی دکمه‌های ردیف دوم (نسخه ۸.۵.۰) */
     .top-floating-wrap {
       background: transparent !important;
       border: none !important;
@@ -228,7 +228,7 @@
     }
 
 
-    /* تنظیم دقیق فاصله بالای صفحات از هدر دوتکه (متعادل و هم‌تراز با فاصله کارت‌ها — نسخه ۸.۵.۸) */
+    /* تنظیم دقیق فاصله بالای صفحات از هدر دوتکه (متعادل و هم‌تراز با فاصله کارت‌ها — نسخه ۸.۵.۰) */
     #app-shell {
       padding-top: calc(110px + env(safe-area-inset-top, 0px));
       padding-bottom: 102px;
@@ -579,7 +579,7 @@
     }
 
 
-    /* شیشه‌ای و بلور واقعی در سطح کیفیت iOS (Liquid Glass) برای هدر، فوتر و سایدبار در هر ۱۲ تم — نسخه ۸.۵.۸ */
+    /* شیشه‌ای و بلور واقعی در سطح کیفیت iOS (Liquid Glass) برای هدر، فوتر و سایدبار در هر ۱۲ تم — نسخه ۸.۵.۰ */
     :root {
       --glass-bg: linear-gradient(180deg, color-mix(in srgb, var(--surface) 58%, transparent) 0%, color-mix(in srgb, var(--surface) 42%, transparent) 100%);
       --glass-bg-fallback: rgba(15, 23, 42, 0.56);
@@ -637,7 +637,7 @@
     .wh-switcher-bar #wh-bar-share-btn {
       background: var(--glass-btn-bg);
     }
-    /* هماهنگی پویا رنگ تمام آیکون‌های نوار بالا با متغیرهای CSS تم فعال (نسخه ۸.۵.۸) */
+    /* هماهنگی پویا رنگ تمام آیکون‌های نوار بالا با متغیرهای CSS تم فعال (نسخه ۸.۵.۰) */
     .top-header-capsule .icon-btn {
       color: var(--header-icon-color, var(--accent));
       background: color-mix(in srgb, var(--accent) 11%, var(--glass-btn-bg));
@@ -668,7 +668,7 @@
       color: var(--logo-color);
       transition: color 0.2s ease;
     }
-    /* هماهنگی آنی و بدون خطای لوگوی هدر با متغیر --logo-color در همه مرورگرها (نسخه ۸.۵.۸) */
+    /* هماهنگی آنی و بدون خطای لوگوی هدر با متغیر --logo-color در همه مرورگرها (نسخه ۸.۵.۰) */
     .header-logo-box svg,
     .header-logo-box use {
       color: var(--logo-color);
@@ -686,7 +686,7 @@
     }
 
 
-    /* نوار گرافیکی فشرده قیمت ۶ ارز (دلار، یورو، لیر + BTC, ETH, XRP) — نسخه ۸.۵.۸ */
+    /* نوار گرافیکی فشرده قیمت ۶ ارز (دلار، یورو، لیر + BTC, ETH, XRP) — نسخه ۸.۵.۰ */
     .fx-strip-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -808,7 +808,7 @@
       .fx-val { font-size: 0.67rem; }
     }
 
-    /* چیدمان منظم و خوانای بدنه کارت ثبت (تاریخچه و داشبورد) — نسخه ۸.۵.۸ */
+    /* چیدمان منظم و خوانای بدنه کارت ثبت (تاریخچه و داشبورد) — نسخه ۸.۵.۰ */
     .tx-info-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -911,7 +911,7 @@
     }
 
 
-    /* کادر دوتایی گزارش پایان روز + گزارش کارگران در داشبورد و ماژول کارگران — نسخه ۸.۵.۸ */
+    /* کادر دوتایی گزارش پایان روز + گزارش کارگران در داشبورد و ماژول کارگران — نسخه ۸.۵.۰ */
     .cta-dual-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1080,7 +1080,7 @@
     .wk-details-acc.open .wk-details-body { display: flex; }
 
 
-    /* کارت‌های حساب بانکی پیمانکار با دکمه ارسال سریع — نسخه ۸.۵.۸ */
+    /* کارت‌های حساب بانکی پیمانکار با دکمه ارسال سریع — نسخه ۸.۵.۰ */
     .bank-acc-card {
       background: var(--surface-2);
       border: 1px solid var(--border-strong);
@@ -1183,7 +1183,7 @@
     #print-report-root { display: none; }
 
 
-    /* دکمه تغییر زبان در هدر بالا و پشتیبانی کامل چپ‌به‌راست (LTR / English — نسخه ۸.۵.۸) */
+    /* دکمه تغییر زبان در هدر بالا و پشتیبانی کامل چپ‌به‌راست (LTR / English — نسخه ۸.۵.۰) */
     .lang-toggle-btn {
       font-size: 0.7188rem;
       font-weight: 800;
@@ -1236,7 +1236,7 @@
 
     
     /* =========================================================================
-       ۱۸. تنظیم اندازه قلم و مقیاس نمایش هوشمند (Font & UI Scale — نسخه ۸.۵.۸)
+       ۱۸. تنظیم اندازه قلم و مقیاس نمایش هوشمند (Font & UI Scale — نسخه ۸.۵.۰)
        ========================================================================= */
     :root {
       --font-scale: 1;
@@ -1246,7 +1246,7 @@
     #app-shell {
       zoom: var(--page-zoom, 1);
     }
-    /* صحنه زوم این / زوم اوت تعاملی تصاویر و پیش‌نمایش گزارش‌ها (نسخه ۸.۵.۸) */
+    /* صحنه زوم این / زوم اوت تعاملی تصاویر و پیش‌نمایش گزارش‌ها (نسخه ۸.۵.۰) */
     .pv-stage {
       position: relative; width: 100%; height: 56vh; min-height: 220px; max-height: 62vh;
       overflow: hidden; border-radius: 13px; border: 1px solid var(--border);
@@ -1330,7 +1330,7 @@
     }
 
 
-    /* آموزش تصویری مصور و بخش‌بندی‌شده (نسخه ۸.۵.۸) */
+    /* آموزش تصویری مصور و بخش‌بندی‌شده (نسخه ۸.۵.۰) */
     .guide-nav-pills {
       display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px;
       scrollbar-width: none; -ms-overflow-style: none;
@@ -1388,187 +1388,41 @@
 
 
 
-/* === رفع مشکلات ظاهری چیدمان، اسکرول افقی و فواصل هدر/سایدبار نسخه ۸.۵.۸ === */
-html, body {
-  max-width: 100%;
-  overflow-x: clip;
-}
-#app-shell, .main-content, .tab-pane, .card {
-  min-width: 0;
-  max-width: 100%;
-}
-.top-floating-wrap {
-  max-width: calc(100% - 20px);
-}
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-}
-.brand-row {
-  min-width: 0;
-  flex: 1;
-}
-.brand-row > div:last-child {
-  min-width: 0;
-  overflow: hidden;
-}
-@media (max-width: 659px) {
-  .bottom-nav {
-    display: flex !important;
-  }
-  .app-sidebar {
-    display: none !important;
-  }
-  #app-shell {
-    padding-bottom: 84px;
-  }
-}
-@media (min-width: 660px) {
-  .app-sidebar {
-    overflow-x: hidden;
-  }
-  .sb-wh-card, .sb-nav-btn, .sb-foot-btn {
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-}
-
-
-/* === اصلاح چیدمان دسکتاپ تاریخچه، داشبورد و گزارش‌ها (نسخه ۸.۵.۸) === */
-@media (min-width: 860px) {
-  /* جلوگیری از کشیده شدن کارت هم‌ردیف در گرید دو ستونه هنگام باز شدن یک کارت */
-  .dash-bento-grid,
-  .entry-desktop-grid,
-  .settings-bento-grid,
-  .history-grid,
-  .history-list,
-  #history-list,
-  #dash-recent-list {
-    align-items: start !important;
-  }
-  .dash-bento-grid > *,
-  .entry-desktop-grid > *,
-  .settings-bento-grid > *,
-  .history-grid > *,
-  #history-list > *,
-  #dash-recent-list > * {
-    align-self: start !important;
-    height: auto !important;
-  }
-}
-
-/* اصلاح ریسپانسیو بخش گزارش‌ها و CRM در موبایل و دسکتاپ */
-#tab-reports,
-#tab-reports .card,
-#tab-reports .grid-2,
-#tab-reports .grid-3,
-#tab-reports .grid-4,
-#tab-reports .seg-tabs,
-#tab-reports .seg-tabs-4,
-#tab-reports .seg-tabs-6 {
-  min-width: 0;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-#tab-reports .seg-tabs,
-#tab-reports .seg-tabs-4,
-#tab-reports .seg-tabs-6 {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
-  gap: 6px;
-}
-@media (max-width: 659px) {
-  #tab-reports .grid-2,
-  #tab-reports .grid-3,
-  #tab-reports .grid-4 {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  #tab-reports .btn {
-    width: 100%;
-    justify-content: center;
-  }
-}
-
-
-/* === رفع ریشه‌ای فاصله خالی ستون بغلی در تاریخچه و داشبورد هنگام باز شدن کارت (نسخه ۸.۵.۸) === */
-@media (min-width: 760px) {
-  #history-list,
-  #dash-recent-list,
-  .history-grid,
-  .dash-bento-grid,
-  .entry-desktop-grid,
-  .settings-bento-grid,
-  .grid-2,
-  .grid-3,
-  .grid-4 {
-    align-items: start !important;
-  }
-  #history-list > .card,
-  #history-list > div,
-  #dash-recent-list > .card,
-  #dash-recent-list > div,
-  .history-grid > *,
-  .dash-bento-grid > *,
-  .entry-desktop-grid > *,
-  .settings-bento-grid > * {
-    align-self: start !important;
-    height: auto !important;
-  }
-}
-
-/* اصلاح کادر خطای ورود در حالت انگلیسی/LTR (مثل "خطا در In: Invalid API key") */
-#auth-gate-alert {
-  direction: rtl;
-  text-align: right;
-  unicode-bidi: isolate;
-  line-height: 1.6;
-  word-break: break-word;
-}
-
-/* بهبود ریسپانسیو بخش گزارش‌ها و نمودارها */
-#tab-reports .chart-box,
-#tab-reports .sa-chart-card,
-#tab-reports .card {
-  min-width: 0;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-#tab-reports .date-range-row,
-#tab-reports .filter-bar,
-#tab-reports .seg-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: stretch;
-}
-#tab-reports .date-range-row > * {
-  flex: 1 1 160px;
-  min-width: 0;
-}
-
-
-/* === اصلاح قطعی فاصله خالی ستون کنار کارت بازشده در دسکتاپ (نسخه ۸.۵.۸) === */
-@media (min-width: 860px) {
-  #history-list,
-  #dash-recent-list,
-  .history-grid,
-  .dash-bento-grid,
-  .entry-desktop-grid,
-  .settings-bento-grid {
-    display: grid !important;
-    align-items: start !important;
-    align-content: start !important;
-    grid-auto-rows: min-content !important;
-  }
-  #history-list > *,
-  #dash-recent-list > *,
-  .history-grid > *,
-  .dash-bento-grid > *,
-  .entry-desktop-grid > *,
-  .settings-bento-grid > * {
-    align-self: start !important;
-    height: auto !important;
-  }
-}
+    /* =========================================================================
+       تراز دو ستون مستقل تاریخچه و آخرین ثبت‌ها در دسکتاپ بدون ایجاد فاصله خالی (نسخه ۸.۶.۰)
+       ========================================================================= */
+    .rep-pane-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .rep-pane-stack.hidden {
+      display: none !important;
+    }
+    @media (min-width: 860px) {
+      #history-list,
+      #dash-recent-list {
+        display: block !important;
+        column-count: 2;
+        column-gap: 12px;
+      }
+      #history-list > *,
+      #dash-recent-list > * {
+        break-inside: avoid;
+        -webkit-column-break-inside: avoid;
+        page-break-inside: avoid;
+        display: block;
+        width: 100%;
+        margin-bottom: 11px;
+      }
+    }
+    @media (min-width: 1100px) {
+      #rep-pane-summary.rep-pane-stack:not(.hidden),
+      #rep-pane-finance.rep-pane-stack:not(.hidden),
+      #rep-pane-waste.rep-pane-stack:not(.hidden) {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        align-items: start;
+      }
+    }
