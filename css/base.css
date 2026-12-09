@@ -30,7 +30,7 @@
        ۳. صفحه اینترو و ورود
        ========================================================================= */
     /* =========================================================================
-       معماری تفکیک قطعی مراحل بارگذاری (Boot Stage State Machine) — نسخه ۸.۵.۱
+       معماری تفکیک قطعی مراحل بارگذاری (Boot Stage State Machine) — نسخه ۸.۵.۳
        در هر لحظه فقط یکی از سه لایه (Intro / Auth / App) نمایش داده می‌شود تا هیچ هم‌پوشانی یا فلش زبان رخ ندهد
        ========================================================================= */
     html[data-boot-stage="intro"] #intro-screen { display: flex !important; }
@@ -838,3 +838,44 @@
     .seg-tabs-6 .seg-btn { font-size: 0.6125rem; padding: 4px 1px; }
 
 
+
+
+/* === رفع مشکلات ظاهری مودال‌ها، اسکرول و هم‌ترازی نسخه ۸.۵.۳ === */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.modal-backdrop:not(.hidden) {
+  display: flex;
+}
+.modal-backdrop.hidden {
+  display: none !important;
+}
+.modal-box {
+  width: 100%;
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: auto;
+}
+
+.input, .select, .textarea {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.btn {
+  max-width: 100%;
+  min-width: 0;
+}
+.badge, .ver-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
