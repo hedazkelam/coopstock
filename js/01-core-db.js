@@ -1,8 +1,27 @@
     /* =========================================================================
        ۰. خطایاب ظریف غیرمسدودکننده (ضدقفل در اجرای موبایل)
        ========================================================================= */
-    const APP_VERSION = '8.3.1';
+    const APP_VERSION = '8.4.0';
     const APP_VERSION_SLUG = 'v' + APP_VERSION.replace(/\./g, '_');
+
+    // محافظ ضدخطای کش برای renderSettings و بروزرسانی خودکار Service Worker
+    if (typeof window.renderSettings !== 'function') {
+      window.renderSettings = function () {
+        setTimeout(function () {
+          if (typeof window.renderSettings === 'function' && window.renderSettings !== arguments.callee) {
+            try { window.renderSettings(); } catch (e) {}
+          }
+        }, 120);
+      };
+    }
+    if ('serviceWorker' in navigator) {
+      let _swReloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (_swReloading) return;
+        _swReloading = true;
+        try { window.location.reload(); } catch (e) {}
+      });
+    }
 
     (function setupSafeErrorTrap() {
       function showErrBanner(msg) {
@@ -599,12 +618,12 @@
       records: [],
       payments: [],
       drivers: [],      // دیتابیس اختصاصی رانندگان (نسخه ۵.۷.۰)
-      workers: [],      // کارگران و پیمانکاران (نسخه ۸.۳.۱)
+      workers: [],      // کارگران و پیمانکاران (نسخه ۸.۴.۰)
       buyers: [],       // دیتابیس اختصاصی خریداران (نسخه ۵.۹.۹)
-      templates: [],    // الگوهای ثبت سریع ۱ لمسی (نسخه ۸.۳.۱)
-      containers: [],   // مدیریت امانی‌ها: پالت، سبد و کارتن برگشتی (نسخه ۸.۳.۱)
-      coldLogs: [],     // پایش دمای سردخانه / انبار (نسخه ۸.۳.۱)
-      auditLogs: [],    // تاریخچه تغییرات و حسابرسی (نسخه ۸.۳.۱)
+      templates: [],    // الگوهای ثبت سریع ۱ لمسی (نسخه ۸.۴.۰)
+      containers: [],   // مدیریت امانی‌ها: پالت، سبد و کارتن برگشتی (نسخه ۸.۴.۰)
+      coldLogs: [],     // پایش دمای سردخانه / انبار (نسخه ۸.۴.۰)
+      auditLogs: [],    // تاریخچه تغییرات و حسابرسی (نسخه ۸.۴.۰)
       containerForm: { dir: 'given', item: 'pallet' },
       storageCleanDays: 90,
       qrLabelUrl: '',
@@ -618,7 +637,7 @@
       shareCard: { dataUrl: '', blob: null, filename: 'profile.png' },
       manualDebts: [],  // بدهی‌های دستی / مانده قبلی (نسخه ۵.۷.۰)
       cheques: [],      // چک‌ها و سررسیدها (نسخه ۶.۷.۰)
-      fixedCosts: [],   // اجاره و هزینه‌های ثابت انبار (نسخه ۸.۳.۱)
+      fixedCosts: [],   // اجاره و هزینه‌های ثابت انبار (نسخه ۸.۴.۰)
       fxRates: { usd: 0, eur: 0, try: 0, btc: 0, eth: 0, xrp: 0, updatedAt: 0, source: '' },
       chequeFilter: 'pending',
       chequeModal: { id: '', type: 'in' },
@@ -682,7 +701,7 @@
       workerJobShare: { recordId: '', dataUrl: '', blob: null, filename: 'worker-job-report.png', renderSeq: 0 },
       workerForm: { id: '', bankAccounts: [], editBankId: '' },
       recordShare: { recordId: '', dataUrl: '', blob: null, filename: 'record-report.png', renderSeq: 0 },
-      cloud: { session: null, profile: null, users: [], userFilter: 'all', loading: false },
+      cloud: { session: null, profile: null, users: [], devices: [], usdtOrders: [], teamMembers: [], adminTab: 'users', userFilter: 'all', orderFilter: 'pending', loading: false },
       jcal: { inputId: '', year: 1405, month: 9, selected: '', allowClear: false, onChange: null },
       cropper: {
         open: false, origImg: null, rotatedCanvas: null, rotation: 0,

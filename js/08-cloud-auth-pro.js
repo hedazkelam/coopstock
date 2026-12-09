@@ -1,4 +1,4 @@
-/* =========================================================================
+    /* =========================================================================
        ۱۵.۵. سیستم احراز هویت ابری واقعی (Supabase) و پنل مدیریت کاربران
        ========================================================================= */
     function getCloudCfg() {
@@ -168,7 +168,6 @@
                 full_name: fullName,
                 phone,
                 role: autoAdmin ? 'admin' : 'user',
-                status: autoAdmin ? 'approved' : 'pending',
                 is_active: autoAdmin ? true : false
               }
             });
@@ -210,15 +209,14 @@
 
       if (Array.isArray(rows) && rows.length > 0) {
         const prof = rows[0];
-        if (autoAdmin && (!prof.is_active || prof.role !== 'admin' || prof.status !== 'approved')) {
+        if (autoAdmin && !prof.is_active) {
           try {
             await sbFetch(`/rest/v1/app_users?id=eq.${encodeURIComponent(session.user_id)}`, {
               method: 'PATCH',
               token: session.access_token,
-              body: { role: 'admin', status: 'approved', is_active: true }
+              body: { role: 'admin', is_active: true }
             });
             prof.role = 'admin';
-            prof.status = 'approved';
             prof.is_active = true;
           } catch (e) {}
         }
@@ -231,7 +229,6 @@
         full_name: session.full_name || '',
         phone: session.phone || '',
         role: autoAdmin ? 'admin' : 'user',
-        status: autoAdmin ? 'approved' : 'pending',
         is_active: autoAdmin ? true : false
       };
       try {
@@ -260,7 +257,7 @@
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
           }
-          showToast('خوش آمدید به CoopStock نسخه ۸.۳.۱');
+          showToast('خوش آمدید به CoopStock نسخه ۸.۴.۰');
         } else {
           showAuthGateAlert('نام کاربری یا رمز عبور اشتباه است.', 'err');
         }
@@ -320,7 +317,7 @@
           document.getElementById('app-shell').classList.remove('hidden');
         }
         renderCloudAccountUI();
-        if (isCloudAdmin()) refreshCloudUsersList();
+        if (isCloudAdmin()) { refreshCloudUsersList(); refreshAdminUsdtOrders(); refreshAdminDevicesList(); } loadTeamMembersList();
         showToast(`خوش آمدید ${prof.full_name || email}`);
       } catch (err) {
         const m = String(err.message || '');
@@ -365,17 +362,16 @@
       state.settings.sbAdminEmail = adminEmail || 'deeas.hedazkelam@gmail.com';
       if (url && key) state.settings.authEnabled = true;
       await SafeDB.setKV('settings', state.settings);
-      if (typeof updateSettingsAccPills === 'function') updateSettingsAccPills();
+      updateSettingsAccPills();
       configureAuthGateUI();
       renderCloudAccountUI();
       if (url && key) {
         showToast('تنظیمات سرور ابری ذخیره شد');
-        if (state.cloud.session) refreshCloudUsersList();
+        if (state.cloud.session) { refreshCloudUsersList(); if (isCloudAdmin()) { refreshAdminUsdtOrders(); refreshAdminDevicesList(); } loadTeamMembersList(); }
       } else {
         showToast('اتصال سرور ابری پاک شد');
       }
     }
-    window.saveCloudConfig = saveCloudConfig;
 
     function renderCloudAccountUI() {
       const cfg = getCloudCfg();
@@ -537,8 +533,10 @@
     }
 
     /* =========================================================================
-       ۱۵.۶. قفل سخت‌افزاری دستگاه، اعتبارسنجی لایسنس ابری و پرداخت تتر Pro (نسخه ۸.۳.۱)
+       ۱۵.۶. قفل سخت‌افزاری دستگاه، اعتبارسنجی لایسنس ابری، پرداخت تتر Pro و پنل سوپرادمین (نسخه ۸.۴.۰)
        ========================================================================= */
+    const DEFAULT_USDT_TRC20_WALLET = 'TPoH5von9EieKngbvifrU53N8HsrVAaYBG';
+
     function getDeviceFingerprint() {
       try {
         let baseId = localStorage.getItem('md_v5_device_fp') || '';
@@ -635,9 +633,18 @@
         state.settings.plan = nextPlan;
         SafeDB.setKV('settings', state.settings);
       }
+      if (prof.role && ['owner', 'manager', 'operator', 'accountant', 'viewer'].includes(prof.role)) {
+        state.settings.userRole = prof.role;
+      }
     }
 
-    state.proCheckout = { period: 'monthly', wallet: '', monthlyUsdt: 9, yearlyUsdt: 79, orders: [] };
+    state.proCheckout = {
+      period: 'monthly',
+      wallet: DEFAULT_USDT_TRC20_WALLET,
+      monthlyUsdt: 9,
+      yearlyUsdt: 79,
+      orders: []
+    };
 
     function selectProUsdtPeriod(period) {
       state.proCheckout.period = period === 'yearly' ? 'yearly' : 'monthly';
@@ -647,12 +654,13 @@
 
     function copyProUsdtWallet() {
       const inp = document.getElementById('pro-usdt-wallet-inp');
-      if (!inp || !inp.value || inp.value.indexOf('YOUR_USDT') !== -1 || inp.value.indexOf('در حال') !== -1) {
-        return showToast('آدرس کیف پول تتر هنوز توسط مدیر تنظیم نشده است');
-      }
-      inp.select();
+      const val = (inp && inp.value && inp.value.indexOf('YOUR_USDT') === -1 && inp.value.indexOf('در حال') === -1)
+        ? inp.value
+        : DEFAULT_USDT_TRC20_WALLET;
+      if (inp && inp.value !== val) inp.value = val;
       try {
-        navigator.clipboard?.writeText(inp.value);
+        if (inp) inp.select();
+        navigator.clipboard?.writeText(val);
         document.execCommand('copy');
         showToast('آدرس کیف پول USDT TRC20 کپی شد');
       } catch (e) {}
@@ -662,8 +670,13 @@
       const cfg = getCloudCfg();
       const box = document.getElementById('pro-usdt-checkout-box');
       if (!box) return;
+      state.proCheckout.wallet = state.proCheckout.wallet || DEFAULT_USDT_TRC20_WALLET;
+      const wInp = document.getElementById('pro-usdt-wallet-inp');
+      if (wInp && (!wInp.value || wInp.value.indexOf('در حال') !== -1 || wInp.value.indexOf('YOUR_USDT') !== -1)) {
+        wInp.value = state.proCheckout.wallet;
+      }
       if (!cfg.enabled || !state.cloud.session) {
-        box.classList.add('hidden');
+        box.classList.remove('hidden');
         return;
       }
       box.classList.remove('hidden');
@@ -673,8 +686,8 @@
         });
         if (Array.isArray(settingsRows)) {
           settingsRows.forEach(r => {
-            if (r.key === 'usdt_trc20_wallet' && typeof r.value === 'string') {
-              state.proCheckout.wallet = r.value;
+            if (r.key === 'usdt_trc20_wallet' && typeof r.value === 'string' && r.value.trim() && r.value.indexOf('YOUR_USDT') === -1) {
+              state.proCheckout.wallet = r.value.trim();
             } else if (r.key === 'pro_pricing' && r.value && typeof r.value === 'object') {
               if (r.value.monthly_usdt) state.proCheckout.monthlyUsdt = Number(r.value.monthly_usdt);
               if (r.value.yearly_usdt) state.proCheckout.yearlyUsdt = Number(r.value.yearly_usdt);
@@ -682,8 +695,14 @@
           });
         }
       } catch (e) {}
-      const wInp = document.getElementById('pro-usdt-wallet-inp');
-      if (wInp) wInp.value = state.proCheckout.wallet || 'تنظیم نشده (با پشتیبانی تماس بگیرید)';
+      if (wInp) wInp.value = state.proCheckout.wallet || DEFAULT_USDT_TRC20_WALLET;
+      const admWalletInp = document.getElementById('adm-usdt-wallet-inp');
+      if (admWalletInp && !admWalletInp.value) admWalletInp.value = state.proCheckout.wallet || DEFAULT_USDT_TRC20_WALLET;
+      const admMoInp = document.getElementById('adm-pro-mo-inp');
+      const admYrInp = document.getElementById('adm-pro-yr-inp');
+      if (admMoInp) admMoInp.value = String(state.proCheckout.monthlyUsdt);
+      if (admYrInp) admYrInp.value = String(state.proCheckout.yearlyUsdt);
+
       const moLbl = document.getElementById('pro-price-mo-lbl');
       const yrLbl = document.getElementById('pro-price-yr-lbl');
       if (moLbl) moLbl.textContent = '$' + state.proCheckout.monthlyUsdt;
@@ -713,8 +732,7 @@
       if (!cfg.enabled || !state.cloud.session) return showToast('ابتدا به حساب ابری وارد شوید');
       const txHash = (document.getElementById('pro-usdt-txhash-inp')?.value || '').trim();
       if (txHash.length < 10) return showToast('لطفاً شناسه تراکنش (TX Hash) معتبر وارد کنید');
-      const wallet = state.proCheckout.wallet || '';
-      if (!wallet || wallet.indexOf('YOUR_USDT') !== -1) return showToast('آدرس کیف پول مقصد هنوز تنظیم نشده است');
+      const wallet = state.proCheckout.wallet || DEFAULT_USDT_TRC20_WALLET;
       const amount = state.proCheckout.period === 'yearly' ? state.proCheckout.yearlyUsdt : state.proCheckout.monthlyUsdt;
       const btn = document.getElementById('pro-usdt-submit-btn');
       try {
@@ -770,6 +788,241 @@
         showToast(isGrant ? `اشتراک Pro (${days} روزه) فعال شد` : 'پلن کاربر به رایگان تغییر یافت');
       } catch (err) {
         showToast('خطا در تغییر پلن کاربر: ' + (err.message || ''));
+      }
+    }
+
+    /* =========================================================================
+       ۱۵.۷. مرکز فرماندهی سوپرادمین (تأیید سفارش‌های تتر، قفل دستگاه‌ها و مدیریت تیم چندکاربره)
+       ========================================================================= */
+    function switchSuperAdminTab(tab) {
+      state.cloud.adminTab = tab || 'users';
+      ['users', 'orders', 'wallet'].forEach(k => {
+        const btn = document.getElementById('adm-subtab-' + k);
+        const pane = document.getElementById('adm-pane-' + k);
+        if (btn) btn.className = 'btn btn-xs ' + (k === state.cloud.adminTab ? 'btn-primary' : 'btn-secondary');
+        if (pane) pane.classList.toggle('hidden', k !== state.cloud.adminTab);
+      });
+      if (tab === 'orders') refreshAdminUsdtOrders();
+      if (tab === 'users') { refreshCloudUsersList(); refreshAdminDevicesList(); }
+      if (tab === 'wallet') loadProUsdtMetadata();
+    }
+
+    async function refreshAdminUsdtOrders() {
+      const cfg = getCloudCfg();
+      if (!cfg.enabled || !state.cloud.session || !isCloudAdmin()) return;
+      try {
+        const rows = await sbFetch('/rest/v1/usdt_orders?select=*&order=created_at.desc&limit=50', {
+          token: state.cloud.session.access_token
+        });
+        state.cloud.usdtOrders = Array.isArray(rows) ? rows : [];
+        renderAdminUsdtOrders();
+      } catch (err) {
+        showToast('خطا در دریافت سفارش‌های تتر: ' + (err.message || ''));
+      }
+    }
+
+    function renderAdminUsdtOrders() {
+      const box = document.getElementById('admin-usdt-orders-list');
+      if (!box) return;
+      const orders = state.cloud.usdtOrders || [];
+      const pendingCnt = orders.filter(o => o.status === 'pending').length;
+      const badgeEl = document.getElementById('adm-pending-orders-badge');
+      if (badgeEl) badgeEl.textContent = fmtNum(pendingCnt);
+
+      if (!orders.length) {
+        box.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:0.75rem;padding:12px;">هیچ سفارش پرداخت تتری ثبت نشده است.</div>';
+        return;
+      }
+
+      const usersMap = {};
+      (state.cloud.users || []).forEach(u => { usersMap[u.id] = u; });
+
+      box.innerHTML = orders.map(o => {
+        const u = usersMap[o.user_id] || {};
+        const isPending = o.status === 'pending';
+        const isOk = o.status === 'verified';
+        const borderCol = isPending ? 'var(--waste)' : (isOk ? 'var(--in)' : 'var(--out)');
+        const stText = isPending ? 'منتظر بررسی ⏳' : (isOk ? 'تأیید شده ✅' : 'رد شده ❌');
+        const periodFa = o.plan_period === 'yearly' ? 'اشتراک ۱ ساله Pro' : 'اشتراک ۳۰ روزه Pro';
+        const tx = String(o.tx_hash || '');
+        return `
+          <div class="tx-card" style="border-right-color:${borderCol};">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong style="font-size:0.7812rem;">${escapeHtml(u.full_name || u.email || o.user_id.slice(0, 8))}</strong>
+              <span class="badge ${isOk ? 'badge-in' : (isPending ? '' : 'badge-out')}">${stText}</span>
+            </div>
+            <div style="font-size:0.7188rem;color:var(--text-muted);display:flex;flex-direction:column;gap:3px;">
+              <div>پلن: <strong style="color:var(--text);">${periodFa}</strong> — مبلغ: <strong class="ltr mono" style="color:var(--accent);">${o.amount_usdt} USDT (TRC20)</strong></div>
+              <div>شناسه تراکنش: <a href="https://tronscan.org/#/transaction/${encodeURIComponent(tx)}" target="_blank" rel="noopener noreferrer" class="ltr mono" style="color:var(--accent);text-decoration:underline;word-break:break-all;">${escapeHtml(tx)}</a></div>
+              <div>زمان ثبت: <span class="ltr mono">${fmtIsoToShamsi(o.created_at)}</span></div>
+            </div>
+            ${isPending ? `<div class="grid-2" style="border-top:1px solid var(--border);padding-top:7px;">
+              <button type="button" class="btn btn-xs btn-in" onclick="reviewAdminUsdtOrder('${o.id}', 'verified')">تأیید و فعال‌سازی Pro</button>
+              <button type="button" class="btn btn-xs btn-out" onclick="reviewAdminUsdtOrder('${o.id}', 'rejected')">رد تراکنش</button>
+            </div>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    async function reviewAdminUsdtOrder(orderId, decision) {
+      if (!state.cloud.session || !isCloudAdmin()) return;
+      try {
+        await sbFetch('/rest/v1/rpc/review_usdt_order', {
+          method: 'POST',
+          token: state.cloud.session.access_token,
+          body: {
+            p_order_id: orderId,
+            p_decision: decision,
+            p_admin_note: decision === 'verified' ? 'Verified by SuperAdmin' : 'Rejected by SuperAdmin'
+          }
+        });
+        showToast(decision === 'verified' ? 'سفارش تأیید و اشتراک Pro کاربر فعال شد ✅' : 'سفارش تتر رد شد');
+        await Promise.all([refreshAdminUsdtOrders(), refreshCloudUsersList()]);
+      } catch (err) {
+        showToast('خطا در بررسی سفارش: ' + (err.message || ''));
+      }
+    }
+
+    async function refreshAdminDevicesList() {
+      const cfg = getCloudCfg();
+      if (!cfg.enabled || !state.cloud.session || !isCloudAdmin()) return;
+      try {
+        const rows = await sbFetch('/rest/v1/device_licenses?select=*&order=last_seen_at.desc&limit=100', {
+          token: state.cloud.session.access_token
+        });
+        state.cloud.devices = Array.isArray(rows) ? rows : [];
+        renderAdminDevicesList();
+      } catch (e) {}
+    }
+
+    function renderAdminDevicesList() {
+      const box = document.getElementById('admin-devices-list');
+      if (!box) return;
+      const devs = state.cloud.devices || [];
+      if (!devs.length) {
+        box.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:0.7188rem;padding:8px;">دستگاهی ثبت نشده است.</div>';
+        return;
+      }
+      const usersMap = {};
+      (state.cloud.users || []).forEach(u => { usersMap[u.id] = u; });
+      box.innerHTML = devs.slice(0, 20).map(d => {
+        const u = usersMap[d.user_id] || {};
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);font-size:0.6875rem;">
+            <div style="min-width:0;">
+              <div class="truncate"><strong>${escapeHtml(u.full_name || u.email || 'کاربر')}</strong> • <span class="ltr">${escapeHtml(d.device_name || d.platform || 'Device')}</span></div>
+              <div class="ltr mono" style="color:var(--text-muted);font-size:0.6125rem;">${escapeHtml(d.device_fingerprint)} • ${fmtIsoToShamsi(d.last_seen_at)}</div>
+            </div>
+            <button type="button" class="btn btn-xs ${d.is_active ? 'btn-out' : 'btn-in'}" onclick="toggleAdminDeviceLicense('${d.id}', ${!d.is_active})">${d.is_active ? 'لغو مجوز' : 'فعال‌سازی'}</button>
+          </div>`;
+      }).join('');
+    }
+
+    async function toggleAdminDeviceLicense(deviceId, nextActive) {
+      if (!state.cloud.session || !isCloudAdmin()) return;
+      try {
+        await sbFetch(`/rest/v1/device_licenses?id=eq.${encodeURIComponent(deviceId)}`, {
+          method: 'PATCH',
+          token: state.cloud.session.access_token,
+          body: { is_active: nextActive }
+        });
+        showToast(nextActive ? 'مجوز دستگاه فعال شد' : 'دسترسی دستگاه مسدود شد');
+        await refreshAdminDevicesList();
+      } catch (err) {
+        showToast('خطا در تغییر وضعیت دستگاه: ' + (err.message || ''));
+      }
+    }
+
+    async function saveAdminWalletAndPricing() {
+      if (!state.cloud.session || !isCloudAdmin()) return;
+      const wallet = (document.getElementById('adm-usdt-wallet-inp')?.value || '').trim() || DEFAULT_USDT_TRC20_WALLET;
+      const mo = Math.max(1, Number(document.getElementById('adm-pro-mo-inp')?.value || 9));
+      const yr = Math.max(1, Number(document.getElementById('adm-pro-yr-inp')?.value || 79));
+      try {
+        await sbFetch('/rest/v1/app_settings', {
+          method: 'POST',
+          token: state.cloud.session.access_token,
+          headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+          body: [
+            { key: 'usdt_trc20_wallet', value: wallet },
+            { key: 'pro_pricing', value: { monthly_usdt: mo, yearly_usdt: yr, free_max_devices: 1, pro_max_devices: 5 } }
+          ]
+        });
+        state.proCheckout.wallet = wallet;
+        state.proCheckout.monthlyUsdt = mo;
+        state.proCheckout.yearlyUsdt = yr;
+        await loadProUsdtMetadata();
+        showToast('آدرس کیف پول USDT TRC20 و تعرفه‌های Pro در سرور ذخیره شد');
+      } catch (err) {
+        showToast('خطا در ذخیره تنظیمات کیف پول: ' + (err.message || ''));
+      }
+    }
+
+    async function loadTeamMembersList() {
+      const cfg = getCloudCfg();
+      const box = document.getElementById('team-members-list');
+      if (!box) return;
+      if (!cfg.enabled || !state.cloud.session) {
+        box.innerHTML = '<div style="font-size:0.6875rem;color:var(--text-muted);">برای مدیریت تیم چندکاربره، ابتدا به سرور ابری متصل شوید.</div>';
+        return;
+      }
+      try {
+        const uid = state.cloud.session.user_id;
+        const rows = await sbFetch(`/rest/v1/app_users?owner_id=eq.${encodeURIComponent(uid)}&select=*&order=created_at.desc`, {
+          token: state.cloud.session.access_token
+        });
+        state.cloud.teamMembers = Array.isArray(rows) ? rows : [];
+        if (!state.cloud.teamMembers.length) {
+          box.innerHTML = '<div style="font-size:0.6875rem;color:var(--text-muted);">هنوز اپراتور یا حسابداری به تیم شما متصل نشده است.</div>';
+          return;
+        }
+        box.innerHTML = state.cloud.teamMembers.map(m => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;border-radius:10px;background:var(--surface-1);border:1px solid var(--border);font-size:0.6875rem;">
+            <div>
+              <strong>${escapeHtml(m.full_name || m.email)}</strong>
+              <div class="ltr" style="color:var(--text-muted);font-size:0.625rem;">${escapeHtml(m.email)} • نقش: ${escapeHtml(m.role)}</div>
+            </div>
+            <button type="button" class="btn btn-xs btn-out" onclick="removeTeamMember('${m.id}')">حذف از تیم</button>
+          </div>
+        `).join('');
+      } catch (e) {}
+    }
+
+    async function linkTeamMemberByEmail() {
+      const cfg = getCloudCfg();
+      if (!cfg.enabled || !state.cloud.session) return showToast('ابتدا به حساب ابری وارد شوید');
+      const email = (document.getElementById('team-invite-email')?.value || '').trim().toLowerCase();
+      const role = document.getElementById('team-invite-role')?.value || 'operator';
+      if (!email || !email.includes('@')) return showToast('ایمیل معتبر همکار را وارد کنید');
+      try {
+        const res = await sbFetch('/rest/v1/rpc/assign_team_member', {
+          method: 'POST',
+          token: state.cloud.session.access_token,
+          body: { p_member_email: email, p_role: role }
+        });
+        if (res && res.ok === false) {
+          return showToast(res.reason === 'NOT_FOUND' ? 'این ایمیل هنوز در برنامه ثبت‌نام نکرده است' : 'امکان افزودن وجود ندارد');
+        }
+        document.getElementById('team-invite-email').value = '';
+        showToast('همکار به تیم انبار اضافه شد و مجوز نقش اعمال گردید');
+        await loadTeamMembersList();
+      } catch (err) {
+        showToast('خطا در افزودن عضو تیم: ' + (err.message || ''));
+      }
+    }
+
+    async function removeTeamMember(memberId) {
+      if (!state.cloud.session) return;
+      try {
+        await sbFetch(`/rest/v1/app_users?id=eq.${encodeURIComponent(memberId)}`, {
+          method: 'PATCH',
+          token: state.cloud.session.access_token,
+          body: { owner_id: null, role: 'owner' }
+        });
+        showToast('عضو از تیم جدا شد');
+        await loadTeamMembersList();
+      } catch (err) {
+        showToast('خطا در حذف عضو تیم: ' + (err.message || ''));
       }
     }
 
