@@ -259,7 +259,7 @@
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
           }
-          showToast('خوش آمدید به CoopStock نسخه ۸.۵.۵');
+          showToast('خوش آمدید به CoopStock نسخه ۸.۵.۶');
         } else {
           showAuthGateAlert('نام کاربری یا رمز عبور اشتباه است.', 'err');
         }
@@ -559,7 +559,7 @@
       if (!ta) return;
       if (isCloudAdmin()) {
         ta.value = `-- ============================================================================
--- CoopStock v8.5.5 — Master Cloud Auth, Device License Lock, USDT Pro, Visits & Sync
+-- CoopStock v8.5.6 — Master Cloud Auth, Device License Lock, USDT Pro, Visits & Sync
 -- ============================================================================
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
@@ -649,7 +649,7 @@ CREATE POLICY "Anyone insert app_visits" ON public.app_visits FOR INSERT TO anon
 DROP POLICY IF EXISTS "Admin read app_visits" ON public.app_visits;
 CREATE POLICY "Admin read app_visits" ON public.app_visits FOR SELECT TO authenticated USING (public.is_super_admin());`;
       } else {
-        ta.value = `-- CoopStock v8.5.5 — Personal Cloud Backup & Sync Table
+        ta.value = `-- CoopStock v8.5.6 — Personal Cloud Backup & Sync Table
 CREATE TABLE IF NOT EXISTS public.coopstock_sync (
     owner_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
     payload JSONB NOT NULL DEFAULT '{}'::jsonb,
@@ -671,7 +671,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
     }
 
     /* =========================================================================
-       ۱۵.۶. قفل سخت‌افزاری دستگاه، اعتبارسنجی لایسنس ابری، پرداخت تتر Pro و پنل سوپرادمین (نسخه ۸.۵.۵)
+       ۱۵.۶. قفل سخت‌افزاری دستگاه، اعتبارسنجی لایسنس ابری، پرداخت تتر Pro و پنل سوپرادمین (نسخه ۸.۵.۶)
        ========================================================================= */
     const DEFAULT_USDT_TRC20_WALLET = 'TPoH5von9EieKngbvifrU53N8HsrVAaYBG';
 
@@ -1179,7 +1179,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
 
 
     /* =========================================================================
-       ۱۵.۸. مرکز فرماندهی، داشبورد آماری و ردیاب هوشمند بازدیدهای سوپرادمین (v8.5.5)
+       ۱۵.۸. مرکز فرماندهی، داشبورد آماری و ردیاب هوشمند بازدیدهای سوپرادمین (v8.5.6)
        ========================================================================= */
     state.cloud.visits = state.cloud.visits || [];
     state.cloud.visitsTableMissing = false;
@@ -1208,7 +1208,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       try {
         const cfg = getCloudCfg();
         if (!cfg.enabled || !navigator.onLine) return;
-        const sessKey = 'coopstock_visit_logged_v855';
+        const sessKey = 'coopstock_visit_logged_v856';
         const loggedUser = state.cloud.session?.user_id || '';
         const prevLogged = sessionStorage.getItem(sessKey);
         if (!force && prevLogged && (prevLogged === '1' || prevLogged === loggedUser)) return;
@@ -1836,7 +1836,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
     })();
 
 
-    // === تاریخچه تغییر آدرس کیف پول تتر در بخش مدیریت کل (نسخه ۸.۵.۵) ===
+    // === تاریخچه تغییر آدرس کیف پول تتر در بخش مدیریت کل (نسخه ۸.۵.۶) ===
     const WALLET_HISTORY_STORAGE_KEY = 'coopstock_wallet_history_v1';
 
     function getWalletChangeHistory() {

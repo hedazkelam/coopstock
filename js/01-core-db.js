@@ -1,8 +1,8 @@
     /* =========================================================================
        ۰. خطایاب ظریف غیرمسدودکننده (ضدقفل در اجرای موبایل)
        ========================================================================= */
-    const APP_VERSION = '8.5.5';
-    const APP_VERSION_FA = '۸.۵.۵';
+    const APP_VERSION = '8.5.6';
+    const APP_VERSION_FA = '۸.۵.۶';
     const APP_VERSION_SLUG = 'v' + APP_VERSION.replace(/\./g, '_');
     function getCoopVersionText(lang) {
       const l = lang || (typeof getAppLang === 'function' ? getAppLang() : 'fa');
@@ -643,7 +643,7 @@
     // تنظیمات پیش‌فرض اتصال ابری (در صورت وارد کردن اینجا، برای همه کاربران به‌صورت خودکار فعال می‌شود)
     const HARDCODED_CLOUD = {
       sbUrl: 'https://ohdrcyclrghgboirrpvn.supabase.co',
-      sbKey: 'sb_publishable_iTGfEMtldtNoEzaPl4kGDA_a-40GBri',
+      sbKey: 'sb_publishable_iTGfEMtIdtNoEzaPI4kGDA_a-40GBri',
       sbAdminEmail: 'deeas.hedazkelam@gmail.com'
     };
 
@@ -652,12 +652,12 @@
       records: [],
       payments: [],
       drivers: [],      // دیتابیس اختصاصی رانندگان (نسخه ۵.۷.۰)
-      workers: [],      // کارگران و پیمانکاران (نسخه ۸.۵.۵)
+      workers: [],      // کارگران و پیمانکاران (نسخه ۸.۵.۶)
       buyers: [],       // دیتابیس اختصاصی خریداران (نسخه ۵.۹.۹)
-      templates: [],    // الگوهای ثبت سریع ۱ لمسی (نسخه ۸.۵.۵)
-      containers: [],   // مدیریت امانی‌ها: پالت، سبد و کارتن برگشتی (نسخه ۸.۵.۵)
-      coldLogs: [],     // پایش دمای سردخانه / انبار (نسخه ۸.۵.۵)
-      auditLogs: [],    // تاریخچه تغییرات و حسابرسی (نسخه ۸.۵.۵)
+      templates: [],    // الگوهای ثبت سریع ۱ لمسی (نسخه ۸.۵.۶)
+      containers: [],   // مدیریت امانی‌ها: پالت، سبد و کارتن برگشتی (نسخه ۸.۵.۶)
+      coldLogs: [],     // پایش دمای سردخانه / انبار (نسخه ۸.۵.۶)
+      auditLogs: [],    // تاریخچه تغییرات و حسابرسی (نسخه ۸.۵.۶)
       containerForm: { dir: 'given', item: 'pallet' },
       storageCleanDays: 90,
       qrLabelUrl: '',
@@ -671,7 +671,7 @@
       shareCard: { dataUrl: '', blob: null, filename: 'profile.png' },
       manualDebts: [],  // بدهی‌های دستی / مانده قبلی (نسخه ۵.۷.۰)
       cheques: [],      // چک‌ها و سررسیدها (نسخه ۶.۷.۰)
-      fixedCosts: [],   // اجاره و هزینه‌های ثابت انبار (نسخه ۸.۵.۵)
+      fixedCosts: [],   // اجاره و هزینه‌های ثابت انبار (نسخه ۸.۵.۶)
       fxRates: { usd: 0, eur: 0, try: 0, btc: 0, eth: 0, xrp: 0, updatedAt: 0, source: '' },
       chequeFilter: 'pending',
       chequeModal: { id: '', type: 'in' },
