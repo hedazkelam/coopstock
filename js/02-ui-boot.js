@@ -5,12 +5,12 @@
       var st = document.getElementById('intro-stage-status');
       var cred = document.getElementById('intro-credit');
       if (l === 'en') {
-        if (pill) pill.textContent = 'CoopStock — v8.5.4';
+        if (pill) pill.textContent = 'CoopStock — v8.5.5';
         if (sub) sub.textContent = 'Smart Egg Warehouse, Finance & Driver Management';
         if (st) st.textContent = 'Preparing workspace...';
         if (cred) cred.innerHTML = 'Created by <span class="creator-signature" style="font-size:1.1875rem;vertical-align:middle;">Saeed Malekzadeh</span>';
       } else if (l === 'tr') {
-        if (pill) pill.textContent = 'CoopStock — v8.5.4';
+        if (pill) pill.textContent = 'CoopStock — v8.5.5';
         if (sub) sub.textContent = 'Akıllı Yumurta Deposu, Finans ve Sürücü Yönetimi';
         if (st) st.textContent = 'Çalışma alanı hazırlanıyor...';
         if (cred) cred.innerHTML = 'Geliştirici: <span class="creator-signature" style="font-size:1.1875rem;vertical-align:middle;">Saeed Malekzadeh</span>';
@@ -462,7 +462,7 @@
 
     
     /* =========================================================================
-       موتور سفارشی‌سازی دستی آیکون صفحه اصلی گوشی (PWA Home Icon) — نسخه ۸.۵.۴
+       موتور سفارشی‌سازی دستی آیکون صفحه اصلی گوشی (PWA Home Icon) — نسخه ۸.۵.۵
        ========================================================================= */
     const PWA_ICON_BG_PRESETS = [
       { id: '#ffffff',   fa: 'سفید',     en: 'White',     tr: 'Beyaz',      swatch: '#ffffff' },
@@ -1311,7 +1311,7 @@
 
 
     /* =========================================================================
-       CoopStock v8.5.4 — موتور انیمیشن‌های فیزیکی، شمارنده نرم، نمودار SVG و Motion Level
+       CoopStock v8.5.5 — موتور انیمیشن‌های فیزیکی، شمارنده نرم، نمودار SVG و Motion Level
        ========================================================================= */
     function getEffectiveMotionLevel() {
       const pref = (state.settings && state.settings.motionLevel) || 'standard';

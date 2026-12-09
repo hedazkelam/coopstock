@@ -28,7 +28,8 @@
     function showAuthGateAlert(msg, type = 'warn') {
       const box = document.getElementById('auth-gate-alert');
       if (!box) return;
-      box.textContent = msg;
+      const cleanMsg = String(msg || '').replace(/خطا در\s*In:/gi, 'خطای ورود:').replace(/خطا در\s*Sign In:/gi, 'خطای ورود:');
+      box.textContent = cleanMsg;
       if (type === 'ok') {
         box.style.background = 'var(--in-bg)';
         box.style.border = '1px solid var(--in)';
@@ -258,7 +259,7 @@
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
           }
-          showToast('خوش آمدید به CoopStock نسخه ۸.۵.۴');
+          showToast('خوش آمدید به CoopStock نسخه ۸.۵.۵');
         } else {
           showAuthGateAlert('نام کاربری یا رمز عبور اشتباه است.', 'err');
         }
@@ -558,7 +559,7 @@
       if (!ta) return;
       if (isCloudAdmin()) {
         ta.value = `-- ============================================================================
--- CoopStock v8.5.4 — Master Cloud Auth, Device License Lock, USDT Pro, Visits & Sync
+-- CoopStock v8.5.5 — Master Cloud Auth, Device License Lock, USDT Pro, Visits & Sync
 -- ============================================================================
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
@@ -648,7 +649,7 @@ CREATE POLICY "Anyone insert app_visits" ON public.app_visits FOR INSERT TO anon
 DROP POLICY IF EXISTS "Admin read app_visits" ON public.app_visits;
 CREATE POLICY "Admin read app_visits" ON public.app_visits FOR SELECT TO authenticated USING (public.is_super_admin());`;
       } else {
-        ta.value = `-- CoopStock v8.5.4 — Personal Cloud Backup & Sync Table
+        ta.value = `-- CoopStock v8.5.5 — Personal Cloud Backup & Sync Table
 CREATE TABLE IF NOT EXISTS public.coopstock_sync (
     owner_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
     payload JSONB NOT NULL DEFAULT '{}'::jsonb,
@@ -670,7 +671,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
     }
 
     /* =========================================================================
-       ۱۵.۶. قفل سخت‌افزاری دستگاه، اعتبارسنجی لایسنس ابری، پرداخت تتر Pro و پنل سوپرادمین (نسخه ۸.۵.۴)
+       ۱۵.۶. قفل سخت‌افزاری دستگاه، اعتبارسنجی لایسنس ابری، پرداخت تتر Pro و پنل سوپرادمین (نسخه ۸.۵.۵)
        ========================================================================= */
     const DEFAULT_USDT_TRC20_WALLET = 'TPoH5von9EieKngbvifrU53N8HsrVAaYBG';
 
@@ -1178,7 +1179,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
 
 
     /* =========================================================================
-       ۱۵.۸. مرکز فرماندهی، داشبورد آماری و ردیاب هوشمند بازدیدهای سوپرادمین (v8.5.4)
+       ۱۵.۸. مرکز فرماندهی، داشبورد آماری و ردیاب هوشمند بازدیدهای سوپرادمین (v8.5.5)
        ========================================================================= */
     state.cloud.visits = state.cloud.visits || [];
     state.cloud.visitsTableMissing = false;
@@ -1207,7 +1208,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       try {
         const cfg = getCloudCfg();
         if (!cfg.enabled || !navigator.onLine) return;
-        const sessKey = 'coopstock_visit_logged_v854';
+        const sessKey = 'coopstock_visit_logged_v855';
         const loggedUser = state.cloud.session?.user_id || '';
         const prevLogged = sessionStorage.getItem(sessKey);
         if (!force && prevLogged && (prevLogged === '1' || prevLogged === loggedUser)) return;
@@ -1830,6 +1831,111 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
           }
           await origSave.apply(this, arguments);
           validateAndPreviewMasterWallet();
+        };
+      }
+    })();
+
+
+    // === تاریخچه تغییر آدرس کیف پول تتر در بخش مدیریت کل (نسخه ۸.۵.۵) ===
+    const WALLET_HISTORY_STORAGE_KEY = 'coopstock_wallet_history_v1';
+
+    function getWalletChangeHistory() {
+      try {
+        const raw = localStorage.getItem(WALLET_HISTORY_STORAGE_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function recordWalletChangeHistory(newAddress, prevAddress, moPrice, yrPrice) {
+      const addr = (newAddress || '').trim();
+      if (!addr) return;
+      const list = getWalletChangeHistory();
+      const top = list[0];
+      const sameAsTop = top && top.address === addr && Number(top.monthlyUsdt) === Number(moPrice) && Number(top.yearlyUsdt) === Number(yrPrice);
+      if (sameAsTop) return;
+      const entry = {
+        id: 'wh-' + Date.now(),
+        address: addr,
+        prevAddress: (prevAddress || '').trim(),
+        monthlyUsdt: Number(moPrice) || 9,
+        yearlyUsdt: Number(yrPrice) || 79,
+        changedAt: new Date().toISOString(),
+        changedBy: (state.cloud?.session?.email || state.cloud?.profile?.email || 'deeas.hedazkelam@gmail.com')
+      };
+      list.unshift(entry);
+      try { localStorage.setItem(WALLET_HISTORY_STORAGE_KEY, JSON.stringify(list.slice(0, 30))); } catch (e) {}
+      renderWalletChangeHistory();
+    }
+
+    function renderWalletChangeHistory() {
+      const wrap = document.getElementById('adm-wallet-history-list');
+      if (!wrap) return;
+      const list = getWalletChangeHistory();
+      if (!list.length) {
+        wrap.innerHTML = '<div style="font-size:0.6875rem;color:var(--text-muted);padding:8px;background:var(--surface-2);border-radius:10px;border:1px dashed var(--border);">هنوز تغییری برای آدرس کیف پول ثبت نشده است.</div>';
+        return;
+      }
+      wrap.innerHTML = list.map((item, idx) => {
+        const dtLabel = typeof formatJalaliDateTime === 'function'
+          ? formatJalaliDateTime(item.changedAt)
+          : new Date(item.changedAt).toLocaleString('fa-IR');
+        return `
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:11px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+              <span class="badge ${idx === 0 ? 'badge-ok' : 'badge-muted'}">${idx === 0 ? 'آخرین ثبت' : 'سابقه'}</span>
+              <span class="mono" style="font-size:0.625rem;color:var(--text-muted);">${dtLabel}</span>
+            </div>
+            <div class="ltr mono" style="font-size:0.6875rem;color:var(--text);word-break:break-all;user-select:all;">${item.address}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:0.625rem;color:var(--text-muted);flex-wrap:wrap;">
+              <span>تعرفه: <strong class="mono">${item.monthlyUsdt}</strong> USDT ماهانه • <strong class="mono">${item.yearlyUsdt}</strong> USDT سالانه</span>
+              <button type="button" class="btn btn-xs btn-secondary" onclick="copySpecificWalletAddr('${item.address.replace(/'/g, '')}')">کپی</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copySpecificWalletAddr(addr) {
+      if (!addr) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(addr).then(() => showToast('آدرس کیف پول کپی شد')).catch(() => {});
+      }
+    }
+
+    (function hookWalletHistory() {
+      const prevAddrInit = (document.getElementById('adm-usdt-wallet-inp')?.value || 'TPoH5von9EieKngbvifrU53N8HsrVAaYBG').trim();
+      if (prevAddrInit && !getWalletChangeHistory().length) {
+        const moInit = Number(document.getElementById('adm-pro-mo-inp')?.value || 9);
+        const yrInit = Number(document.getElementById('adm-pro-yr-inp')?.value || 79);
+        recordWalletChangeHistory(prevAddrInit, '', moInit, yrInit);
+      }
+      renderWalletChangeHistory();
+
+      const origSwitch = window.switchSuperAdminTab;
+      if (typeof origSwitch === 'function') {
+        window.switchSuperAdminTab = function(tab) {
+          origSwitch.apply(this, arguments);
+          if (tab === 'wallet') {
+            if (typeof validateAndPreviewMasterWallet === 'function') validateAndPreviewMasterWallet();
+            renderWalletChangeHistory();
+          }
+        };
+      }
+
+      const origSaveWallet = window.saveAdminWalletAndPricing;
+      if (typeof origSaveWallet === 'function') {
+        window.saveAdminWalletAndPricing = async function() {
+          const prevAddr = (document.getElementById('adm-wallet-active-preview')?.textContent || document.getElementById('adm-usdt-wallet-inp')?.value || '').trim();
+          const newAddr = (document.getElementById('adm-usdt-wallet-inp')?.value || '').trim();
+          const moVal = Number(document.getElementById('adm-pro-mo-inp')?.value || 9);
+          const yrVal = Number(document.getElementById('adm-pro-yr-inp')?.value || 79);
+          await origSaveWallet.apply(this, arguments);
+          if (newAddr) {
+            recordWalletChangeHistory(newAddr, prevAddr, moVal, yrVal);
+          }
         };
       }
     })();
