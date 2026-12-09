@@ -643,7 +643,7 @@
     // تنظیمات پیش‌فرض اتصال ابری (در صورت وارد کردن اینجا، برای همه کاربران به‌صورت خودکار فعال می‌شود)
     const HARDCODED_CLOUD = {
       sbUrl: 'https://ohdrcyclrghgboirrpvn.supabase.co',
-      sbKey: 'sb_publishable_iTGfEMtldtNoEzaPl4kGDA_a-40GBri',
+      sbKey: 'sb_publishable_iTGfEMtIdtNoEzaPI4kGDA_a-40GBri',
       sbAdminEmail: 'deeas.hedazkelam@gmail.com'
     };
 
