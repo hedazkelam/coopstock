@@ -1724,24 +1724,72 @@
               <div id="role-desc-lbl" style="font-size:0.6875rem;color:var(--text-muted);">دسترسی کامل به انبار، قیمت‌ها، سود و زیان و تنظیمات.</div>
             </div>
 
-            <!-- پنل مدیریت کاربران ثبت‌نامی (نمایش برای مدیر کل) -->
+            <!-- مدیریت تیم چندکاربره انبار (اتصال اپراتور و حسابدار به مالک انبار) -->
+            <div id="team-management-box" style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:10px;display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <strong style="font-size:0.75rem;color:var(--accent);">تیم چندکاربره انبار (Multi-User)</strong>
+                <button type="button" class="btn btn-xs btn-secondary" onclick="loadTeamMembersList()">بروزرسانی</button>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <input id="team-invite-email" class="input ltr" type="email" placeholder="operator@gmail.com" style="flex:1;min-width:150px;" />
+                <select id="team-invite-role" class="select" style="width:115px;">
+                  <option value="operator">انباردار</option>
+                  <option value="accountant">حسابدار</option>
+                  <option value="manager">مدیر داخلی</option>
+                  <option value="viewer">ناظر</option>
+                </select>
+                <button type="button" class="btn btn-xs btn-primary" onclick="linkTeamMemberByEmail()">افزودن همکار</button>
+              </div>
+              <div id="team-members-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+            </div>
+
+            <!-- مرکز فرماندهی سوپرادمین (تأیید کاربران، سفارش‌های تتر TRC20، دستگاه‌ها و کیف پول) -->
             <div id="admin-users-panel" class="hidden" style="display:flex;flex-direction:column;gap:9px;border-top:1px solid var(--border);padding-top:10px;">
               <div class="card-header">
-                <h4 class="card-title" style="font-size:0.8125rem;"><svg class="ic ic-sm"><use href="#ic-users"/></svg> تأیید کاربران</h4>
-                <button type="button" class="btn btn-xs btn-secondary" onclick="refreshCloudUsersList()"><svg class="ic ic-sm"><use href="#ic-refresh"/></svg> بروزرسانی</button>
+                <h4 class="card-title" style="font-size:0.8125rem;"><svg class="ic ic-sm"><use href="#ic-users"/></svg> مرکز فرماندهی سوپرادمین</h4>
+                <button type="button" class="btn btn-xs btn-secondary" onclick="refreshCloudUsersList();refreshAdminUsdtOrders();refreshAdminDevicesList();"><svg class="ic ic-sm"><use href="#ic-refresh"/></svg> بروزرسانی</button>
               </div>
               <div class="grid-3">
-                <div class="kpi-card"><span class="kpi-label">کل ثبت‌نامی‌ها</span><span id="adm-cnt-all" class="kpi-val mono" style="font-size:0.9375rem;">۰</span></div>
-                <div class="kpi-card"><span class="kpi-label">فعال (تأییدشده)</span><span id="adm-cnt-active" class="kpi-val mono" style="font-size:0.9375rem;color:var(--in);">۰</span></div>
-                <div class="kpi-card"><span class="kpi-label">غیرفعال / منتظر</span><span id="adm-cnt-inactive" class="kpi-val mono" style="font-size:0.9375rem;color:var(--out);">۰</span></div>
+                <button type="button" id="adm-subtab-users" class="btn btn-xs btn-primary" onclick="switchSuperAdminTab('users')">کاربران و دستگاه‌ها</button>
+                <button type="button" id="adm-subtab-orders" class="btn btn-xs btn-secondary" onclick="switchSuperAdminTab('orders')">سفارش تتر (<span id="adm-pending-orders-badge" class="mono">۰</span>)</button>
+                <button type="button" id="adm-subtab-wallet" class="btn btn-xs btn-secondary" onclick="switchSuperAdminTab('wallet')">کیف پول و تعرفه</button>
               </div>
-              <div class="grid-3">
-                <button type="button" id="auf-all" class="btn btn-xs btn-primary" onclick="setAdminUserFilter('all')">همه</button>
-                <button type="button" id="auf-inactive" class="btn btn-xs btn-secondary" onclick="setAdminUserFilter('inactive')">منتظر / غیرفعال</button>
-                <button type="button" id="auf-active" class="btn btn-xs btn-secondary" onclick="setAdminUserFilter('active')">فعال‌ها</button>
+
+              <!-- زیرتب ۱: کاربران و دستگاه‌های فعال -->
+              <div id="adm-pane-users" style="display:flex;flex-direction:column;gap:8px;">
+                <div class="grid-3">
+                  <div class="kpi-card"><span class="kpi-label">کل ثبت‌نامی‌ها</span><span id="adm-cnt-all" class="kpi-val mono" style="font-size:0.9375rem;">۰</span></div>
+                  <div class="kpi-card"><span class="kpi-label">فعال (تأییدشده)</span><span id="adm-cnt-active" class="kpi-val mono" style="font-size:0.9375rem;color:var(--in);">۰</span></div>
+                  <div class="kpi-card"><span class="kpi-label">غیرفعال / منتظر</span><span id="adm-cnt-inactive" class="kpi-val mono" style="font-size:0.9375rem;color:var(--out);">۰</span></div>
+                </div>
+                <div class="grid-3">
+                  <button type="button" id="auf-all" class="btn btn-xs btn-primary" onclick="setAdminUserFilter('all')">همه</button>
+                  <button type="button" id="auf-inactive" class="btn btn-xs btn-secondary" onclick="setAdminUserFilter('inactive')">منتظر / غیرفعال</button>
+                  <button type="button" id="auf-active" class="btn btn-xs btn-secondary" onclick="setAdminUserFilter('active')">فعال‌ها</button>
+                </div>
+                <input id="adm-user-search" class="input" type="text" placeholder="جستجوی کاربر..." oninput="renderAdminUsersList()" />
+                <div id="admin-users-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+                <div style="font-size:0.7188rem;font-weight:700;color:var(--text-muted);margin-top:4px;">دستگاه‌های متصل و قفل سخت‌افزاری</div>
+                <div id="admin-devices-list" style="display:flex;flex-direction:column;gap:6px;"></div>
               </div>
-              <input id="adm-user-search" class="input" type="text" placeholder="جستجوی کاربر..." oninput="renderAdminUsersList()" />
-              <div id="admin-users-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+              <!-- زیرتب ۲: تأیید سفارش‌های تتر USDT TRC20 -->
+              <div id="adm-pane-orders" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+                <div id="admin-usdt-orders-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+              </div>
+
+              <!-- زیرتب ۳: تنظیم کیف پول دریافت تتر و تعرفه Pro -->
+              <div id="adm-pane-wallet" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+                <div class="field">
+                  <label>آدرس کیف پول دریافت تتر (USDT - TRC20)</label>
+                  <input id="adm-usdt-wallet-inp" class="input ltr mono" type="text" value="TPoH5von9EieKngbvifrU53N8HsrVAaYBG" />
+                </div>
+                <div class="grid-2">
+                  <div class="field"><label>تعرفه ماهانه (USDT)</label><input id="adm-pro-mo-inp" class="input ltr mono" type="number" value="9" /></div>
+                  <div class="field"><label>تعرفه سالانه (USDT)</label><input id="adm-pro-yr-inp" class="input ltr mono" type="number" value="79" /></div>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary btn-full" onclick="saveAdminWalletAndPricing()">ذخیره کیف پول و تعرفه‌ها در سرور</button>
+              </div>
             </div>
 
             <!-- قفل محلی پشتیبان (در صورت عدم استفاده از سرور ابری) -->
@@ -3067,9 +3115,9 @@ CREATE TABLE IF NOT EXISTS public.app_settings (
 
 INSERT INTO public.app_settings (key, value)
 VALUES
-    ('usdt_trc20_wallet', '"YOUR_USDT_TRC20_WALLET_ADDRESS"'::jsonb),
+    ('usdt_trc20_wallet', '"TPoH5von9EieKngbvifrU53N8HsrVAaYBG"'::jsonb),
     ('pro_pricing', '{"monthly_usdt": 9, "yearly_usdt": 79, "free_max_devices": 1, "pro_max_devices": 5}'::jsonb)
-ON CONFLICT (key) DO NOTHING;
+ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW();
 
 -- 2. App Users (RBAC Roles, Approval Status, Pro Plan & Device Quota)
 CREATE TABLE IF NOT EXISTS public.app_users (
@@ -3278,6 +3326,35 @@ BEGIN
 END;
 $$;
 
+-- 9.5. RPC: Owner Assign Multi-User Team Member
+CREATE OR REPLACE FUNCTION public.assign_team_member(
+    p_member_email TEXT,
+    p_role TEXT DEFAULT 'operator'
+)
+RETURNS JSONB LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+    v_target public.app_users%ROWTYPE;
+    v_clean_role TEXT;
+BEGIN
+    v_clean_role := CASE WHEN p_role IN ('manager', 'operator', 'accountant', 'viewer') THEN p_role ELSE 'operator' END;
+    SELECT * INTO v_target FROM public.app_users WHERE LOWER(email) = LOWER(TRIM(p_member_email));
+    IF NOT FOUND THEN
+        RETURN jsonb_build_object('ok', false, 'reason', 'NOT_FOUND');
+    END IF;
+    IF v_target.id = auth.uid() THEN
+        RETURN jsonb_build_object('ok', false, 'reason', 'SELF');
+    END IF;
+    UPDATE public.app_users
+    SET owner_id = auth.uid(),
+        role = v_clean_role,
+        status = 'approved',
+        is_active = TRUE,
+        updated_at = NOW()
+    WHERE id = v_target.id;
+    RETURN jsonb_build_object('ok', true, 'member_id', v_target.id);
+END;
+$$;
+
 -- 10. Row-Level Security (RLS)
 ALTER TABLE public.app_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.app_users ENABLE ROW LEVEL SECURITY;
@@ -3316,7 +3393,7 @@ DROP POLICY IF EXISTS "Admin read audit_logs" ON public.audit_logs;
 CREATE POLICY "Admin read audit_logs" ON public.audit_logs FOR SELECT TO authenticated USING (public.is_super_admin());
 
 DROP POLICY IF EXISTS "Users manage own sync" ON public.coopstock_sync;
-CREATE POLICY "Users manage own sync" ON public.coopstock_sync FOR ALL TO authenticated USING (auth.uid() = owner_id) WITH CHECK (auth.uid() = owner_id);</textarea>
+CREATE POLICY "Users manage own sync" ON public.coopstock_sync FOR ALL TO authenticated USING (auth.uid() = owner_id OR EXISTS (SELECT 1 FROM public.app_users u WHERE u.id = auth.uid() AND u.owner_id = coopstock_sync.owner_id AND u.is_active = TRUE)) WITH CHECK (auth.uid() = owner_id OR EXISTS (SELECT 1 FROM public.app_users u WHERE u.id = auth.uid() AND u.owner_id = coopstock_sync.owner_id AND u.is_active = TRUE));</textarea>
       <div style="font-size:0.7188rem;color:var(--text-muted);line-height:1.7;">
         <strong>۴.</strong> از بخش <strong>Project Settings → API</strong> مقادیر <strong>Project URL</strong> و <strong>anon public key</strong> را کپی و در تنظیمات اپ وارد کنید (یا برای همیشه داخل فایل <code>index.html</code> بگذارید).
       </div>
@@ -3878,7 +3955,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync FOR ALL TO authen
         <div class="field">
           <label>آدرس کیف پول دریافت تتر (USDT TRC20)</label>
           <div style="display:flex;gap:6px;">
-            <input id="pro-usdt-wallet-inp" class="input ltr mono" type="text" readonly value="در حال دریافت از سرور..." style="font-size:0.6875rem;" />
+            <input id="pro-usdt-wallet-inp" class="input ltr mono" type="text" readonly value="TPoH5von9EieKngbvifrU53N8HsrVAaYBG" style="font-size:0.6875rem;" />
             <button type="button" class="btn btn-xs btn-secondary" onclick="copyProUsdtWallet()">کپی</button>
           </div>
         </div>

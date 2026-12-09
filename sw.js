@@ -1,4 +1,4 @@
-const CACHE_NAME = 'coopstock-pwa-v8.3.1';
+const CACHE_NAME = 'coopstock-pwa-v8.4.0';
 const APP_SHELL = [
   './',
   './index.html',
@@ -49,12 +49,19 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
 
+  // Google Fonts: Cache-First with network fallback
   if (url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com') {
     event.respondWith(
       caches.match(req).then((cached) => {
@@ -71,35 +78,51 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Navigation (HTML): Network-First so new versions load immediately, fallback to cache offline
   if (req.mode === 'navigate') {
     event.respondWith(
-      caches.match('./index.html', { ignoreSearch: true }).then((cached) => {
-        const bgFetch = fetch(req)
-          .then((res) => {
-            if (res && res.ok) {
-              const copy = res.clone();
-              caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy));
-            }
-            return res;
-          })
-          .catch(() => cached || caches.match('./', { ignoreSearch: true }));
-        return cached || bgFetch;
-      })
+      fetch(req, { cache: 'no-cache' })
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match('./index.html', { ignoreSearch: true }).then((c) => c || caches.match('./', { ignoreSearch: true })))
     );
     return;
   }
 
+  // Same-origin JS/CSS/JSON/HTML: Network-First to prevent mixed-version script errors (e.g. renderSettings)
   if (url.origin === self.location.origin) {
+    const isCodeOrDoc = /\.(html|js|css|json)(\?.*)?$/i.test(url.pathname) || url.pathname.endsWith('/');
+    if (isCodeOrDoc) {
+      event.respondWith(
+        fetch(req, { cache: 'no-cache' })
+          .then((res) => {
+            if (res && res.ok) {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+            }
+            return res;
+          })
+          .catch(() => caches.match(req, { ignoreSearch: true }))
+      );
+      return;
+    }
+
+    // Static icons & SVGs: Cache-First with background refresh
     event.respondWith(
       caches.match(req, { ignoreSearch: true }).then((cached) => {
-        const networkFetch = fetch(req).then((res) => {
+        const net = fetch(req).then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((c) => c.put(req, copy));
           }
           return res;
         }).catch(() => cached);
-        return cached || networkFetch;
+        return cached || net;
       })
     );
   }
