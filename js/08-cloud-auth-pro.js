@@ -258,7 +258,7 @@
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
           }
-          showToast('خوش آمدید به CoopStock نسخه ۸.۵.۳');
+          showToast('خوش آمدید به CoopStock نسخه ۸.۵.۴');
         } else {
           showAuthGateAlert('نام کاربری یا رمز عبور اشتباه است.', 'err');
         }
@@ -558,7 +558,7 @@
       if (!ta) return;
       if (isCloudAdmin()) {
         ta.value = `-- ============================================================================
--- CoopStock v8.5.3 — Master Cloud Auth, Device License Lock, USDT Pro, Visits & Sync
+-- CoopStock v8.5.4 — Master Cloud Auth, Device License Lock, USDT Pro, Visits & Sync
 -- ============================================================================
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
@@ -648,7 +648,7 @@ CREATE POLICY "Anyone insert app_visits" ON public.app_visits FOR INSERT TO anon
 DROP POLICY IF EXISTS "Admin read app_visits" ON public.app_visits;
 CREATE POLICY "Admin read app_visits" ON public.app_visits FOR SELECT TO authenticated USING (public.is_super_admin());`;
       } else {
-        ta.value = `-- CoopStock v8.5.3 — Personal Cloud Backup & Sync Table
+        ta.value = `-- CoopStock v8.5.4 — Personal Cloud Backup & Sync Table
 CREATE TABLE IF NOT EXISTS public.coopstock_sync (
     owner_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
     payload JSONB NOT NULL DEFAULT '{}'::jsonb,
@@ -670,7 +670,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
     }
 
     /* =========================================================================
-       ۱۵.۶. قفل سخت‌افزاری دستگاه، اعتبارسنجی لایسنس ابری، پرداخت تتر Pro و پنل سوپرادمین (نسخه ۸.۵.۳)
+       ۱۵.۶. قفل سخت‌افزاری دستگاه، اعتبارسنجی لایسنس ابری، پرداخت تتر Pro و پنل سوپرادمین (نسخه ۸.۵.۴)
        ========================================================================= */
     const DEFAULT_USDT_TRC20_WALLET = 'TPoH5von9EieKngbvifrU53N8HsrVAaYBG';
 
@@ -1178,7 +1178,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
 
 
     /* =========================================================================
-       ۱۵.۸. مرکز فرماندهی، داشبورد آماری و ردیاب هوشمند بازدیدهای سوپرادمین (v8.5.3)
+       ۱۵.۸. مرکز فرماندهی، داشبورد آماری و ردیاب هوشمند بازدیدهای سوپرادمین (v8.5.4)
        ========================================================================= */
     state.cloud.visits = state.cloud.visits || [];
     state.cloud.visitsTableMissing = false;
@@ -1207,7 +1207,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       try {
         const cfg = getCloudCfg();
         if (!cfg.enabled || !navigator.onLine) return;
-        const sessKey = 'coopstock_visit_logged_v853';
+        const sessKey = 'coopstock_visit_logged_v854';
         const loggedUser = state.cloud.session?.user_id || '';
         const prevLogged = sessionStorage.getItem(sessKey);
         if (!force && prevLogged && (prevLogged === '1' || prevLogged === loggedUser)) return;
@@ -1762,3 +1762,74 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       if (admY) admY.value = yr;
       await saveAdminWalletAndPricing();
     }
+
+    function isValidTrc20Address(addr) {
+      return /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test((addr || '').trim());
+    }
+
+    function validateAndPreviewMasterWallet() {
+      const inp = document.getElementById('adm-usdt-wallet-inp') || document.getElementById('sa-usdt-wallet-inp');
+      const preview = document.getElementById('adm-wallet-active-preview');
+      const badge = document.getElementById('adm-wallet-status-badge');
+      const help = document.getElementById('adm-wallet-help-msg');
+      if (!inp) return true;
+      const val = inp.value.trim();
+      if (preview) preview.textContent = val || '--';
+      const valid = isValidTrc20Address(val);
+      if (badge) {
+        badge.textContent = valid ? 'فرمت TRC20 معتبر' : 'بررسی فرمت';
+        badge.className = 'badge ' + (valid ? 'badge-ok' : 'badge-warn');
+      }
+      if (help) {
+        help.style.color = valid ? 'var(--in)' : 'var(--text-muted)';
+        help.textContent = valid
+          ? 'آدرس TRC20 از نظر ساختار و طول استاندارد است. پس از ذخیره در سرور فوراً برای کاربران اعمال می‌شود.'
+          : 'آدرس استاندارد TRC20 معمولاً با T شروع می‌شود و ۳۴ کاراکتر دارد؛ در صورت نیاز می‌توانید آدرس را وارد و ذخیره کنید.';
+      }
+      return valid;
+    }
+
+    function copyMasterWalletAddress() {
+      const inp = document.getElementById('adm-usdt-wallet-inp') || document.getElementById('sa-usdt-wallet-inp');
+      const addr = (inp?.value || '').trim();
+      if (!addr) return showToast('آدرسی برای کپی وجود ندارد');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(addr).then(() => showToast('آدرس کیف پول کپی شد')).catch(() => {});
+      } else {
+        try {
+          const tmp = document.createElement('textarea');
+          tmp.value = addr;
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand('copy');
+          document.body.removeChild(tmp);
+          showToast('آدرس کیف پول کپی شد');
+        } catch (e) {}
+      }
+    }
+
+    (function hookMasterWalletUI() {
+      const origSwitchTab = window.switchSuperAdminTab;
+      if (typeof origSwitchTab === 'function') {
+        window.switchSuperAdminTab = function(tab) {
+          origSwitchTab.apply(this, arguments);
+          if (tab === 'wallet') validateAndPreviewMasterWallet();
+        };
+      }
+      const origSave = window.saveAdminWalletAndPricing;
+      if (typeof origSave === 'function') {
+        window.saveAdminWalletAndPricing = async function() {
+          const inp = document.getElementById('adm-usdt-wallet-inp');
+          const addr = (inp?.value || '').trim();
+          if (!addr) return showToast('لطفاً آدرس کیف پول تتر را وارد کنید');
+          if (!isValidTrc20Address(addr)) {
+            const ok = await (typeof appConfirm === 'function'
+              ? appConfirm('این آدرس با فرمت استاندارد ۳۴ کاراکتری TRC20 همخوانی ندارد. با این حال ذخیره شود؟')
+              : Promise.resolve(true));
+            if (!ok) return;
+          }
+          await origSave.apply(this, arguments);
+          validateAndPreviewMasterWallet();
+        };
+      }
+    })();
