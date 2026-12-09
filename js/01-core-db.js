@@ -1,8 +1,8 @@
     /* =========================================================================
        ۰. خطایاب ظریف غیرمسدودکننده (ضدقفل در اجرای موبایل)
        ========================================================================= */
-    const APP_VERSION = '8.5.7';
-    const APP_VERSION_FA = '۸.۵.۷';
+    const APP_VERSION = '8.5.8';
+    const APP_VERSION_FA = '۸.۵.۸';
     const APP_VERSION_SLUG = 'v' + APP_VERSION.replace(/\./g, '_');
     function getCoopVersionText(lang) {
       const l = lang || (typeof getAppLang === 'function' ? getAppLang() : 'fa');
@@ -652,12 +652,12 @@
       records: [],
       payments: [],
       drivers: [],      // دیتابیس اختصاصی رانندگان (نسخه ۵.۷.۰)
-      workers: [],      // کارگران و پیمانکاران (نسخه ۸.۵.۷)
+      workers: [],      // کارگران و پیمانکاران (نسخه ۸.۵.۸)
       buyers: [],       // دیتابیس اختصاصی خریداران (نسخه ۵.۹.۹)
-      templates: [],    // الگوهای ثبت سریع ۱ لمسی (نسخه ۸.۵.۷)
-      containers: [],   // مدیریت امانی‌ها: پالت، سبد و کارتن برگشتی (نسخه ۸.۵.۷)
-      coldLogs: [],     // پایش دمای سردخانه / انبار (نسخه ۸.۵.۷)
-      auditLogs: [],    // تاریخچه تغییرات و حسابرسی (نسخه ۸.۵.۷)
+      templates: [],    // الگوهای ثبت سریع ۱ لمسی (نسخه ۸.۵.۸)
+      containers: [],   // مدیریت امانی‌ها: پالت، سبد و کارتن برگشتی (نسخه ۸.۵.۸)
+      coldLogs: [],     // پایش دمای سردخانه / انبار (نسخه ۸.۵.۸)
+      auditLogs: [],    // تاریخچه تغییرات و حسابرسی (نسخه ۸.۵.۸)
       containerForm: { dir: 'given', item: 'pallet' },
       storageCleanDays: 90,
       qrLabelUrl: '',
@@ -671,7 +671,7 @@
       shareCard: { dataUrl: '', blob: null, filename: 'profile.png' },
       manualDebts: [],  // بدهی‌های دستی / مانده قبلی (نسخه ۵.۷.۰)
       cheques: [],      // چک‌ها و سررسیدها (نسخه ۶.۷.۰)
-      fixedCosts: [],   // اجاره و هزینه‌های ثابت انبار (نسخه ۸.۵.۷)
+      fixedCosts: [],   // اجاره و هزینه‌های ثابت انبار (نسخه ۸.۵.۸)
       fxRates: { usd: 0, eur: 0, try: 0, btc: 0, eth: 0, xrp: 0, updatedAt: 0, source: '' },
       chequeFilter: 'pending',
       chequeModal: { id: '', type: 'in' },
