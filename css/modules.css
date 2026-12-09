@@ -1,5 +1,5 @@
     /* =========================================================================
-       ۱۹. ماژول‌های جدید نسخه ۸.۳.۱ (الگوهای سریع، پیش‌بینی، امانی، سردخانه، QR، ماشین‌حساب، حافظه، Audit)
+       ۱۹. ماژول‌های جدید نسخه ۸.۵.۰ (الگوهای سریع، پیش‌بینی، امانی، سردخانه، QR، ماشین‌حساب، حافظه، Audit)
        ========================================================================= */
     .quick-tools-grid {
       display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
@@ -213,7 +213,7 @@
       transition: background-color 0.2s ease;
     }
   
-    /* حاشیه‌های گرد اپلی (Full Pill / iOS Liquid Glass) برای هدر و فوتر — نسخه ۸.۳.۱ */
+    /* حاشیه‌های گرد اپلی (Full Pill / iOS Liquid Glass) برای هدر و فوتر — نسخه ۸.۵.۰ */
     .top-header-capsule {
       border-radius: 999px !important;
       padding: 0 4px;
@@ -250,7 +250,7 @@
     }
   
     /* =========================================================================
-       ۲۰. سیستم انتخاب چندتایی سراسری و گزارش دوحالته (اطلاع‌رسانی / حواله حسابدار) — نسخه ۸.۳.۱
+       ۲۰. سیستم انتخاب چندتایی سراسری و گزارش دوحالته (اطلاع‌رسانی / حواله حسابدار) — نسخه ۸.۵.۰
        ========================================================================= */
     .ms-check {
       width: 22px; height: 22px; border-radius: 7px;
@@ -296,7 +296,7 @@
     }
 
     /* =========================================================================
-       پالت‌های ۸ تم دارک سافت (Dark Soft — ملایم و کم‌فشار برای چشم) — نسخه ۸.۳.۱
+       پالت‌های ۸ تم دارک سافت (Dark Soft — ملایم و کم‌فشار برای چشم) — نسخه ۸.۵.۰
        ========================================================================= */
     [data-theme="dark-obsidian"] {
       --bg: #000000; --surface: #0a0b0e; --surface-2: #13151b; --input-bg: #060709;
@@ -455,7 +455,7 @@
     }
 
     /* =========================================================================
-       اصلاح حاشیه‌های نرم و گرد هدر دوکپسولی (هماهنگ با فوتر ۲۲px) — نسخه ۸.۳.۱
+       اصلاح حاشیه‌های نرم و گرد هدر دوکپسولی (هماهنگ با فوتر ۲۲px) — نسخه ۸.۵.۰
        ========================================================================= */
     .top-header-capsule {
       border-radius: 24px !important;
@@ -594,7 +594,7 @@
 
     
     /* =========================================================================
-       سفارشی‌ساز دستی آیکون صفحه اصلی گوشی (PWA Home Icon) — نسخه ۸.۳.۱
+       سفارشی‌ساز دستی آیکون صفحه اصلی گوشی (PWA Home Icon) — نسخه ۸.۵.۰
        ========================================================================= */
     .pwa-icon-stage {
       background: radial-gradient(circle at 25% 20%, #1e3a8a 0%, #0f172a 58%, #060913 100%);
@@ -859,7 +859,7 @@
     .fx-icon-eth { background: rgba(98, 126, 234, 0.16); color: #627eea; }
     .fx-icon-xrp { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
 
-    /* نشانگر وضعیت اتصال (آنلاین/آفلاین) روی گوشه کادر لوگو + محافظ اسکرول زیر فوتر — نسخه ۸.۳.۱ */
+    /* نشانگر وضعیت اتصال (آنلاین/آفلاین) روی گوشه کادر لوگو + محافظ اسکرول زیر فوتر — نسخه ۸.۵.۰ */
     .top-header-capsule .header-logo-box {
       position: relative !important;
       overflow: visible !important;
@@ -898,7 +898,7 @@
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.16); }
     }
-    /* بهینه‌سازی فاصله ایمن از نوار وضعیت گوشی و غلظت شیشه مات هدر/فوتر هنگام اسکرول کروم — نسخه ۸.۳.۱ */
+    /* بهینه‌سازی فاصله ایمن از نوار وضعیت گوشی و غلظت شیشه مات هدر/فوتر هنگام اسکرول کروم — نسخه ۸.۵.۰ */
     .top-header-capsule,
     .wh-switcher-bar {
       background: var(--surface) !important;
@@ -948,7 +948,7 @@
 
   
     /* =========================================================================
-       هدر و فوتر کپسولی فوق‌گرد و یکدست به سبک تلگرام — نسخه ۸.۳.۱
+       هدر و فوتر کپسولی فوق‌گرد و یکدست به سبک تلگرام — نسخه ۸.۵.۰
        ========================================================================= */
     .app-header {
       padding: 6px 10px 4px !important;
@@ -1011,7 +1011,7 @@
     }
 
     /* =========================================================================
-       اعمال کامل ۶ پک آیکون روی هدر، لوگو و تمام آیکون‌های برنامه — نسخه ۸.۳.۱
+       اعمال کامل ۶ پک آیکون روی هدر، لوگو و تمام آیکون‌های برنامه — نسخه ۸.۵.۰
        ========================================================================= */
     [data-logo-mode="default"] .header-logo-box {
       background: linear-gradient(135deg, var(--surface-2), var(--accent-bg)) !important;
@@ -1084,7 +1084,7 @@
 
   
     /* =========================================================================
-       تراز و یکسان‌سازی کامل چپ و راست هدر کپسولی بالا (نسخه ۸.۳.۱)
+       تراز و یکسان‌سازی کامل چپ و راست هدر کپسولی بالا (نسخه ۸.۵.۰)
        ========================================================================= */
     .top-floating-wrap {
       padding: 6px 10px 4px !important;
@@ -1158,7 +1158,7 @@
 
   
     /* =========================================================================
-       اصلاحات یکسان‌سازی عرض هدر با فوتر، جستجوی سراسری، گرید الگو/ماشین‌حساب و فوتر لاگین — نسخه ۸.۳.۱
+       اصلاحات یکسان‌سازی عرض هدر با فوتر، جستجوی سراسری، گرید الگو/ماشین‌حساب و فوتر لاگین — نسخه ۸.۵.۰
        ========================================================================= */
     #login-screen {
       flex-direction: column !important;
@@ -1333,7 +1333,7 @@
 
   
     /* =========================================================================
-       انیمیشن نرم و کپسولی جستجوی سراسری بدون تغییر شکل هدر بالا — نسخه ۸.۳.۱
+       انیمیشن نرم و کپسولی جستجوی سراسری بدون تغییر شکل هدر بالا — نسخه ۸.۵.۰
        ========================================================================= */
     .top-header-capsule,
     .top-header-capsule:has(.global-search-bar.open) {
@@ -1391,7 +1391,7 @@
 
   
     /* =========================================================================
-       تنظیم فاصله ظریف ۴ پیکسلی بین دو کپسول هدر و شناورسازی جستجوی سراسری — نسخه ۸.۳.۱
+       تنظیم فاصله ظریف ۴ پیکسلی بین دو کپسول هدر و شناورسازی جستجوی سراسری — نسخه ۸.۵.۰
        ========================================================================= */
     .top-floating-wrap {
       gap: 4px !important;
@@ -1438,7 +1438,7 @@
 
 
     /* =========================================================================
-       ۲۰. بازطراحی مدرن و گریدبندی شیشه‌ای اتصال بار ورودی (نسخه ۸.۳.۱)
+       ۲۰. بازطراحی مدرن و گریدبندی شیشه‌ای اتصال بار ورودی (نسخه ۸.۵.۰)
        ========================================================================= */
     #f-move-info {
       padding: 11px 13px !important;
@@ -1463,7 +1463,7 @@
       min-height: 38px !important;
     }
 
-    /* لایه پس‌زمینه پترن لوگوی CoopStock هم‌رنگ تم (نسخه ۸.۳.۱) */
+    /* لایه پس‌زمینه پترن لوگوی CoopStock هم‌رنگ تم (نسخه ۸.۵.۰) */
     #cs-bg-pattern {
       position: fixed;
       inset: 0;
@@ -1514,7 +1514,7 @@
       color: var(--accent);
     }
 
-    /* طراحی مینیمال، تخت و کم‌جای اتصال به بار (تک یا چند پارت) — نسخه ۸.۳.۱ */
+    /* طراحی مینیمال، تخت و کم‌جای اتصال به بار (تک یا چند پارت) — نسخه ۸.۵.۰ */
     .outsrc-panel {
       display: flex;
       flex-direction: column;
@@ -1865,7 +1865,7 @@
     }
 
     /* =========================================================================
-       ۲۱. دکمه چشم نمایش / مخفی کردن رمز عبور در صفحه ورود و ثبت‌نام (نسخه ۸.۳.۱)
+       ۲۱. دکمه چشم نمایش / مخفی کردن رمز عبور در صفحه ورود و ثبت‌نام (نسخه ۸.۵.۰)
        ========================================================================= */
     .pass-field-wrap {
       position: relative;
@@ -1907,7 +1907,7 @@
     }
 
     /* =========================================================================
-       ۲۲. هم‌ترازی دقیق و یکدست فیلدها و برچسب‌ها در تمام کارت‌ها و فرم‌ها (نسخه ۸.۳.۱.۱)
+       ۲۲. هم‌ترازی دقیق و یکدست فیلدها و برچسب‌ها در تمام کارت‌ها و فرم‌ها (نسخه ۸.۵.۰.۱)
        ========================================================================= */
     .grid-2 > .field,
     .grid-3 > .field {
@@ -1935,7 +1935,7 @@
     }
   
     /* =========================================================================
-       CoopStock v8.3.1 — Liquid Glass Specular Rim, Spring Pill & Layout Stability
+       CoopStock v8.5.0 — Liquid Glass Specular Rim, Spring Pill & Layout Stability
        ========================================================================= */
     :root {
       --motion-dur: 0.32s;
@@ -2266,7 +2266,7 @@
     }
 
     /* =========================================================================
-       اصلاح قطعی چیدمان دسکتاپ و تبلت برای هر ۳ زبان فارسی (RTL)، انگلیسی و ترکی (LTR) — نسخه ۸.۳.۱
+       اصلاح قطعی چیدمان دسکتاپ و تبلت برای هر ۳ زبان فارسی (RTL)، انگلیسی و ترکی (LTR) — نسخه ۸.۵.۰
        ========================================================================= */
     @media (min-width: 660px) {
       /* در تبلت و دسکتاپ سوئیچر انبار داخل سایدبار است؛ کپسول دوم هدر موبایل باید کاملاً مخفی بماند */
@@ -2404,3 +2404,161 @@
       }
     }
 
+
+
+    /* =========================================================================
+       ۲۳. مرکز فرماندهی و داشبورد آماری سوپرادمین (CoopStock v8.5.0)
+       ========================================================================= */
+    .hdr-sa-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 99px;
+      border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 24%, var(--surface-2)), color-mix(in srgb, var(--accent) 10%, var(--surface-1)));
+      color: var(--accent);
+      font-size: 0.7188rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 22%, transparent);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .hdr-sa-btn:hover, .hdr-sa-btn.active {
+      background: var(--accent);
+      color: #0b0f17;
+      box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 38%, transparent);
+    }
+    .sb-nav-btn.sa-special {
+      border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, transparent), transparent);
+      color: var(--accent);
+      font-weight: 800;
+    }
+    .sb-nav-btn.sa-special.active {
+      background: var(--accent);
+      color: #0b0f17;
+    }
+    .sa-hero-banner {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      padding: 16px;
+      border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
+      background:
+        radial-gradient(circle at top right, color-mix(in srgb, var(--accent) 22%, transparent), transparent 58%),
+        radial-gradient(circle at bottom left, color-mix(in srgb, var(--in) 14%, transparent), transparent 55%),
+        var(--surface-1);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sa-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 760px) {
+      .sa-kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    .sa-kpi-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+      overflow: hidden;
+    }
+    .sa-kpi-card::after {
+      content: '';
+      position: absolute;
+      inset-inline-start: 0;
+      top: 14%;
+      bottom: 14%;
+      width: 3px;
+      border-radius: 99px;
+      background: var(--sa-accent, var(--accent));
+    }
+    .sa-kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .sa-kpi-num {
+      font-size: 1.32rem;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .sa-kpi-sub {
+      font-size: 0.6562rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .sa-charts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 860px) {
+      .sa-charts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .sa-chart-card {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sa-insight-card {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 11%, var(--surface-1)), var(--surface-2));
+      border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--border));
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sa-insight-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.765rem;
+      line-height: 1.75;
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+    }
+    .sa-bar-track {
+      height: 8px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .sa-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }

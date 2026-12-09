@@ -257,7 +257,7 @@
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
           }
-          showToast('خوش آمدید به CoopStock نسخه ۸.۴.۰');
+          showToast('خوش آمدید به CoopStock نسخه ۸.۵.۰');
         } else {
           showAuthGateAlert('نام کاربری یا رمز عبور اشتباه است.', 'err');
         }
@@ -317,7 +317,8 @@
           document.getElementById('app-shell').classList.remove('hidden');
         }
         renderCloudAccountUI();
-        if (isCloudAdmin()) { refreshCloudUsersList(); refreshAdminUsdtOrders(); refreshAdminDevicesList(); } loadTeamMembersList();
+        if (typeof trackAppVisit === 'function') trackAppVisit(true);
+        if (isCloudAdmin()) { refreshAllSuperAdminData(false); } loadTeamMembersList();
         showToast(`خوش آمدید ${prof.full_name || email}`);
       } catch (err) {
         const m = String(err.message || '');
@@ -377,14 +378,17 @@
       const cfg = getCloudCfg();
       const curBox = document.getElementById('cloud-current-user-box');
       const admPanel = document.getElementById('admin-users-panel');
+      const rolePlanBox = document.getElementById('user-role-plan-box');
+      const hdrSaBtn = document.getElementById('hdr-superadmin-btn');
+      const sbSaBtn = document.getElementById('sb-nav-superadmin');
       const prof = state.cloud.profile;
       const sess = state.cloud.session;
+      const adm = Boolean(cfg.enabled && isCloudAdmin());
 
       if (curBox) {
         if (cfg.enabled && (prof || sess)) {
           const name = prof?.full_name || sess?.full_name || 'کاربر سیستم';
           const email = prof?.email || sess?.email || '';
-          const adm = isCloudAdmin();
           document.getElementById('cloud-cur-name').textContent = name;
           document.getElementById('cloud-cur-email').textContent = email;
           const bdg = document.getElementById('cloud-cur-role-badge');
@@ -399,7 +403,22 @@
       }
 
       if (admPanel) {
-        admPanel.classList.toggle('hidden', !(cfg.enabled && isCloudAdmin()));
+        admPanel.classList.toggle('hidden', !adm);
+      }
+      if (rolePlanBox) {
+        rolePlanBox.classList.toggle('hidden', adm);
+      }
+      if (hdrSaBtn) {
+        hdrSaBtn.classList.toggle('hidden', !adm);
+      }
+      if (sbSaBtn) {
+        sbSaBtn.classList.toggle('hidden', !adm);
+      }
+      if (adm) {
+        state.settings.plan = 'pro';
+        state.settings.userRole = 'owner';
+      } else if (state.tab === 'superadmin' && typeof switchTab === 'function') {
+        switchTab('dash');
       }
     }
 
@@ -533,7 +552,7 @@
     }
 
     /* =========================================================================
-       ۱۵.۶. قفل سخت‌افزاری دستگاه، اعتبارسنجی لایسنس ابری، پرداخت تتر Pro و پنل سوپرادمین (نسخه ۸.۴.۰)
+       ۱۵.۶. قفل سخت‌افزاری دستگاه، اعتبارسنجی لایسنس ابری، پرداخت تتر Pro و پنل سوپرادمین (نسخه ۸.۵.۰)
        ========================================================================= */
     const DEFAULT_USDT_TRC20_WALLET = 'TPoH5von9EieKngbvifrU53N8HsrVAaYBG';
 
@@ -624,8 +643,17 @@
 
     function syncCloudPlanToLocal(prof) {
       if (!prof) return;
-      let nextPlan = (prof.plan === 'pro' || prof.role === 'super_admin' || prof.role === 'admin') ? 'pro' : 'free';
-      if (nextPlan === 'pro' && prof.pro_expires_at && prof.role !== 'super_admin' && prof.role !== 'admin') {
+      const cfg = getCloudCfg();
+      const em = (prof.email || state.cloud.session?.email || '').trim().toLowerCase();
+      const isOwnerAdmin = Boolean((em && em === cfg.adminEmail) || prof.role === 'super_admin' || prof.role === 'admin');
+      if (isOwnerAdmin) {
+        state.settings.plan = 'pro';
+        state.settings.userRole = 'owner';
+        SafeDB.setKV('settings', state.settings);
+        return;
+      }
+      let nextPlan = (prof.plan === 'pro') ? 'pro' : 'free';
+      if (nextPlan === 'pro' && prof.pro_expires_at) {
         const expMs = new Date(prof.pro_expires_at).getTime();
         if (!isNaN(expMs) && expMs < Date.now()) nextPlan = 'free';
       }
@@ -1029,3 +1057,590 @@
     /* =========================================================================
        ۱۶. راه‌اندازی فوری بدون قفل شدن روی اندروید
        ========================================================================= */
+
+
+    /* =========================================================================
+       ۱۵.۸. مرکز فرماندهی، داشبورد آماری و ردیاب هوشمند بازدیدهای سوپرادمین (v8.5.0)
+       ========================================================================= */
+    state.cloud.visits = state.cloud.visits || [];
+    state.cloud.visitsTableMissing = false;
+    state.cloud.saSection = 'users';
+    state.cloud.saUserFilter = 'all';
+
+    function detectVisitorEnv() {
+      const ua = navigator.userAgent || '';
+      let os = 'Other';
+      if (/Android/i.test(ua)) os = 'Android';
+      else if (/iPhone|iPad|iPod/i.test(ua)) os = 'iOS';
+      else if (/Windows/i.test(ua)) os = 'Windows';
+      else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
+      else if (/Linux/i.test(ua)) os = 'Linux';
+
+      const isPwa = Boolean(
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true
+      );
+      const platform = isPwa ? 'PWA App' : 'Web Browser';
+      const lang = typeof getAppLang === 'function' ? getAppLang() : 'fa';
+      return { os, isPwa, platform, lang };
+    }
+
+    async function trackAppVisit(force = false) {
+      try {
+        const cfg = getCloudCfg();
+        if (!cfg.enabled || !navigator.onLine) return;
+        const sessKey = 'coopstock_visit_logged_v850';
+        const loggedUser = state.cloud.session?.user_id || '';
+        const prevLogged = sessionStorage.getItem(sessKey);
+        if (!force && prevLogged && (prevLogged === '1' || prevLogged === loggedUser)) return;
+
+        const env = detectVisitorEnv();
+        const payload = {
+          user_id: loggedUser || null,
+          visitor_email: state.cloud.session?.email || state.cloud.profile?.email || null,
+          platform: env.platform,
+          os_name: env.os,
+          is_pwa: env.isPwa,
+          lang: env.lang,
+          page_path: location.pathname || '/'
+        };
+        await fetch(cfg.url + '/rest/v1/app_visits', {
+          method: 'POST',
+          headers: {
+            'apikey': cfg.key,
+            'Authorization': 'Bearer ' + (state.cloud.session?.access_token || cfg.key),
+            'Content-Type': 'application/json',
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify(payload)
+        });
+        sessionStorage.setItem(sessKey, loggedUser || '1');
+      } catch (e) {}
+    }
+
+    function openSuperAdminCommandCenter(forceRefresh = true) {
+      if (!isCloudAdmin()) return;
+      renderSuperAdminDashboard();
+      if (forceRefresh || !(state.cloud.users || []).length) {
+        refreshAllSuperAdminData(false);
+      }
+    }
+
+    function switchSuperAdminSection(sec) {
+      state.cloud.saSection = sec || 'users';
+      ['users', 'orders', 'visits', 'wallet'].forEach(k => {
+        const btn = document.getElementById('sa-tab-btn-' + k);
+        const pane = document.getElementById('sa-pane-' + k);
+        if (btn) btn.className = 'btn btn-xs ' + (k === state.cloud.saSection ? 'btn-primary' : 'btn-secondary');
+        if (pane) pane.classList.toggle('hidden', k !== state.cloud.saSection);
+      });
+      if (sec === 'wallet') {
+        const wInp = document.getElementById('sa-usdt-wallet-inp');
+        const mInp = document.getElementById('sa-pro-mo-inp');
+        const yInp = document.getElementById('sa-pro-yr-inp');
+        if (wInp) wInp.value = state.proCheckout.wallet || DEFAULT_USDT_TRC20_WALLET;
+        if (mInp) mInp.value = state.proCheckout.monthlyUsdt || 9;
+        if (yInp) yInp.value = state.proCheckout.yearlyUsdt || 79;
+      }
+    }
+
+    function setSuperAdminUserFilter(f) {
+      state.cloud.saUserFilter = f || 'all';
+      ['all', 'pending', 'active', 'pro'].forEach(k => {
+        const b = document.getElementById('sa-uf-' + k);
+        if (b) b.className = 'btn btn-xs ' + (k === state.cloud.saUserFilter ? 'btn-primary' : 'btn-secondary');
+      });
+      renderSuperAdminUsersAndDevices();
+    }
+
+    async function refreshAllSuperAdminData(showToastMsg = false) {
+      const cfg = getCloudCfg();
+      if (!cfg.enabled || !state.cloud.session || !isCloudAdmin()) return;
+      const tok = state.cloud.session.access_token;
+      try {
+        const [usersRes, ordersRes, devRes, visitsRes] = await Promise.allSettled([
+          sbFetch('/rest/v1/app_users?select=*&order=created_at.desc&limit=500', { token: tok }),
+          sbFetch('/rest/v1/usdt_orders?select=*&order=created_at.desc&limit=200', { token: tok }),
+          sbFetch('/rest/v1/device_licenses?select=*&order=last_seen_at.desc&limit=300', { token: tok }),
+          sbFetch('/rest/v1/app_visits?select=*&order=created_at.desc&limit=500', { token: tok })
+        ]);
+
+        if (usersRes.status === 'fulfilled' && Array.isArray(usersRes.value)) {
+          state.cloud.users = usersRes.value;
+        }
+        if (ordersRes.status === 'fulfilled' && Array.isArray(ordersRes.value)) {
+          state.cloud.usdtOrders = ordersRes.value;
+        }
+        if (devRes.status === 'fulfilled' && Array.isArray(devRes.value)) {
+          state.cloud.devices = devRes.value;
+        }
+        if (visitsRes.status === 'fulfilled' && Array.isArray(visitsRes.value)) {
+          state.cloud.visits = visitsRes.value;
+          state.cloud.visitsTableMissing = false;
+        } else if (visitsRes.status === 'rejected') {
+          const msg = String(visitsRes.reason?.message || '');
+          if (msg.includes('app_visits') || msg.includes('404') || msg.includes('does not exist') || msg.includes('schema cache')) {
+            state.cloud.visitsTableMissing = true;
+          }
+        }
+
+        await loadProUsdtMetadata();
+        const wInp = document.getElementById('sa-usdt-wallet-inp');
+        const mInp = document.getElementById('sa-pro-mo-inp');
+        const yInp = document.getElementById('sa-pro-yr-inp');
+        if (wInp) wInp.value = state.proCheckout.wallet || DEFAULT_USDT_TRC20_WALLET;
+        if (mInp) mInp.value = state.proCheckout.monthlyUsdt || 9;
+        if (yInp) yInp.value = state.proCheckout.yearlyUsdt || 79;
+
+        const lbl = document.getElementById('sa-last-updated-lbl');
+        if (lbl) lbl.textContent = 'آخرین همگام‌سازی زنده: ' + fmtIsoToShamsi(new Date().toISOString());
+
+        renderAdminUsersList();
+        renderAdminUsdtOrders();
+        renderAdminDevicesList();
+        renderSuperAdminDashboard();
+        if (showToastMsg) showToast('آمار و داده‌های مدیریت کل به‌روزرسانی شد ✅');
+      } catch (err) {
+        if (showToastMsg) showToast('خطا در بروزرسانی مدیریت کل: ' + (err.message || ''));
+      }
+    }
+
+    function computeSuperAdminMetrics() {
+      const users = state.cloud.users || [];
+      const orders = state.cloud.usdtOrders || [];
+      const devices = state.cloud.devices || [];
+      const visits = state.cloud.visits || [];
+
+      const now = new Date();
+      const todayKey = now.toISOString().slice(0, 10);
+
+      const totalUsers = users.length;
+      const activeUsers = users.filter(u => u.is_active).length;
+      const pendingUsers = users.filter(u => !u.is_active).length;
+      const proUsers = users.filter(u => u.plan === 'pro' || u.role === 'admin' || u.role === 'super_admin').length;
+      const freeUsers = Math.max(0, totalUsers - proUsers);
+
+      const verifiedOrders = orders.filter(o => o.status === 'verified');
+      const pendingOrders = orders.filter(o => o.status === 'pending');
+      const totalUsdt = verifiedOrders.reduce((s, o) => s + (Number(o.amount_usdt) || 0), 0);
+      const monthlyRev = verifiedOrders.filter(o => o.plan_period !== 'yearly').reduce((s, o) => s + (Number(o.amount_usdt) || 0), 0);
+      const yearlyRev = verifiedOrders.filter(o => o.plan_period === 'yearly').reduce((s, o) => s + (Number(o.amount_usdt) || 0), 0);
+
+      const activeDevices = devices.filter(d => d.is_active).length;
+      const revokedDevices = devices.filter(d => !d.is_active).length;
+
+      const totalVisits = visits.length;
+      const todayVisits = visits.filter(v => String(v.created_at || '').slice(0, 10) === todayKey).length;
+      const pwaVisits = visits.filter(v => v.is_pwa).length;
+      const pwaPct = totalVisits > 0 ? Math.round((pwaVisits / totalVisits) * 100) : 0;
+
+      // Last 7 days trend buckets
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now.getTime() - i * 86400000);
+        const isoDay = d.toISOString().slice(0, 10);
+        const [jy, jm, jd] = gregorianToJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+        const lbl = toFaDigits(`${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`);
+        const vCnt = visits.filter(v => String(v.created_at || '').slice(0, 10) === isoDay).length;
+        const uCnt = users.filter(u => String(u.created_at || '').slice(0, 10) === isoDay).length;
+        days.push({ isoDay, lbl, visits: vCnt, signups: uCnt });
+      }
+
+      // OS breakdown (from visits, or fallback to devices if visits empty)
+      const osCounts = { Android: 0, Windows: 0, iOS: 0, macOS: 0, Other: 0 };
+      const sourceList = visits.length ? visits.map(v => v.os_name || v.platform || 'Other') : devices.map(d => d.platform || 'Other');
+      sourceList.forEach(raw => {
+        const s = String(raw || '');
+        if (/android/i.test(s)) osCounts.Android++;
+        else if (/win/i.test(s)) osCounts.Windows++;
+        else if (/ios|iphone|ipad/i.test(s)) osCounts.iOS++;
+        else if (/mac/i.test(s)) osCounts.macOS++;
+        else osCounts.Other++;
+      });
+
+      return {
+        totalUsers, activeUsers, pendingUsers, proUsers, freeUsers,
+        orders, verifiedOrders, pendingOrders, totalUsdt, monthlyRev, yearlyRev,
+        devices, activeDevices, revokedDevices,
+        visits, totalVisits, todayVisits, pwaVisits, pwaPct,
+        days, osCounts
+      };
+    }
+
+    function renderSuperAdminDashboard() {
+      const m = computeSuperAdminMetrics();
+
+      // KPIs
+      const elVisTot = document.getElementById('sa-kpi-visits-total');
+      const elVisSub = document.getElementById('sa-kpi-visits-sub');
+      if (elVisTot) elVisTot.textContent = fmtNum(m.totalVisits);
+      if (elVisSub) elVisSub.textContent = `امروز: ${fmtNum(m.todayVisits)} بازدید • نصب PWA: ${fmtNum(m.pwaPct)}٪`;
+
+      const elUsrTot = document.getElementById('sa-kpi-users-total');
+      const elUsrSub = document.getElementById('sa-kpi-users-sub');
+      if (elUsrTot) elUsrTot.textContent = fmtNum(m.totalUsers);
+      if (elUsrSub) elUsrSub.textContent = `فعال: ${fmtNum(m.activeUsers)} • منتظر تأیید: ${fmtNum(m.pendingUsers)} • Pro: ${fmtNum(m.proUsers)}`;
+
+      const elRevTot = document.getElementById('sa-kpi-rev-total');
+      const elRevSub = document.getElementById('sa-kpi-rev-sub');
+      if (elRevTot) elRevTot.textContent = '$' + m.totalUsdt.toLocaleString('en-US');
+      if (elRevSub) elRevSub.textContent = `تأییدشده: ${fmtNum(m.verifiedOrders.length)} • منتظر بررسی: ${fmtNum(m.pendingOrders.length)}`;
+
+      const elDevTot = document.getElementById('sa-kpi-dev-total');
+      const elDevSub = document.getElementById('sa-kpi-dev-sub');
+      if (elDevTot) elDevTot.textContent = fmtNum(m.activeDevices);
+      if (elDevSub) elDevSub.textContent = `کل ثبت‌شده: ${fmtNum(m.devices.length)} • مسدود: ${fmtNum(m.revokedDevices)}`;
+
+      // Badges
+      const bU = document.getElementById('sa-badge-users');
+      const bO = document.getElementById('sa-badge-orders');
+      const bV = document.getElementById('sa-badge-visits');
+      if (bU) bU.textContent = fmtNum(m.totalUsers);
+      if (bO) bO.textContent = fmtNum(m.orders.length);
+      if (bV) bV.textContent = fmtNum(m.totalVisits);
+
+      renderSuperAdminCharts(m);
+      renderSuperAdminInsights(m);
+      renderSuperAdminUsersAndDevices();
+      renderSuperAdminOrdersPane();
+      renderSuperAdminVisitsPane();
+    }
+
+    function renderSuperAdminCharts(m) {
+      // 1. Area/Line Trend Chart (7-day visits & signups)
+      const cVisits = document.getElementById('sa-chart-visits');
+      if (cVisits) {
+        const W = 360, H = 150, padL = 26, padR = 14, padT = 18, padB = 26;
+        const maxVal = Math.max(4, ...m.days.map(d => Math.max(d.visits, d.signups)));
+        const stepX = (W - padL - padR) / Math.max(1, m.days.length - 1);
+        const ptsV = m.days.map((d, idx) => {
+          const x = padL + idx * stepX;
+          const y = H - padB - ((d.visits / maxVal) * (H - padT - padB));
+          return { x, y, val: d.visits, lbl: d.lbl };
+        });
+        const ptsU = m.days.map((d, idx) => {
+          const x = padL + idx * stepX;
+          const y = H - padB - ((d.signups / maxVal) * (H - padT - padB));
+          return { x, y, val: d.signups };
+        });
+        const lineV = ptsV.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const areaV = `${lineV} L${ptsV[ptsV.length - 1].x.toFixed(1)},${H - padB} L${ptsV[0].x.toFixed(1)},${H - padB} Z`;
+        const lineU = ptsU.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+
+        cVisits.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:155px;display:block;">
+            <defs>
+              <linearGradient id="saVisGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.38"/>
+                <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02"/>
+              </linearGradient>
+            </defs>
+            <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--border)" stroke-width="1"/>
+            <path d="${areaV}" fill="url(#saVisGrad)"/>
+            <path d="${lineV}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="${lineU}" fill="none" stroke="var(--in)" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>
+            ${ptsV.map(p => `
+              <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.4" fill="var(--accent)"/>
+              <text x="${p.x.toFixed(1)}" y="${Math.max(11, p.y - 6).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-size="8.5" font-weight="700">${fmtNum(p.val)}</text>
+              <text x="${p.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">${p.lbl}</text>
+            `).join('')}
+          </svg>
+          <div style="display:flex;align-items:center;justify-content:center;gap:14px;font-size:0.6875rem;color:var(--text-muted);">
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:50%;background:var(--accent);"></span> بازدید روزانه</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:50%;background:var(--in);"></span> ثبت‌نام جدید</span>
+          </div>`;
+      }
+
+      // 2. Donut Chart (Pro vs Free vs Pending Users)
+      const cDonut = document.getElementById('sa-chart-plan-donut');
+      if (cDonut) {
+        const tot = Math.max(1, m.totalUsers);
+        const proDeg = (m.proUsers / tot) * 360;
+        const pendDeg = (m.pendingUsers / tot) * 360;
+        const proPct = m.totalUsers ? Math.round((m.proUsers / m.totalUsers) * 100) : 0;
+        const freeActive = Math.max(0, m.activeUsers - m.proUsers);
+        const r = 44, cx = 62, cy = 62, circ = 2 * Math.PI * r;
+        const proLen = (m.proUsers / tot) * circ;
+        const freeLen = (freeActive / tot) * circ;
+        const pendLen = (m.pendingUsers / tot) * circ;
+
+        cDonut.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <svg width="124" height="124" viewBox="0 0 124 124" style="flex-shrink:0;">
+              <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="14"/>
+              ${m.totalUsers > 0 ? `
+                <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--accent)" stroke-width="14"
+                  stroke-dasharray="${proLen.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"/>
+                <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--in)" stroke-width="14"
+                  stroke-dasharray="${freeLen.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-proLen).toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"/>
+                <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--waste)" stroke-width="14"
+                  stroke-dasharray="${pendLen.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-(proLen + freeLen)).toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"/>
+              ` : ''}
+              <text x="${cx}" y="${cy - 2}" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="900">${fmtNum(proPct)}٪</text>
+              <text x="${cx}" y="${cy + 13}" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">سهم Pro</text>
+            </svg>
+            <div style="flex:1;min-width:140px;display:flex;flex-direction:column;gap:7px;font-size:0.75rem;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:3px;background:var(--accent);"></span> اشتراک Pro</span>
+                <strong class="mono">${fmtNum(m.proUsers)} نفر</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:3px;background:var(--in);"></span> رایگان فعال</span>
+                <strong class="mono">${fmtNum(freeActive)} نفر</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:3px;background:var(--waste);"></span> منتظر تأیید</span>
+                <strong class="mono">${fmtNum(m.pendingUsers)} نفر</strong>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      // 3. Revenue Bars Chart (USDT TRC20 Monthly vs Yearly vs Pending)
+      const cRev = document.getElementById('sa-chart-revenue-bars');
+      if (cRev) {
+        const pendingSum = m.pendingOrders.reduce((s, o) => s + (Number(o.amount_usdt) || 0), 0);
+        const bars = [
+          { lbl: 'پلن ماهانه', val: m.monthlyRev, col: 'var(--accent)' },
+          { lbl: 'پلن سالانه', val: m.yearlyRev, col: 'var(--in)' },
+          { lbl: 'در انتظار تأیید', val: pendingSum, col: 'var(--waste)' }
+        ];
+        const maxR = Math.max(10, ...bars.map(b => b.val));
+        cRev.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:10px;padding-top:4px;">
+            ${bars.map(b => {
+              const pct = Math.min(100, Math.round((b.val / maxR) * 100));
+              return `
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                  <div style="display:flex;justify-content:space-between;font-size:0.7188rem;">
+                    <span style="color:var(--text-muted);font-weight:700;">${b.lbl}</span>
+                    <strong class="ltr mono" style="color:${b.col};">$${b.val.toLocaleString('en-US')} USDT</strong>
+                  </div>
+                  <div class="sa-bar-track">
+                    <div class="sa-bar-fill" style="width:${pct}%;background:${b.col};"></div>
+                  </div>
+                </div>`;
+            }).join('')}
+            <div style="font-size:0.6875rem;color:var(--text-muted);border-top:1px dashed var(--border);padding-top:6px;display:flex;justify-content:space-between;">
+              <span>کل تراکنش‌های ثبت‌شده: ${fmtNum(m.orders.length)}</span>
+              <span>میانگین هر اشتراک: $${m.verifiedOrders.length ? (m.totalUsdt / m.verifiedOrders.length).toFixed(1) : '0'}</span>
+            </div>
+          </div>`;
+      }
+
+      // 4. Platform & OS Distribution
+      const cPlat = document.getElementById('sa-chart-platforms');
+      if (cPlat) {
+        const entries = [
+          { name: 'Android', count: m.osCounts.Android, col: 'var(--in)' },
+          { name: 'Windows', count: m.osCounts.Windows, col: 'var(--accent)' },
+          { name: 'iOS (iPhone/iPad)', count: m.osCounts.iOS, col: '#38bdf8' },
+          { name: 'macOS / Linux', count: m.osCounts.macOS + m.osCounts.Other, col: 'var(--waste)' }
+        ];
+        const totalOs = Math.max(1, entries.reduce((s, e) => s + e.count, 0));
+        cPlat.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:8px;padding-top:2px;">
+            ${entries.map(e => {
+              const pct = Math.round((e.count / totalOs) * 100);
+              return `
+                <div style="display:flex;flex-direction:column;gap:3px;">
+                  <div style="display:flex;justify-content:space-between;font-size:0.7188rem;">
+                    <span class="ltr" style="font-weight:700;color:var(--text);">${e.name}</span>
+                    <span class="mono" style="color:var(--text-muted);">${fmtNum(e.count)} (${fmtNum(pct)}٪)</span>
+                  </div>
+                  <div class="sa-bar-track">
+                    <div class="sa-bar-fill" style="width:${pct}%;background:${e.col};"></div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>`;
+      }
+    }
+
+    function renderSuperAdminInsights(m) {
+      const box = document.getElementById('sa-written-insights');
+      if (!box) return;
+      const items = [];
+
+      if (m.visitsTableMissing) {
+        items.push(`⚠️ <strong>جدول آمار بازدیدها (<code>app_visits</code>) هنوز در Supabase ایجاد نشده است:</strong> برای ثبت خودکار بازدیدهای کاربران و نمایش نمودار ترافیک زنده، روی دکمه «کد SQL دیتابیس» در بالا کلیک کرده و کد را در بخش SQL Editor پنل Supabase اجرا کنید.`);
+      }
+
+      if (m.pendingUsers > 0) {
+        items.push(`🔔 <strong>اقدام فوری — ${fmtNum(m.pendingUsers)} کاربر در انتظار تأیید:</strong> هم‌اکنون ${fmtNum(m.pendingUsers)} حساب کاربری جدید ثبت‌نام کرده‌اند که منتظر تأیید شما برای ورود به سیستم هستند.`);
+      }
+
+      if (m.pendingOrders.length > 0) {
+        const pendAmt = m.pendingOrders.reduce((s, o) => s + (Number(o.amount_usdt) || 0), 0);
+        items.push(`💰 <strong>تراکنش تتر در صف بررسی:</strong> ${fmtNum(m.pendingOrders.length)} سفارش ارتقا به پلن Pro به مجموع <strong>$${pendAmt} USDT</strong> ثبت شده و منتظر بررسی در Tronscan است.`);
+      }
+
+      const convRate = m.totalUsers > 0 ? ((m.proUsers / m.totalUsers) * 100).toFixed(1) : '0';
+      const avgDailyVisits = (m.days.reduce((s, d) => s + d.visits, 0) / 7).toFixed(1);
+      items.push(`📊 <strong>تحلیل رشد و تبدیل:</strong> از مجموع <strong>${fmtNum(m.totalUsers)}</strong> کاربر ثبت‌نامی، <strong>${fmtNum(m.proUsers)}</strong> کاربر (${toFaDigits(convRate)}٪) دارای اشتراک حرفه‌ای Pro هستند و میانگین بازدید روزانه در هفته اخیر <strong>${toFaDigits(avgDailyVisits)}</strong> بازدید بوده است.`);
+
+      const topOs = Object.entries(m.osCounts).sort((a, b) => b[1] - a[1])[0];
+      if (topOs && topOs[1] > 0) {
+        items.push(`📱 <strong>رفتار کاربران و نصب PWA:</strong> بیشترین سهم بازدیدکنندگان مربوط به سیستم‌عامل <strong>${topOs[0]}</strong> است و <strong>${fmtNum(m.pwaPct)}٪</strong> از بازدیدها از طریق نسخه نصب‌شده (PWA Standalone) انجام شده است.`);
+      }
+
+      box.innerHTML = items.map(txt => `<div class="sa-insight-item"><div>${txt}</div></div>`).join('');
+    }
+
+    function renderSuperAdminUsersAndDevices() {
+      const uBox = document.getElementById('sa-users-list');
+      const dBox = document.getElementById('sa-devices-list');
+      const cfg = getCloudCfg();
+
+      if (uBox) {
+        const all = state.cloud.users || [];
+        const q = normalizeFaText(document.getElementById('sa-user-search')?.value || '');
+        const f = state.cloud.saUserFilter || 'all';
+        const filtered = all.filter(u => {
+          if (f === 'pending' && u.is_active) return false;
+          if (f === 'active' && !u.is_active) return false;
+          if (f === 'pro' && u.plan !== 'pro' && u.role !== 'admin') return false;
+          if (q) {
+            const hay = normalizeFaText(`${u.full_name || ''} ${u.email || ''} ${u.phone || ''}`);
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (!filtered.length) {
+          uBox.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:0.75rem;padding:12px;">کاربری با این فیلتر یافت نشد.</div>';
+        } else {
+          uBox.innerHTML = filtered.map(u => {
+            const isAdm = (u.email || '').toLowerCase() === cfg.adminEmail || u.role === 'admin' || u.role === 'super_admin';
+            const active = Boolean(u.is_active);
+            const isPro = u.plan === 'pro' || isAdm;
+            return `
+              <div class="tx-card" style="border-right-color:${active ? 'var(--in)' : 'var(--out)'};">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                  <div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;">
+                    <strong style="font-size:0.8125rem;">${escapeHtml(u.full_name || 'بدون نام')}</strong>
+                    ${isAdm ? '<span class="badge" style="border-color:var(--accent);color:var(--accent);">مالک و مدیر کل</span>' : ''}
+                    ${isPro ? '<span class="badge badge-ok">PRO</span>' : '<span class="badge">Free</span>'}
+                  </div>
+                  <span class="badge ${active ? 'badge-in' : 'badge-out'}">${active ? 'فعال' : 'منتظر تأیید'}</span>
+                </div>
+                <div style="font-size:0.7188rem;color:var(--text-muted);display:flex;flex-direction:column;gap:3px;">
+                  <div>ایمیل: <strong class="ltr" style="color:var(--text);">${escapeHtml(u.email || '')}</strong></div>
+                  ${u.phone ? `<div>موبایل: <a href="tel:${escapeHtml(u.phone)}" class="ltr mono" style="color:var(--accent);font-weight:800;text-decoration:none;">${toFaDigits(u.phone)}</a></div>` : ''}
+                  <div>تاریخ عضویت: <span class="ltr mono">${fmtIsoToShamsi(u.created_at)}</span>${u.pro_expires_at ? ` • انقضای Pro: <span class="ltr mono">${fmtIsoToShamsi(u.pro_expires_at)}</span>` : ''}</div>
+                </div>
+                ${!isAdm ? `<div style="display:flex;flex-direction:column;gap:5px;border-top:1px solid var(--border);padding-top:7px;">
+                  <div style="display:flex;gap:6px;">
+                    ${!active
+                      ? `<button type="button" class="btn btn-xs btn-in btn-full" onclick="toggleCloudUserActive('${u.id}', true).then(()=>renderSuperAdminDashboard())">تأیید و فعال‌سازی حساب</button>`
+                      : `<button type="button" class="btn btn-xs btn-out btn-full" onclick="toggleCloudUserActive('${u.id}', false).then(()=>renderSuperAdminDashboard())">تعلیق / غیرفعال کردن</button>`}
+                  </div>
+                  <div style="display:flex;gap:5px;">
+                    <button type="button" class="btn btn-xs btn-primary btn-full" onclick="adminGrantUserPro('${u.id}', 30).then(()=>renderSuperAdminDashboard())">فعال‌سازی Pro (۳۰ روز)</button>
+                    <button type="button" class="btn btn-xs btn-secondary btn-full" onclick="adminGrantUserPro('${u.id}', 365).then(()=>renderSuperAdminDashboard())">Pro (۱ ساله)</button>
+                    ${u.plan === 'pro' ? `<button type="button" class="btn btn-xs btn-secondary" onclick="adminGrantUserPro('${u.id}', 0).then(()=>renderSuperAdminDashboard())">Free</button>` : ''}
+                  </div>
+                </div>` : ''}
+              </div>`;
+          }).join('');
+        }
+      }
+
+      if (dBox) {
+        const devs = state.cloud.devices || [];
+        if (!devs.length) {
+          dBox.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:0.7188rem;padding:8px;">دستگاهی ثبت نشده است.</div>';
+        } else {
+          const usersMap = {};
+          (state.cloud.users || []).forEach(u => { usersMap[u.id] = u; });
+          dBox.innerHTML = devs.slice(0, 30).map(d => {
+            const u = usersMap[d.user_id] || {};
+            return `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;border-radius:11px;background:var(--surface-2);border:1px solid var(--border);font-size:0.6875rem;">
+                <div style="min-width:0;">
+                  <div class="truncate"><strong>${escapeHtml(u.full_name || u.email || 'کاربر')}</strong> • <span class="ltr">${escapeHtml(d.device_name || d.platform || 'Device')}</span></div>
+                  <div class="ltr mono" style="color:var(--text-muted);font-size:0.6125rem;">${escapeHtml(d.device_fingerprint)} • ${fmtIsoToShamsi(d.last_seen_at)}</div>
+                </div>
+                <button type="button" class="btn btn-xs ${d.is_active ? 'btn-out' : 'btn-in'}" onclick="toggleAdminDeviceLicense('${d.id}', ${!d.is_active}).then(()=>renderSuperAdminDashboard())">${d.is_active ? 'لغو مجوز' : 'فعال‌سازی'}</button>
+              </div>`;
+          }).join('');
+        }
+      }
+    }
+
+    function renderSuperAdminOrdersPane() {
+      const box = document.getElementById('sa-orders-list');
+      if (!box) return;
+      const orders = state.cloud.usdtOrders || [];
+      if (!orders.length) {
+        box.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:0.75rem;padding:12px;">هنوز سفارش پرداخت تتری ثبت نشده است.</div>';
+        return;
+      }
+      const usersMap = {};
+      (state.cloud.users || []).forEach(u => { usersMap[u.id] = u; });
+      box.innerHTML = orders.map(o => {
+        const u = usersMap[o.user_id] || {};
+        const isPending = o.status === 'pending';
+        const isOk = o.status === 'verified';
+        const borderCol = isPending ? 'var(--waste)' : (isOk ? 'var(--in)' : 'var(--out)');
+        const stText = isPending ? 'منتظر بررسی ⏳' : (isOk ? 'تأیید شده ✅' : 'رد شده ❌');
+        const periodFa = o.plan_period === 'yearly' ? 'اشتراک ۱ ساله Pro' : 'اشتراک ۳۰ روزه Pro';
+        const tx = String(o.tx_hash || '');
+        return `
+          <div class="tx-card" style="border-right-color:${borderCol};">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong style="font-size:0.7812rem;">${escapeHtml(u.full_name || u.email || String(o.user_id || '').slice(0, 8))}</strong>
+              <span class="badge ${isOk ? 'badge-in' : (isPending ? '' : 'badge-out')}">${stText}</span>
+            </div>
+            <div style="font-size:0.7188rem;color:var(--text-muted);display:flex;flex-direction:column;gap:3px;">
+              <div>پلن: <strong style="color:var(--text);">${periodFa}</strong> — مبلغ: <strong class="ltr mono" style="color:var(--accent);">${o.amount_usdt} USDT (TRC20)</strong></div>
+              <div>هش تراکنش: <a href="https://tronscan.org/#/transaction/${encodeURIComponent(tx)}" target="_blank" rel="noopener noreferrer" class="ltr mono" style="color:var(--accent);text-decoration:underline;word-break:break-all;">${escapeHtml(tx)}</a></div>
+              <div>زمان ثبت: <span class="ltr mono">${fmtIsoToShamsi(o.created_at)}</span></div>
+            </div>
+            ${isPending ? `<div class="grid-2" style="border-top:1px solid var(--border);padding-top:7px;">
+              <button type="button" class="btn btn-xs btn-in" onclick="reviewAdminUsdtOrder('${o.id}', 'verified').then(()=>renderSuperAdminDashboard())">تأیید و فعال‌سازی Pro</button>
+              <button type="button" class="btn btn-xs btn-out" onclick="reviewAdminUsdtOrder('${o.id}', 'rejected').then(()=>renderSuperAdminDashboard())">رد تراکنش</button>
+            </div>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    function renderSuperAdminVisitsPane() {
+      const box = document.getElementById('sa-visits-list');
+      if (!box) return;
+      const visits = state.cloud.visits || [];
+      if (!visits.length) {
+        box.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:0.75rem;padding:12px;">
+          ${state.cloud.visitsTableMissing
+            ? 'جدول app_visits در Supabase ساخته نشده است. از دکمه «کد SQL دیتابیس» در بالا برای ایجاد آن استفاده کنید.'
+            : 'هنوز بازدیدی در جدول ثبت نشده است.'}
+        </div>`;
+        return;
+      }
+      box.innerHTML = visits.slice(0, 60).map(v => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:11px;background:var(--surface-2);border:1px solid var(--border);font-size:0.7188rem;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+            <span class="badge ${v.is_pwa ? 'badge-ok' : ''}">${v.is_pwa ? 'PWA' : 'Web'}</span>
+            <strong class="ltr">${escapeHtml(v.os_name || 'Unknown')}</strong>
+            <span class="ltr" style="color:var(--text-muted);">${escapeHtml(v.visitor_email || 'بازدیدکننده مهمان')}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;color:var(--text-muted);font-size:0.6562rem;">
+            <span class="badge">${String(v.lang || 'fa').toUpperCase()}</span>
+            <span class="ltr mono">${fmtIsoToShamsi(v.created_at)}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function saveSuperAdminWalletConfig() {
+      const w = (document.getElementById('sa-usdt-wallet-inp')?.value || '').trim();
+      const mo = document.getElementById('sa-pro-mo-inp')?.value || 9;
+      const yr = document.getElementById('sa-pro-yr-inp')?.value || 79;
+      const admW = document.getElementById('adm-usdt-wallet-inp');
+      const admM = document.getElementById('adm-pro-mo-inp');
+      const admY = document.getElementById('adm-pro-yr-inp');
+      if (admW) admW.value = w;
+      if (admM) admM.value = mo;
+      if (admY) admY.value = yr;
+      await saveAdminWalletAndPricing();
+    }

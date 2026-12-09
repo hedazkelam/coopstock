@@ -1,8 +1,42 @@
     /* =========================================================================
        ۰. خطایاب ظریف غیرمسدودکننده (ضدقفل در اجرای موبایل)
        ========================================================================= */
-    const APP_VERSION = '8.4.0';
+    const APP_VERSION = '8.5.0';
+    const APP_VERSION_FA = '۸.۵.۰';
     const APP_VERSION_SLUG = 'v' + APP_VERSION.replace(/\./g, '_');
+    function getCoopVersionText(lang) {
+      const l = lang || (typeof getAppLang === 'function' ? getAppLang() : 'fa');
+      return l === 'fa' ? APP_VERSION_FA : APP_VERSION;
+    }
+    function syncAppVersionDOM() {
+      try {
+        const l = typeof getAppLang === 'function' ? getAppLang() : 'fa';
+        const vTxt = getCoopVersionText(l);
+        document.title = l === 'tr'
+          ? `CoopStock — Akıllı Yumurta Deposu ve Finans (v${APP_VERSION})`
+          : (l === 'en'
+            ? `CoopStock — Smart Egg Warehouse & Finance (v${APP_VERSION})`
+            : `CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ${APP_VERSION_FA})`);
+        const introPill = document.getElementById('intro-ver-pill');
+        if (introPill) {
+          introPill.textContent = l === 'fa' ? `CoopStock — نسخه ${APP_VERSION_FA}` : `CoopStock — v${APP_VERSION}`;
+        }
+        document.querySelectorAll('.ver-pill').forEach(el => {
+          const cur = (el.textContent || '').trim();
+          if (/^[0-9۰-۹]+\.[0-9۰-۹]+\.[0-9۰-۹]+$/.test(cur)) {
+            el.textContent = vTxt;
+          } else if (cur.includes('نسخه')) {
+            el.textContent = `نسخه ${APP_VERSION_FA}`;
+          } else if (/^v?[0-9]+\.[0-9]+\.[0-9]+$/i.test(cur)) {
+            el.textContent = 'v' + APP_VERSION;
+          }
+        });
+        document.querySelectorAll('#set-acc-about .set-acc-pill').forEach(el => {
+          el.textContent = l === 'fa' ? `نسخه ${APP_VERSION_FA}` : `v${APP_VERSION}`;
+        });
+      } catch (e) {}
+    }
+    document.addEventListener('DOMContentLoaded', syncAppVersionDOM);
 
     // محافظ ضدخطای کش برای renderSettings و بروزرسانی خودکار Service Worker
     if (typeof window.renderSettings !== 'function') {
@@ -608,8 +642,8 @@
     };
     // تنظیمات پیش‌فرض اتصال ابری (در صورت وارد کردن اینجا، برای همه کاربران به‌صورت خودکار فعال می‌شود)
     const HARDCODED_CLOUD = {
-      sbUrl: '',
-      sbKey: '',
+      sbUrl: 'https://ohdrcyclrghgboirrpvn.supabase.co',
+      sbKey: 'sb_publishable_iTGfEMtldtNoEzaPl4kGDA_a-40GBri',
       sbAdminEmail: 'deeas.hedazkelam@gmail.com'
     };
 
@@ -618,12 +652,12 @@
       records: [],
       payments: [],
       drivers: [],      // دیتابیس اختصاصی رانندگان (نسخه ۵.۷.۰)
-      workers: [],      // کارگران و پیمانکاران (نسخه ۸.۴.۰)
+      workers: [],      // کارگران و پیمانکاران (نسخه ۸.۵.۰)
       buyers: [],       // دیتابیس اختصاصی خریداران (نسخه ۵.۹.۹)
-      templates: [],    // الگوهای ثبت سریع ۱ لمسی (نسخه ۸.۴.۰)
-      containers: [],   // مدیریت امانی‌ها: پالت، سبد و کارتن برگشتی (نسخه ۸.۴.۰)
-      coldLogs: [],     // پایش دمای سردخانه / انبار (نسخه ۸.۴.۰)
-      auditLogs: [],    // تاریخچه تغییرات و حسابرسی (نسخه ۸.۴.۰)
+      templates: [],    // الگوهای ثبت سریع ۱ لمسی (نسخه ۸.۵.۰)
+      containers: [],   // مدیریت امانی‌ها: پالت، سبد و کارتن برگشتی (نسخه ۸.۵.۰)
+      coldLogs: [],     // پایش دمای سردخانه / انبار (نسخه ۸.۵.۰)
+      auditLogs: [],    // تاریخچه تغییرات و حسابرسی (نسخه ۸.۵.۰)
       containerForm: { dir: 'given', item: 'pallet' },
       storageCleanDays: 90,
       qrLabelUrl: '',
@@ -637,7 +671,7 @@
       shareCard: { dataUrl: '', blob: null, filename: 'profile.png' },
       manualDebts: [],  // بدهی‌های دستی / مانده قبلی (نسخه ۵.۷.۰)
       cheques: [],      // چک‌ها و سررسیدها (نسخه ۶.۷.۰)
-      fixedCosts: [],   // اجاره و هزینه‌های ثابت انبار (نسخه ۸.۴.۰)
+      fixedCosts: [],   // اجاره و هزینه‌های ثابت انبار (نسخه ۸.۵.۰)
       fxRates: { usd: 0, eur: 0, try: 0, btc: 0, eth: 0, xrp: 0, updatedAt: 0, source: '' },
       chequeFilter: 'pending',
       chequeModal: { id: '', type: 'in' },
