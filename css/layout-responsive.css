@@ -489,6 +489,7 @@
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px !important;
+        align-items: start;
       }
 
       /* تنظیمات دو ستونه در تاشو، تبلت و دسکتاپ */
@@ -1024,6 +1025,7 @@
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px !important;
+        align-items: start;
       }
     }
     @media (min-width: 980px) {
@@ -1413,7 +1415,7 @@
 
 
     /* =========================================================================
-       تراز دو ستون مستقل تاریخچه و آخرین ثبت‌ها در دسکتاپ بدون ایجاد فاصله خالی (نسخه ۸.۶.۳)
+       تراز دو ستون مستقل تاریخچه و آخرین ثبت‌ها در دسکتاپ بدون ایجاد فاصله خالی (نسخه ۸.۶.۴)
        ========================================================================= */
     .rep-pane-stack {
       display: flex;

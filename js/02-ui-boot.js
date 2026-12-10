@@ -5,12 +5,12 @@
       var st = document.getElementById('intro-stage-status');
       var cred = document.getElementById('intro-credit');
       if (l === 'en') {
-        if (pill) pill.textContent = 'CoopStock — v8.6.3';
+        if (pill) pill.textContent = 'CoopStock — v8.6.4';
         if (sub) sub.textContent = 'Smart Egg Warehouse, Finance & Driver Management';
         if (st) st.textContent = 'Preparing workspace...';
         if (cred) cred.innerHTML = 'Created by <span class="creator-signature" style="font-size:1.1875rem;vertical-align:middle;">Saeed Malekzadeh</span>';
       } else if (l === 'tr') {
-        if (pill) pill.textContent = 'CoopStock — v8.6.3';
+        if (pill) pill.textContent = 'CoopStock — v8.6.4';
         if (sub) sub.textContent = 'Akıllı Yumurta Deposu, Finans ve Sürücü Yönetimi';
         if (st) st.textContent = 'Çalışma alanı hazırlanıyor...';
         if (cred) cred.innerHTML = 'Geliştirici: <span class="creator-signature" style="font-size:1.1875rem;vertical-align:middle;">Saeed Malekzadeh</span>';
@@ -490,7 +490,7 @@
 
     
     /* =========================================================================
-       موتور سفارشی‌سازی دستی آیکون صفحه اصلی گوشی (PWA Home Icon) — نسخه ۸.۶.۳
+       موتور سفارشی‌سازی دستی آیکون صفحه اصلی گوشی (PWA Home Icon) — نسخه ۸.۶.۴
        ========================================================================= */
     const PWA_ICON_BG_PRESETS = [
       { id: '#ffffff',   fa: 'سفید',     en: 'White',     tr: 'Beyaz',      swatch: '#ffffff' },
@@ -1339,7 +1339,7 @@
 
 
     /* =========================================================================
-       CoopStock v8.6.3 — موتور انیمیشن‌های فیزیکی، شمارنده نرم، نمودار SVG و Motion Level
+       CoopStock v8.6.4 — موتور انیمیشن‌های فیزیکی، شمارنده نرم، نمودار SVG و Motion Level
        ========================================================================= */
     function getEffectiveMotionLevel() {
       const pref = (state.settings && state.settings.motionLevel) || 'standard';
@@ -1754,3 +1754,84 @@
         }
       });
     })();
+
+
+    const APP_SELECT_OPTIONS = {
+      'set-currency': {
+        title: 'انتخاب واحد پول',
+        icon: 'ic-cash',
+        options: [
+          { value: 'auto', label: 'خودکار (بر اساس زبان)' },
+          { value: 'تومان', label: 'تومان (IRR)' },
+          { value: '$', label: 'دلار ($ USD)' },
+          { value: '₺', label: 'لیر ترکیه (₺ TRY)' },
+          { value: '€', label: 'یورو (€ EUR)' }
+        ]
+      },
+      'set-eggs-per-carton': {
+        title: 'تعداد تخم‌مرغ در کارتن',
+        icon: 'ic-box',
+        options: [
+          { value: '180', label: '۱۸۰ عددی (۶ شانه)' },
+          { value: '360', label: '۳۶۰ عددی (30-Dozen US)' }
+        ]
+      },
+      'set-plate-mode': {
+        title: 'انتخاب فرمت پلاک',
+        icon: 'ic-truck',
+        options: [
+          { value: 'auto', label: 'خودکار (بر اساس زبان)' },
+          { value: 'iran', label: 'ایران (۴ بخشی)' },
+          { value: 'turkey', label: 'ترکیه (TR)' },
+          { value: 'intl', label: 'بین‌المللی (Global)' }
+        ]
+      },
+      'team-invite-role': {
+        title: 'انتخاب نقش همکار تیمی',
+        icon: 'ic-user',
+        options: [
+          { value: 'operator', label: 'انباردار' },
+          { value: 'accountant', label: 'حسابدار' },
+          { value: 'manager', label: 'مدیر داخلی' },
+          { value: 'viewer', label: 'ناظر' }
+        ]
+      }
+    };
+    function syncAppSelectDisplay(fieldId, val) {
+      const cfg = APP_SELECT_OPTIONS[fieldId];
+      if (!cfg) return;
+      const inp = document.getElementById(fieldId);
+      const txt = document.getElementById(fieldId + '-txt');
+      const v = val !== undefined ? String(val) : (inp ? inp.value : '');
+      const found = cfg.options.find(o => o.value === v) || cfg.options[0];
+      if (inp && found) inp.value = found.value;
+      if (txt && found) {
+        txt.textContent = (typeof translateText === 'function') ? translateText(found.label) : found.label;
+      }
+    }
+    function openAppSelectPicker(fieldId) {
+      const cfg = APP_SELECT_OPTIONS[fieldId];
+      if (!cfg) return;
+      const curVal = document.getElementById(fieldId)?.value || cfg.options[0].value;
+      const titleEl = document.getElementById('wsp-modal-title');
+      if (titleEl) {
+        const titleTxt = (typeof translateText === 'function') ? translateText(cfg.title) : cfg.title;
+        titleEl.innerHTML = `<svg class="ic"><use href="#${cfg.icon}"/></svg> ${escapeHtml(titleTxt)}`;
+      }
+      const box = document.getElementById('wsp-options-list');
+      if (box) {
+        box.innerHTML = cfg.options.map(opt => {
+          const lbl = (typeof translateText === 'function') ? translateText(opt.label) : opt.label;
+          return `
+          <button type="button" class="custom-select-opt ${opt.value === curVal ? 'active' : ''}" onclick="selectAppOption('${escapeJsStr(fieldId)}','${escapeJsStr(opt.value)}')">
+            <span>${escapeHtml(lbl)}</span>
+            <span class="custom-select-radio"></span>
+          </button>`;
+        }).join('');
+      }
+      openModal('waste-select-modal');
+    }
+    function selectAppOption(fieldId, val) {
+      syncAppSelectDisplay(fieldId, val);
+      closeModal('waste-select-modal');
+    }
