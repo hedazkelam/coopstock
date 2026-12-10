@@ -253,7 +253,7 @@
       const list = getRegionalBankList();
       const filtered = list.filter(b => !q || normalizeFaText(b).includes(q));
       box.innerHTML = filtered.length ? filtered.map(b => `
-        <button type="button" class="bank-picker-opt ${b === cur ? 'active' : ''}" onclick="selectIranBank('${escapeHtml(b)}')">
+        <button type="button" class="bank-picker-opt ${b === cur ? 'active' : ''}" onclick="selectIranBank('${escapeJsStr(b)}')">
           <span>${escapeHtml(b)}</span>
         </button>`).join('') : `<div style="grid-column:1/-1;text-align:center;font-size:0.75rem;color:var(--text-muted);padding:12px;">${t('بانکی با این نام یافت نشد', 'No matching bank found', 'Eşleşen banka bulunamadı')}</div>`;
     }
@@ -754,7 +754,7 @@
               <div class="fifo-track"><div class="fifo-fill" style="width:${Math.min(100, Math.round((fifo.paid / Math.max(1, wCost)) * 100))}%;background:var(--waste);"></div></div>` : ''}
             </div>
             ${cargoPhotoKey ? `<div style="display:flex;gap:5px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-xs btn-secondary" onclick="viewPhotoByKey('${cargoPhotoKey}','عکس بار','${escapeHtml(buildRecordPhotoFileName(r, 'عکس بار'))}')"><svg class="ic ic-sm"><use href="#ic-image"/></svg> عکس بار</button>
+              <button type="button" class="btn btn-xs btn-secondary" onclick="viewPhotoByKey('${cargoPhotoKey}','عکس بار','${escapeJsStr(buildRecordPhotoFileName(r, 'عکس بار'))}')"><svg class="ic ic-sm"><use href="#ic-image"/></svg> عکس بار</button>
             </div>` : ''}
             <div class="tx-actions-bar">
               <button type="button" class="btn btn-xs btn-secondary" onclick="openWorkerJobPreviewModal('${r.id}')"><svg class="ic ic-sm"><use href="#ic-eye"/></svg> مشاهده</button>
@@ -984,7 +984,7 @@
 
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 17px ${fontBase}`;
-      ctx.fillText(`CoopStock v8.6.1 • ${t('گزارش اختصاصی کارکرد کارگران', 'Crew Work Report', 'Ekip İş Raporu')}`, W / 2, H - 28);
+      ctx.fillText(`CoopStock v8.6.2 • ${t('گزارش اختصاصی کارکرد کارگران', 'Crew Work Report', 'Ekip İş Raporu')}`, W / 2, H - 28);
 
       state.workerJobShare.dataUrl = canvas.toDataURL('image/png');
       state.workerJobShare.filename = buildExportFileName('Crew-Job', 'png');
@@ -1593,7 +1593,7 @@
 
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
-      ctx.fillText(`CoopStock v8.6.1 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
+      ctx.fillText(`CoopStock v8.6.2 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
 
       const dataUrl = canvas.toDataURL('image/png');
       state.workerPayout.dataUrl = dataUrl;
@@ -1806,7 +1806,7 @@
             <span><strong>${t('واریزی', 'Payment', 'Ödeme')}</strong> (${escapeHtml(p.method || 'نقدی')}) <span class="ltr mono">(${formatDateForUI(p.date)})</span></span>
             <div style="display:flex;align-items:center;gap:5px;">
               <strong class="mono" style="color:var(--in);">− ${fmtMoney(p.amount, true)}</strong>
-              ${hasPh ? `<button type="button" class="btn btn-xs btn-secondary" style="min-height:32px;padding:4px 10px;font-size:0.7188rem;" onclick="viewPhotoByKey('${p.photoKey}','فیش واریزی ${escapeHtml(wName)}','${fn}')">فیش</button>
+              ${hasPh ? `<button type="button" class="btn btn-xs btn-secondary" style="min-height:32px;padding:4px 10px;font-size:0.7188rem;" onclick="viewPhotoByKey('${p.photoKey}','فیش واریزی ${escapeJsStr(wName)}','${fn}')">فیش</button>
               <button type="button" class="btn btn-xs btn-primary" style="min-height:32px;padding:4px 10px;font-size:0.7188rem;" onclick="downloadPhotoByKey('${p.photoKey}','${fn}')"><svg class="ic ic-sm"><use href="#ic-download"/></svg></button>` : ''}
             </div>
           </div>`);
@@ -2062,7 +2062,7 @@
 
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 16px ${fontBase}`;
-      ctx.fillText(`CoopStock v8.6.1 • ${periodLbl}`, W / 2, H - 26);
+      ctx.fillText(`CoopStock v8.6.2 • ${periodLbl}`, W / 2, H - 26);
 
       state.workerRep.dataUrl = canvas.toDataURL('image/png');
       state.workerRep.filename = buildExportFileName('Worker-Statement', 'png');
@@ -2589,7 +2589,7 @@
           </div>
           <div style="text-align:left;font-size:10.5px;color:#4b5563;">
             <div>تاریخ چاپ: ${toFaDigits(getShamsiDateEn(0))}</div>
-            <div>CoopStock v8.6.1</div>
+            <div>CoopStock v8.6.2</div>
           </div>
         </div>
         <div class="pr-kpi-grid">

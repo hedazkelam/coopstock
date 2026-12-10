@@ -631,10 +631,10 @@
         'حواله اجاره انبار': 'Warehouse Rent Payout',
         'سرویس‌ها و بارهای کارگران': 'Crew Trips & Loads',
         'گزارش لیست سرویس‌های کارگران': 'Crew Trips List Report',
-        'CoopStock — نسخه ۸.۶.۱': 'CoopStock — v8.6.1',
-        'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۶.۱)': 'CoopStock — Smart Egg Warehouse & Finance (v8.6.1)',
-        'نسخه ۸.۶.۱': 'v8.6.1',
-        '۸.۶.۱': '8.6.1',
+        'CoopStock — نسخه ۸.۶.۱': 'CoopStock — v8.6.2',
+        'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۶.۱)': 'CoopStock — Smart Egg Warehouse & Finance (v8.6.2)',
+        'نسخه ۸.۶.۱': 'v8.6.2',
+        '۸.۶.۱': '8.6.2',
         'تشخیص خودکار (IP / موقعیت)': 'Auto-Detect (IP / Location)',
         '🌐 تشخیص خودکار (IP / موقعیت)': 'Auto-Detect (IP / Location)',
         'تشخیص خودکار کشور، زبان و تم روز/شب': 'Auto-Detect Country, Language & Day/Night Theme',
@@ -700,7 +700,7 @@
         'تصویر گزارش انتخابی ذخیره شد': 'Selected report image saved',
         'متن گزارش انتخابی کپی شد': 'Selected report text copied',
         // Brand & Header
-        'CoopStock — نسخه ۸.۶.۱': 'CoopStock — v8.6.1',
+        'CoopStock — نسخه ۸.۶.۱': 'CoopStock — v8.6.2',
         'نمای گرافیکی ظرفیت و سلامت بار': 'Capacity & Freshness Visual Gauges',
         'سطح انیمیشن و جلوه‌های بصری': 'Animation & Visual Motion Level',
         'استاندارد': 'Standard',
@@ -714,11 +714,11 @@
         'تراز حجم انبار': 'Stock Volume Index',
         'شاخص تازگی (FIFO)': 'FIFO Freshness',
         'بدون بار مانده': 'No aged stock',
-        'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۶.۱)': 'CoopStock — Smart Egg Warehouse & Finance (v8.6.1)',
+        'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۶.۱)': 'CoopStock — Smart Egg Warehouse & Finance (v8.6.2)',
         'مدیریت هوشمند انبار تخم‌مرغ، مالی و رانندگان': 'Smart Egg Warehouse, Finance & Driver Management',
         'ساخته‌شده توسط': 'Created by',
-        'نسخه ۸.۶.۱': 'v8.6.1',
-        '۸.۶.۱': '8.6.1',
+        'نسخه ۸.۶.۱': 'v8.6.2',
+        '۸.۶.۱': '8.6.2',
         'آفلاین': 'Offline',
         'امروز: --': 'Today: --',
         'انبار فعال': 'Active Warehouse',
@@ -1476,7 +1476,7 @@
         "خطا در برش تصویر": "Error cropping image",
         "خطا در خواندن CSV": "Error reading CSV",
         "خطا در خواندن تصویر": "Error reading image",
-        "خوش آمدید به CoopStock نسخه ۸.۶.۱": "Welcome to CoopStock v8.6.1",
+        "خوش آمدید به CoopStock نسخه ۸.۶.۱": "Welcome to CoopStock v8.6.2",
         "بکاپ کامل CoopStock": "CoopStock Full Backup",
         "صورت‌حساب کارگران CoopStock": "CoopStock Crew Statement",
         "مستندات بار CoopStock": "CoopStock Load Photos",
@@ -1895,7 +1895,7 @@
         'مثلاً انبارگردانی پایان هفته': 'e.g. Weekend stocktake',
         'مثلاً: کل بار فردا صبح بارگیری می‌شود...': 'e.g. Remaining stock ships tomorrow morning...',
       
-        // --- Simplified UI Copy (v8.6.1) ---
+        // --- Simplified UI Copy (v8.6.2) ---
         'پیمانکار پیش‌فرض انبار': 'Default Contractor',
         'نام کاربری': 'Username',
         'ایمیل حساب کاربری': 'Account Email',
@@ -2737,9 +2737,9 @@
         try {
           walkAndApply(document.body, isLtr());
           document.title = isTr()
-            ? 'CoopStock — Akıllı Yumurta Deposu ve Finans (v8.6.1)'
+            ? 'CoopStock — Akıllı Yumurta Deposu ve Finans (v8.6.2)'
             : (isEn()
-              ? 'CoopStock — Smart Egg Warehouse & Finance (v8.6.1)'
+              ? 'CoopStock — Smart Egg Warehouse & Finance (v8.6.2)'
               : 'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۶.۱)');
         } finally {
           isTranslating = false;
@@ -3084,7 +3084,7 @@
 
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
-      ctx.fillText(`CoopStock v8.6.1 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
+      ctx.fillText(`CoopStock v8.6.2 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
 
       const dataUrl = canvas.toDataURL('image/png');
       state.buyersRep.dataUrl = dataUrl;
@@ -3402,7 +3402,7 @@
 
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
-      ctx.fillText(`CoopStock v8.6.1 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
+      ctx.fillText(`CoopStock v8.6.2 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
 
       const dataUrl = canvas.toDataURL('image/png');
       state.driverPayout.dataUrl = dataUrl;
@@ -3620,10 +3620,10 @@
         'حواله اجاره انبار': 'Depo Kira Ödeme Talimatı',
         'سرویس‌ها و بارهای کارگران': 'Ekip Seferleri ve Yükleri',
         'گزارش لیست سرویس‌های کارگران': 'Ekip Sefer Listesi Raporu',
-        'CoopStock — نسخه ۸.۶.۱': 'CoopStock — v8.6.1',
-        'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۶.۱)': 'CoopStock — Akıllı Yumurta Deposu ve Finans (v8.6.1)',
-        'نسخه ۸.۶.۱': 'v8.6.1',
-        '۸.۶.۱': '8.6.1',
+        'CoopStock — نسخه ۸.۶.۱': 'CoopStock — v8.6.2',
+        'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۶.۱)': 'CoopStock — Akıllı Yumurta Deposu ve Finans (v8.6.2)',
+        'نسخه ۸.۶.۱': 'v8.6.2',
+        '۸.۶.۱': '8.6.2',
         'تشخیص خودکار (IP / موقعیت)': 'Otomatik Algıla (IP / Konum)',
         'خودکار (IP + موقعیت)': 'Otomatik (IP + Konum)',
         'در حال تشخیص موقعیت و ساعت محلی...': 'Yerel konum ve saat algılanıyor...',
@@ -3825,12 +3825,12 @@
         'نرخ ارز': 'Döviz Kuru',
         'وانت': 'Kamyonet',
         'یادداشت': 'Not',
-      "CoopStock — نسخه ۸.۶.۱": "CoopStock — v8.6.1",
-      "CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۶.۱)": "CoopStock — Akıllı Yumurta Deposu ve Finans (v8.6.1)",
+      "CoopStock — نسخه ۸.۶.۱": "CoopStock — v8.6.2",
+      "CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۶.۱)": "CoopStock — Akıllı Yumurta Deposu ve Finans (v8.6.2)",
       "مدیریت هوشمند انبار تخم‌مرغ، مالی و رانندگان": "Akıllı Yumurta Deposu, Finans ve Şoför Yönetimi",
       "ساخته‌شده توسط": "Geliştiren:",
-      "نسخه ۸.۶.۱": "v8.6.1",
-      "۸.۶.۱": "8.6.1",
+      "نسخه ۸.۶.۱": "v8.6.2",
+      "۸.۶.۱": "8.6.2",
       "آفلاین": "Çevrimdışı",
       "امروز: --": "Bugün: --",
       "انبار فعال": "Aktif Depo",
@@ -4726,7 +4726,7 @@
       "نرخ‌های ارز ذخیره شد": "Döviz kurları kaydedildi",
       "امضای لمسی روی رسید ثبت شد": "Dokunmatik imza makbuza eklendi",
       "امضای لمسی روی صورت‌حساب ثبت شد": "Dokunmatik imza ekstreye eklendi",
-      "خوش آمدید به CoopStock نسخه ۸.۶.۱": "CoopStock v8.6.1 sürümüne hoş geldiniz",
+      "خوش آمدید به CoopStock نسخه ۸.۶.۱": "CoopStock v8.6.2 sürümüne hoş geldiniz",
       "تفاوت: ۰ کارتن": "Fark: 0 Koli",
       "معادل کل: ۰ کارتن": "Toplam Eşdeğer: 0 Koli",
       "نرخ: ۰٪": "Oran: %0",
@@ -4736,7 +4736,7 @@
       "سال قبل": "Önceki Yıl",
       "سال بعد": "Sonraki Yıl",
     
-        // --- Simplified UI Copy (v8.6.1) ---
+        // --- Simplified UI Copy (v8.6.2) ---
         'پیمانکار پیش‌فرض انبار': 'Varsayılan Taşeron',
         'نام کاربری': 'Kullanıcı Adı',
         'ایمیل حساب کاربری': 'Hesap E-postası',
@@ -5767,7 +5767,7 @@
             const mainQty = p[mainItem] || 0;
             return `<div class="profile-rec-row">
               <div><strong>${escapeHtml(p.party)}</strong><div class="mono" style="font-size:0.6875rem;color:var(--waste);">${parts.join(' • ')}</div></div>
-              ${mainQty > 0 ? `<button type="button" class="btn btn-xs btn-in" onclick="quickReturnContainer('${escapeHtml(p.party)}','${mainItem}',${mainQty})">${t('ثبت برگشت', 'Log Return', 'İade Al')}</button>` : ''}
+              ${mainQty > 0 ? `<button type="button" class="btn btn-xs btn-in" onclick="quickReturnContainer('${escapeJsStr(p.party)}','${mainItem}',${mainQty})">${t('ثبت برگشت', 'Log Return', 'İade Al')}</button>` : ''}
             </div>`;
           }).join('');
         }

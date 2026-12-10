@@ -1924,7 +1924,7 @@
       const box = document.getElementById('wsp-options-list');
       if (box) {
         box.innerHTML = list.map(opt => `
-          <button type="button" class="custom-select-opt ${opt === curVal ? 'active' : ''}" onclick="selectWasteOption('${kind}','${escapeHtml(opt)}','${scope}')">
+          <button type="button" class="custom-select-opt ${opt === curVal ? 'active' : ''}" onclick="selectWasteOption('${kind}','${escapeJsStr(opt)}','${scope}')">
             <span>${escapeHtml(opt)}</span>
             <span class="custom-select-radio"></span>
           </button>`).join('');

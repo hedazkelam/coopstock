@@ -262,7 +262,7 @@
       updateMultiSelectFloatBar();
     }
 
-    function formatActivityDateSpan(items) {
+    function formatMultiSelectDateSpan(items) {
       const dates = (items || []).map(x => normDateEn(x.date || x)).filter(Boolean).sort();
       if (!dates.length) return formatDateForUI(getShamsiDateEn(0));
       const first = formatDateForUI(dates[0]);
@@ -354,7 +354,7 @@
           const drvPhone = getDriverPhone(name);
           const latestRec = (st.recs || []).slice().sort((a, b) => normDateEn(b.date).localeCompare(normDateEn(a.date)) || String(b.time || '').localeCompare(String(a.time || '')))[0];
           const dt = latestRec ? normDateEn(latestRec.date) : '';
-          const dSpan = (st.recs && st.recs.length > 1) ? ` • ${t('بازه:', 'Span:', 'Aralık:')} ${formatActivityDateSpan(st.recs)}` : '';
+          const dSpan = (st.recs && st.recs.length > 1) ? ` • ${t('بازه:', 'Span:', 'Aralık:')} ${formatMultiSelectDateSpan(st.recs)}` : '';
           const amt = st.balance > 0 ? st.balance : (st.freightTotal || 0);
           const cInfo = formatCargoBreakdown(st.cargoMap, st.totalCartons, false);
           rows.push({
@@ -376,7 +376,7 @@
           const name = w ? w.name : t('کارگران انبار', 'Warehouse Crew', 'Depo Ekibi');
           const sortedJobs = (st.periodJobs || []).slice().sort((a, b) => normDateEn(b.date).localeCompare(normDateEn(a.date)) || String(b.time || '').localeCompare(String(a.time || '')));
           const latestJob = sortedJobs[0];
-          const wSpan = sortedJobs.length > 1 ? ` • ${t('بازه:', 'Span:', 'Aralık:')} ${formatActivityDateSpan(sortedJobs)}` : '';
+          const wSpan = sortedJobs.length > 1 ? ` • ${t('بازه:', 'Span:', 'Aralık:')} ${formatMultiSelectDateSpan(sortedJobs)}` : '';
           rows.push({
             date: latestJob ? normDateEn(latestJob.date) : '',
             time: latestJob?.time || '00:00',
@@ -392,7 +392,7 @@
         ids.forEach(name => {
           const st = calcBuyerStats(name);
           const latestRec = (st.recs || []).slice().sort((a, b) => normDateEn(b.date).localeCompare(normDateEn(a.date)) || String(b.time || '').localeCompare(String(a.time || '')))[0];
-          const bSpan = (st.recs && st.recs.length > 1) ? ` • ${t('بازه:', 'Span:', 'Aralık:')} ${formatActivityDateSpan(st.recs)}` : '';
+          const bSpan = (st.recs && st.recs.length > 1) ? ` • ${t('بازه:', 'Span:', 'Aralık:')} ${formatMultiSelectDateSpan(st.recs)}` : '';
           rows.push({
             date: latestRec ? normDateEn(latestRec.date) : '',
             time: latestRec?.time || '00:00',
@@ -415,7 +415,7 @@
             if (r.op === 'in') { trips++; inQty += Number(r.qty) || 0; }
             else if (r.op === 'waste') wasteQty += getRecordWasteEggs(r) / 180;
           });
-          const fSpan = recs.length > 1 ? ` • ${t('بازه:', 'Span:', 'Aralık:')} ${formatActivityDateSpan(recs)}` : '';
+          const fSpan = recs.length > 1 ? ` • ${t('بازه:', 'Span:', 'Aralık:')} ${formatMultiSelectDateSpan(recs)}` : '';
           rows.push({
             date: lastD,
             time: '00:00',
@@ -550,7 +550,7 @@
           <div class="kpi-card"><span class="kpi-label">${isPayout ? t('جمع کل قابل پرداخت', 'Total Payable', 'Toplam Ödenecek') : t('جمع کل مبالغ', 'Total Amount', 'Toplam Tutar')}</span><span class="kpi-val mono" style="font-size:0.9rem;color:${isPayout ? 'var(--in)' : 'var(--accent)'};">${fmtMoney(totalAmt, true)}</span></div>`;
       }
 
-      const todayStr = formatActivityDateSpan(rows.filter(r => r.date));
+      const todayStr = formatMultiSelectDateSpan(rows.filter(r => r.date));
       const lines = [
         `${isPayout ? '💳' : '📋'} ${title}`,
         `🏢 ${bp.name || 'CoopStock'} — ${wh.name} | 📅 ${todayStr}`,
@@ -722,7 +722,7 @@
 
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
-      ctx.fillText(`CoopStock v8.6.1 • ${title}`, W / 2, H - 22);
+      ctx.fillText(`CoopStock v8.6.2 • ${title}`, W / 2, H - 22);
 
       _msState.dataUrl = canvas.toDataURL('image/png');
       _msState.filename = buildExportFileName('Selected-Report', 'png');
@@ -777,7 +777,7 @@
               <div style="font-size:11.5px;color:#4b5563;">${escapeHtml(bp.name || 'CoopStock')} • ${escapeHtml(wh.name)}${customNote ? ' • ' + escapeHtml(customNote) : ''}</div>
             </div>
           </div>
-          <div style="text-align:${ltr ? 'right' : 'left'};font-size:11px;color:#4b5563;">${t('بازه فعالیت:', 'Activity Span:', 'Faaliyet Aralığı:')} ${formatActivityDateSpan(rows.filter(r => r.date))}</div>
+          <div style="text-align:${ltr ? 'right' : 'left'};font-size:11px;color:#4b5563;">${t('بازه فعالیت:', 'Activity Span:', 'Faaliyet Aralığı:')} ${formatMultiSelectDateSpan(rows.filter(r => r.date))}</div>
         </div>
         <div class="pr-section" style="direction:${ltr ? 'ltr' : 'rtl'};">
           <table class="pr-table">

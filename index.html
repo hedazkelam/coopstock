@@ -169,11 +169,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <!-- ماژول‌های استایل CoopStock v8.6.1 -->
-  <link rel="stylesheet" href="./css/themes.css?v=8.6.1" />
-  <link rel="stylesheet" href="./css/base.css?v=8.6.1" />
-  <link rel="stylesheet" href="./css/layout-responsive.css?v=8.6.1" />
-  <link rel="stylesheet" href="./css/modules.css?v=8.6.1" />
+  <!-- ماژول‌های استایل CoopStock v8.6.2 -->
+  <link rel="stylesheet" href="./css/themes.css?v=8.6.2" />
+  <link rel="stylesheet" href="./css/base.css?v=8.6.2" />
+  <link rel="stylesheet" href="./css/layout-responsive.css?v=8.6.2" />
+  <link rel="stylesheet" href="./css/modules.css?v=8.6.2" />
 </head>
 <body translate="no" class="notranslate">
   <div id="cs-bg-pattern" aria-hidden="true"></div>
@@ -3306,7 +3306,7 @@
         <div><strong>۲.</strong> در منوی <strong>Authentication → Providers → Email</strong> گزینه <strong>Confirm email</strong> را خاموش (Off) کنید تا ثبت‌نام بلافاصله انجام شود و منتظر تأیید شما بماند.</div>
         <div><strong>۳.</strong> وارد بخش <strong>SQL Editor</strong> شوید، کد زیر را کپی و <strong>Run</strong> کنید تا جدول کاربران و دسترسی مدیر ساخته شود:</div>
       </div>
-      <textarea id="sb-sql-code" class="textarea ltr mono" readonly style="min-height:165px;font-size:0.6562rem;line-height:1.5;white-space:pre;">-- CoopStock v8.6.1 — Personal Cloud Backup &amp; Sync Table
+      <textarea id="sb-sql-code" class="textarea ltr mono" readonly style="min-height:165px;font-size:0.6562rem;line-height:1.5;white-space:pre;">-- CoopStock v8.6.2 — Personal Cloud Backup &amp; Sync Table
 CREATE TABLE IF NOT EXISTS public.coopstock_sync (
     owner_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
     payload JSONB NOT NULL DEFAULT '{}'::jsonb,
@@ -3848,7 +3848,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
   <div id="pro-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('pro-modal')">
     <div class="modal-box" style="max-width:460px;">
       <div class="card-header">
-        <h3 class="card-title"><svg class="ic" style="color:var(--accent);"><use href="#ic-shield"/></svg> CoopStock Pro (v8.6.1)</h3>
+        <h3 class="card-title"><svg class="ic" style="color:var(--accent);"><use href="#ic-shield"/></svg> CoopStock Pro (v8.6.2)</h3>
         <button type="button" class="btn btn-xs btn-secondary" onclick="closeModal('pro-modal')">بستن</button>
       </div>
       <div id="pro-status-banner" class="badge badge-ok" style="justify-content:center;padding:8px;font-size:0.75rem;">وضعیت فعلی: نسخه حرفه‌ای Pro فعال است</div>
@@ -4456,17 +4456,17 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
     </div>
   </div>
 
-  <!-- ماژول‌های منطق و موتورهای CoopStock v8.6.1 -->
-  <script src="./js/01-core-db.js?v=8.6.1"></script>
-  <script src="./js/02-ui-boot.js?v=8.6.1"></script>
-  <script src="./js/03-entry-media.js?v=8.6.1"></script>
-  <script src="./js/04-warehouse-fifo.js?v=8.6.1"></script>
-  <script src="./js/05-history-crm.js?v=8.6.1"></script>
-  <script src="./js/06-reports-canvas.js?v=8.6.1"></script>
-  <script src="./js/07-workers-module.js?v=8.6.1"></script>
-  <script src="./js/08-cloud-auth-pro.js?v=8.6.1"></script>
-  <script src="./js/09-i18n-smart-tools.js?v=8.6.1"></script>
-  <script src="./js/10-multiselect-pwa.js?v=8.6.1"></script>
+  <!-- ماژول‌های منطق و موتورهای CoopStock v8.6.2 -->
+  <script src="./js/01-core-db.js?v=8.6.2"></script>
+  <script src="./js/02-ui-boot.js?v=8.6.2"></script>
+  <script src="./js/03-entry-media.js?v=8.6.2"></script>
+  <script src="./js/04-warehouse-fifo.js?v=8.6.2"></script>
+  <script src="./js/05-history-crm.js?v=8.6.2"></script>
+  <script src="./js/06-reports-canvas.js?v=8.6.2"></script>
+  <script src="./js/07-workers-module.js?v=8.6.2"></script>
+  <script src="./js/08-cloud-auth-pro.js?v=8.6.2"></script>
+  <script src="./js/09-i18n-smart-tools.js?v=8.6.2"></script>
+  <script src="./js/10-multiselect-pwa.js?v=8.6.2"></script>
 
 </body>
 </html>

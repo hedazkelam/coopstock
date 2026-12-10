@@ -5,12 +5,12 @@
       var st = document.getElementById('intro-stage-status');
       var cred = document.getElementById('intro-credit');
       if (l === 'en') {
-        if (pill) pill.textContent = 'CoopStock — v8.6.1';
+        if (pill) pill.textContent = 'CoopStock — v8.6.2';
         if (sub) sub.textContent = 'Smart Egg Warehouse, Finance & Driver Management';
         if (st) st.textContent = 'Preparing workspace...';
         if (cred) cred.innerHTML = 'Created by <span class="creator-signature" style="font-size:1.1875rem;vertical-align:middle;">Saeed Malekzadeh</span>';
       } else if (l === 'tr') {
-        if (pill) pill.textContent = 'CoopStock — v8.6.1';
+        if (pill) pill.textContent = 'CoopStock — v8.6.2';
         if (sub) sub.textContent = 'Akıllı Yumurta Deposu, Finans ve Sürücü Yönetimi';
         if (st) st.textContent = 'Çalışma alanı hazırlanıyor...';
         if (cred) cred.innerHTML = 'Geliştirici: <span class="creator-signature" style="font-size:1.1875rem;vertical-align:middle;">Saeed Malekzadeh</span>';
@@ -1306,7 +1306,7 @@
         out += `<div class="gs-group-title"><span>رانندگان</span><span class="mono">${fmtNum(drvHits.length)}</span></div>`;
         out += drvHits.map(name => {
           const st = calcDriverStats(name);
-          return `<button type="button" class="gs-item" onclick="closeGlobalSearch(); openDriverProfileModal('${escapeHtml(name)}')">
+          return `<button type="button" class="gs-item" onclick="closeGlobalSearch(); openDriverProfileModal('${escapeJsStr(name)}')">
             <span style="font-size:0.75rem;font-weight:800;">${escapeHtml(name)}</span>
             <span class="mono" style="font-size:0.6875rem;">${fmtBalanceText(st.balance)}</span>
           </button>`;
@@ -1316,7 +1316,7 @@
         out += `<div class="gs-group-title"><span>خریداران</span><span class="mono">${fmtNum(buyHits.length)}</span></div>`;
         out += buyHits.map(name => {
           const st = calcBuyerStats(name);
-          return `<button type="button" class="gs-item" onclick="closeGlobalSearch(); openBuyerProfileModal('${escapeHtml(name)}')">
+          return `<button type="button" class="gs-item" onclick="closeGlobalSearch(); openBuyerProfileModal('${escapeJsStr(name)}')">
             <span style="font-size:0.75rem;font-weight:800;">${escapeHtml(name)}</span>
             <span class="mono" style="font-size:0.6875rem;color:var(--accent);">${fmtQty(st.totalCartons)} کارتن</span>
           </button>`;
@@ -1339,7 +1339,7 @@
 
 
     /* =========================================================================
-       CoopStock v8.6.1 — موتور انیمیشن‌های فیزیکی، شمارنده نرم، نمودار SVG و Motion Level
+       CoopStock v8.6.2 — موتور انیمیشن‌های فیزیکی، شمارنده نرم، نمودار SVG و Motion Level
        ========================================================================= */
     function getEffectiveMotionLevel() {
       const pref = (state.settings && state.settings.motionLevel) || 'standard';

@@ -1,7 +1,7 @@
     /* =========================================================================
        ۰. خطایاب ظریف غیرمسدودکننده (ضدقفل در اجرای موبایل)
        ========================================================================= */
-    const APP_VERSION = '8.6.1';
+    const APP_VERSION = '8.6.2';
     const APP_VERSION_FA = '۸.۶.۱';
     const APP_VERSION_SLUG = 'v' + APP_VERSION.replace(/\./g, '_');
     function getCoopVersionText(lang) {
@@ -368,6 +368,9 @@
     function fmtQty(n) {
       const val = Number(n) || 0;
       return Number.isInteger(val) ? fmtNum(val, 0) : fmtNum(val, 2).replace(/۰+$/, '').replace(/\.$/, '');
+    }
+    function escapeJsStr(s) {
+      return String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\r/g, '\\r').replace(/\n/g, '\\n');
     }
     function escapeHtml(s) {
       return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));

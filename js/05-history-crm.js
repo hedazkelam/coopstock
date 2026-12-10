@@ -329,7 +329,7 @@
         </div>`;
       }
       if (r.driver && !isWaste) {
-        html += `<button type="button" class="btn btn-sm btn-in btn-full" onclick="closeModal('record-preview-modal'); openDriverPayoutModal('${escapeHtml(r.driver)}','${r.id}')"><svg class="ic ic-sm"><use href="#ic-wallet"/></svg> ${t('ارسال حواله پرداخت کرایه برای حسابدار', 'Send Driver Freight Payout to Accountant', 'Şoför Nakliye Ödemesini Muhasebeye Gönder')}</button>`;
+        html += `<button type="button" class="btn btn-sm btn-in btn-full" onclick="closeModal('record-preview-modal'); openDriverPayoutModal('${escapeJsStr(r.driver)}','${r.id}')"><svg class="ic ic-sm"><use href="#ic-wallet"/></svg> ${t('ارسال حواله پرداخت کرایه برای حسابدار', 'Send Driver Freight Payout to Accountant', 'Şoför Nakliye Ödemesini Muhasebeye Gönder')}</button>`;
       }
 
       document.getElementById('rp-modal-body').innerHTML = html;
@@ -1205,7 +1205,7 @@
       const box = document.getElementById(containerId);
       if (!box) return;
       const names = getAllUniqueDriverNames().slice(0, 8);
-      box.innerHTML = names.map(n => `<button type="button" class="btn btn-xs btn-secondary" onclick="document.getElementById('${inputId}').value='${escapeHtml(n)}'">${escapeHtml(n)}</button>`).join('');
+      box.innerHTML = names.map(n => `<button type="button" class="btn btn-xs btn-secondary" onclick="document.getElementById('${inputId}').value='${escapeJsStr(n)}'">${escapeHtml(n)}</button>`).join('');
     }
 
     /* =========================================================================
@@ -1729,10 +1729,10 @@
                 ${headBadge}
               </div>
               <div class="tx-acc-actions">
-                <button type="button" class="tx-acc-eye" style="color:var(--in);" onclick="event.stopPropagation(); openPartyStatementPNG('driver','${escapeHtml(name)}')" title="ارسال صورت‌حساب راننده" aria-label="ارسال">
+                <button type="button" class="tx-acc-eye" style="color:var(--in);" onclick="event.stopPropagation(); openPartyStatementPNG('driver','${escapeJsStr(name)}')" title="ارسال صورت‌حساب راننده" aria-label="ارسال">
                   <svg class="ic ic-sm"><use href="#ic-share"/></svg>
                 </button>
-                <button type="button" class="tx-acc-eye" onclick="event.stopPropagation(); openDriverProfileModal('${escapeHtml(name)}')" title="مشاهده پرونده کامل" aria-label="مشاهده">
+                <button type="button" class="tx-acc-eye" onclick="event.stopPropagation(); openDriverProfileModal('${escapeJsStr(name)}')" title="مشاهده پرونده کامل" aria-label="مشاهده">
                   <svg class="ic ic-sm"><use href="#ic-eye"/></svg>
                 </button>
                 <svg class="ic ic-sm tx-acc-chev"><use href="#ic-chev-down"/></svg>
@@ -1779,12 +1779,12 @@
                 </div>
               </div>
               <div class="tx-actions-bar">
-                <button type="button" class="btn btn-xs btn-primary" onclick="openDriverPayoutModal('${escapeHtml(name)}')"><svg class="ic ic-sm"><use href="#ic-wallet"/></svg> ${t('حواله حسابدار', 'Send to Accountant', 'Muhasebeye Gönder')}</button>
-                ${st.balance > 0 ? `<button type="button" class="btn btn-xs btn-in" onclick="quickSettleDriver('${escapeHtml(name)}')">✓ ${t('تسویه کامل', 'Full Settle', 'Tam Öde')}</button>` : ''}
-                <button type="button" class="btn btn-xs btn-secondary" onclick="openDriverProfileModal('${escapeHtml(name)}')">پرونده کامل</button>
-                <button type="button" class="btn btn-xs btn-in" onclick="openPartyStatementPNG('driver','${escapeHtml(name)}')"><svg class="ic ic-sm"><use href="#ic-share"/></svg> ارسال</button>
-                <button type="button" class="btn btn-xs btn-secondary" onclick="openPaymentModal('','${escapeHtml(name)}')">ثبت واریزی</button>
-                <button type="button" class="btn btn-xs btn-secondary" onclick="openManualDebtModal('','${escapeHtml(name)}')">بدهی دستی</button>
+                <button type="button" class="btn btn-xs btn-primary" onclick="openDriverPayoutModal('${escapeJsStr(name)}')"><svg class="ic ic-sm"><use href="#ic-wallet"/></svg> ${t('حواله حسابدار', 'Send to Accountant', 'Muhasebeye Gönder')}</button>
+                ${st.balance > 0 ? `<button type="button" class="btn btn-xs btn-in" onclick="quickSettleDriver('${escapeJsStr(name)}')">✓ ${t('تسویه کامل', 'Full Settle', 'Tam Öde')}</button>` : ''}
+                <button type="button" class="btn btn-xs btn-secondary" onclick="openDriverProfileModal('${escapeJsStr(name)}')">پرونده کامل</button>
+                <button type="button" class="btn btn-xs btn-in" onclick="openPartyStatementPNG('driver','${escapeJsStr(name)}')"><svg class="ic ic-sm"><use href="#ic-share"/></svg> ارسال</button>
+                <button type="button" class="btn btn-xs btn-secondary" onclick="openPaymentModal('','${escapeJsStr(name)}')">ثبت واریزی</button>
+                <button type="button" class="btn btn-xs btn-secondary" onclick="openManualDebtModal('','${escapeJsStr(name)}')">بدهی دستی</button>
                 ${reg?.phone ? `<a class="btn btn-xs btn-secondary" href="tel:${escapeHtml(toEnDigits(reg.phone))}"><svg class="ic ic-sm"><use href="#ic-phone"/></svg> تماس</a>` : ''}
               </div>
             </div>
@@ -2034,7 +2034,7 @@
 
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
-      ctx.fillText(`CoopStock v8.6.1 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
+      ctx.fillText(`CoopStock v8.6.2 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
 
       const dataUrl = canvas.toDataURL('image/png');
       state.driversRep.dataUrl = dataUrl;
@@ -2102,8 +2102,8 @@
           </div>` : ''}
           ${reg?.notes ? `<div style="color:var(--text-muted);font-size:0.7188rem;">${escapeHtml(toFaDigits(reg.notes))}</div>` : ''}
           <div class="tx-actions-bar" style="border-top:none;padding-top:4px;">
-            <button type="button" class="btn btn-xs btn-in" onclick="closeModal('driver-profile-modal');openDriverPayoutModal('${escapeHtml(driverName)}')"><svg class="ic ic-sm"><use href="#ic-wallet"/></svg> ${t('حواله حسابدار', 'Accountant Payout', 'Muhasebe')}</button>
-            <button type="button" class="btn btn-xs btn-secondary" onclick="closeModal('driver-profile-modal');openDriverFormModal('${reg ? reg.id : ''}','${escapeHtml(driverName)}')">${reg ? 'ویرایش مشخصات' : 'ثبت در رانندگان ثابت'}</button>
+            <button type="button" class="btn btn-xs btn-in" onclick="closeModal('driver-profile-modal');openDriverPayoutModal('${escapeJsStr(driverName)}')"><svg class="ic ic-sm"><use href="#ic-wallet"/></svg> ${t('حواله حسابدار', 'Accountant Payout', 'Muhasebe')}</button>
+            <button type="button" class="btn btn-xs btn-secondary" onclick="closeModal('driver-profile-modal');openDriverFormModal('${reg ? reg.id : ''}','${escapeJsStr(driverName)}')">${reg ? 'ویرایش مشخصات' : 'ثبت در رانندگان ثابت'}</button>
             ${reg ? `<button type="button" class="btn btn-xs btn-out" onclick="deleteDriverCRM('${reg.id}')">حذف از دیتابیس</button>` : ''}
           </div>
         </div>
@@ -2126,10 +2126,10 @@
         ${st.wasteCount > 0 ? `<div style="background:var(--waste-bg);border:1px solid var(--waste);border-radius:10px;padding:7px 10px;font-size:0.7188rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;"><span>ضایعات ثبت‌شده روی بارها: <strong class="mono">${fmtNum(st.wasteCount)} مورد (${fmtQty(st.wasteCartons)} کارتن)</strong></span>${st.wasteLoss > 0 ? `<span class="mono">خسارت: <strong>${fmtNum(st.wasteLoss)} تومان</strong></span>` : ''}</div>` : ''}
 
         <div class="grid-2">
-          <button type="button" class="btn btn-sm btn-primary" onclick="openPaymentModal('','${escapeHtml(driverName)}')">ثبت واریزی به راننده</button>
-          <button type="button" class="btn btn-sm btn-secondary" onclick="openManualDebtModal('','${escapeHtml(driverName)}')">ثبت بدهی دستی</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="openPaymentModal('','${escapeJsStr(driverName)}')">ثبت واریزی به راننده</button>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="openManualDebtModal('','${escapeJsStr(driverName)}')">ثبت بدهی دستی</button>
         </div>
-        <button type="button" class="btn btn-sm btn-secondary btn-full" onclick="openPartyStatementPNG('driver','${escapeHtml(driverName)}')"><svg class="ic ic-sm"><use href="#ic-report-share"/></svg> صدور صورت‌حساب راننده (PNG)</button>
+        <button type="button" class="btn btn-sm btn-secondary btn-full" onclick="openPartyStatementPNG('driver','${escapeJsStr(driverName)}')"><svg class="ic ic-sm"><use href="#ic-report-share"/></svg> صدور صورت‌حساب راننده (PNG)</button>
 
         <div style="font-size:0.75rem;font-weight:800;">سوابق بارها (${fmtNum(st.recs.length)}) <span style="font-size:0.6562rem;color:var(--text-muted);font-weight:600;">(برای مشاهده جزئیات و عکس‌ها لمس کنید)</span></div>
         <div style="display:flex;flex-direction:column;gap:6px;">
@@ -2144,7 +2144,7 @@
               </div>
               <div style="display:flex;align-items:center;gap:6px;">
                 <span class="mono" style="color:var(--text-muted);">${toFaDigits(r.date)} | کرایه: ${fmtNum(r.freightCost||0)}</span>
-                ${r.op !== 'waste' ? `<button type="button" class="btn btn-xs btn-in" style="min-height:22px;padding:0 7px;font-size:0.625rem;" onclick="event.stopPropagation();closeModal('driver-profile-modal');openDriverPayoutModal('${escapeHtml(driverName)}','${r.id}')">حواله</button>` : ''}
+                ${r.op !== 'waste' ? `<button type="button" class="btn btn-xs btn-in" style="min-height:22px;padding:0 7px;font-size:0.625rem;" onclick="event.stopPropagation();closeModal('driver-profile-modal');openDriverPayoutModal('${escapeJsStr(driverName)}','${r.id}')">حواله</button>` : ''}
               </div>
             </div>`;
           }).join('') : '<div style="font-size:0.7188rem;color:var(--text-muted);">باری ثبت نشده است.</div>'}
@@ -2159,7 +2159,7 @@
             return `<div style="background:var(--in-bg);padding:7px 9px;border-radius:9px;font-size:0.7188rem;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
               <span>واریزی (${escapeHtml(p.method || '—')}) • <strong class="mono">${fmtNum(p.amount)}</strong> <span class="mono" style="color:var(--text-muted);">(${toFaDigits(p.date)})</span></span>
               ${hasPh ? `<div style="display:flex;gap:4px;">
-                <button type="button" class="btn btn-xs btn-secondary" style="min-height:32px;padding:4px 10px;font-size:0.7188rem;" onclick="viewPhotoByKey('${p.photoKey}','فیش واریزی ${escapeHtml(driverName)}','${fn}')">فیش</button>
+                <button type="button" class="btn btn-xs btn-secondary" style="min-height:32px;padding:4px 10px;font-size:0.7188rem;" onclick="viewPhotoByKey('${p.photoKey}','فیش واریزی ${escapeJsStr(driverName)}','${fn}')">فیش</button>
                 <button type="button" class="btn btn-xs btn-primary" style="min-height:32px;padding:4px 10px;font-size:0.7188rem;" onclick="downloadPhotoByKey('${p.photoKey}','${fn}')"><svg class="ic ic-sm"><use href="#ic-download"/></svg></button>
               </div>` : ''}
             </div>`;
@@ -2322,10 +2322,10 @@
                 ${headBadge}
               </div>
               <div class="tx-acc-actions">
-                <button type="button" class="tx-acc-eye" style="color:var(--in);" onclick="event.stopPropagation(); openPartyStatementPNG('buyer','${escapeHtml(name)}')" title="ارسال صورت‌حساب خریدار" aria-label="ارسال">
+                <button type="button" class="tx-acc-eye" style="color:var(--in);" onclick="event.stopPropagation(); openPartyStatementPNG('buyer','${escapeJsStr(name)}')" title="ارسال صورت‌حساب خریدار" aria-label="ارسال">
                   <svg class="ic ic-sm"><use href="#ic-share"/></svg>
                 </button>
-                <button type="button" class="tx-acc-eye" onclick="event.stopPropagation(); openBuyerProfileModal('${escapeHtml(name)}')" title="مشاهده پرونده کامل" aria-label="مشاهده">
+                <button type="button" class="tx-acc-eye" onclick="event.stopPropagation(); openBuyerProfileModal('${escapeJsStr(name)}')" title="مشاهده پرونده کامل" aria-label="مشاهده">
                   <svg class="ic ic-sm"><use href="#ic-eye"/></svg>
                 </button>
                 <svg class="ic ic-sm tx-acc-chev"><use href="#ic-chev-down"/></svg>
@@ -2372,12 +2372,12 @@
                 </div>
               </div>` : ''}
               <div class="tx-actions-bar">
-                <button type="button" class="btn btn-xs btn-primary" onclick="openBuyerProfileModal('${escapeHtml(name)}')">پرونده کامل</button>
-                <button type="button" class="btn btn-xs btn-in" onclick="openEntityPeriodReportModal('buyer','${escapeHtml(name)}')"><svg class="ic ic-sm"><use href="#ic-report-share"/></svg> گزارش دوره‌ای</button>
-                ${st.balance > 0 ? `<button type="button" class="btn btn-xs btn-in" onclick="quickSettleBuyer('${escapeHtml(name)}')">✓ ${t('تسویه کامل', 'Full Settle', 'Tam Tahsil')}</button>` : ''}
-                <button type="button" class="btn btn-xs btn-secondary" onclick="openBuyerReceiptModal('${escapeHtml(name)}')">ثبت دریافتی</button>
-                <button type="button" class="btn btn-xs btn-secondary" onclick="openPartyStatementPNG('buyer','${escapeHtml(name)}')"><svg class="ic ic-sm"><use href="#ic-share"/></svg> ارسال</button>
-                <button type="button" class="btn btn-xs btn-secondary" onclick="openBuyerFormModal('${reg ? reg.id : ''}','${escapeHtml(name)}')">${reg ? 'ویرایش' : 'ثبت ثابت'}</button>
+                <button type="button" class="btn btn-xs btn-primary" onclick="openBuyerProfileModal('${escapeJsStr(name)}')">پرونده کامل</button>
+                <button type="button" class="btn btn-xs btn-in" onclick="openEntityPeriodReportModal('buyer','${escapeJsStr(name)}')"><svg class="ic ic-sm"><use href="#ic-report-share"/></svg> گزارش دوره‌ای</button>
+                ${st.balance > 0 ? `<button type="button" class="btn btn-xs btn-in" onclick="quickSettleBuyer('${escapeJsStr(name)}')">✓ ${t('تسویه کامل', 'Full Settle', 'Tam Tahsil')}</button>` : ''}
+                <button type="button" class="btn btn-xs btn-secondary" onclick="openBuyerReceiptModal('${escapeJsStr(name)}')">ثبت دریافتی</button>
+                <button type="button" class="btn btn-xs btn-secondary" onclick="openPartyStatementPNG('buyer','${escapeJsStr(name)}')"><svg class="ic ic-sm"><use href="#ic-share"/></svg> ارسال</button>
+                <button type="button" class="btn btn-xs btn-secondary" onclick="openBuyerFormModal('${reg ? reg.id : ''}','${escapeJsStr(name)}')">${reg ? 'ویرایش' : 'ثبت ثابت'}</button>
                 ${reg?.phone ? `<a href="tel:${reg.phone}" class="btn btn-xs btn-in" style="margin-right:auto;"><svg class="ic ic-sm"><use href="#ic-phone"/></svg> تماس</a>` : ''}
               </div>
             </div>
@@ -2397,8 +2397,8 @@
           </div>` : '<div style="color:var(--text-muted);font-size:0.7188rem;">شماره تماس ثبت نشده است.</div>'}
           ${reg?.notes ? `<div style="color:var(--text-muted);font-size:0.7188rem;">${escapeHtml(toFaDigits(reg.notes))}</div>` : ''}
           <div class="tx-actions-bar" style="border-top:none;padding-top:4px;">
-            <button type="button" class="btn btn-xs btn-in" onclick="openEntityPeriodReportModal('buyer','${escapeHtml(buyerName)}')"><svg class="ic ic-sm"><use href="#ic-report-share"/></svg> گزارش دوره‌ای</button>
-            <button type="button" class="btn btn-xs btn-secondary" onclick="closeModal('buyer-profile-modal');openBuyerFormModal('${reg ? reg.id : ''}','${escapeHtml(buyerName)}')">${reg ? 'ویرایش مشخصات' : 'ثبت در خریداران ثابت'}</button>
+            <button type="button" class="btn btn-xs btn-in" onclick="openEntityPeriodReportModal('buyer','${escapeJsStr(buyerName)}')"><svg class="ic ic-sm"><use href="#ic-report-share"/></svg> گزارش دوره‌ای</button>
+            <button type="button" class="btn btn-xs btn-secondary" onclick="closeModal('buyer-profile-modal');openBuyerFormModal('${reg ? reg.id : ''}','${escapeJsStr(buyerName)}')">${reg ? 'ویرایش مشخصات' : 'ثبت در خریداران ثابت'}</button>
             ${reg ? `<button type="button" class="btn btn-xs btn-out" onclick="deleteBuyerCRM('${reg.id}')">حذف از دیتابیس</button>` : ''}
           </div>
         </div>
@@ -2407,7 +2407,7 @@
           <div class="kpi-card"><span class="kpi-label">جمع کارتن</span><span class="kpi-val mono" style="font-size:0.875rem;color:var(--accent);">${fmtQty(st.totalCartons)}</span><span style="font-size:0.625rem;color:var(--text-muted);">کارتن</span></div>
           <div class="kpi-card"><span class="kpi-label">وزن کل</span><span class="kpi-val mono" style="font-size:0.8438rem;">${st.totalKg > 0 ? fmtQty(st.totalKg) + ' ک' : '—'}</span><span style="font-size:0.625rem;color:var(--text-muted);">${st.totalKg > 0 ? fmtNum(st.totalKg/1000, 2) + ' تن' : ''}</span></div>
         </div>
-        <button type="button" class="btn btn-sm btn-primary btn-full" onclick="openPartyStatementPNG('buyer','${escapeHtml(buyerName)}')"><svg class="ic ic-sm"><use href="#ic-report-share"/></svg> صدور فاکتور / صورت‌حساب خریدار (PNG)</button>
+        <button type="button" class="btn btn-sm btn-primary btn-full" onclick="openPartyStatementPNG('buyer','${escapeJsStr(buyerName)}')"><svg class="ic ic-sm"><use href="#ic-report-share"/></svg> صدور فاکتور / صورت‌حساب خریدار (PNG)</button>
         <div style="font-size:0.75rem;font-weight:800;">سوابق بارهای خروجی (${fmtNum(st.recs.length)}) <span style="font-size:0.6562rem;color:var(--text-muted);font-weight:600;">(برای مشاهده جزئیات و عکس‌ها لمس کنید)</span></div>
         <div style="display:flex;flex-direction:column;gap:6px;">
           ${st.recs.length ? st.recs.slice(0, 25).map(r => {

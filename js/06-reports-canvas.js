@@ -203,8 +203,8 @@
               ${p.notes ? `<div class="tx-note-box">${escapeHtml(toFaDigits(p.notes))}</div>` : ''}
               <div class="tx-actions-bar">
                 <button type="button" class="btn btn-xs btn-secondary" onclick="openPaymentModal('${p.id}')">ویرایش</button>
-                ${p.photoKey ? `<button type="button" class="btn btn-xs btn-secondary" onclick="viewPhotoByKey('${p.photoKey}','فیش واریزی ${escapeHtml(p.target === 'driver' ? p.driver : getWorkerDisplayNameById(p.workerId))}','${escapeHtml(normDateEn(p.date).replace(/\//g, '-') + '-فیش-واریزی-' + (p.target === 'driver' ? p.driver : 'کارگران'))}')">فیش</button>
-                <button type="button" class="btn btn-xs btn-primary" onclick="downloadPhotoByKey('${p.photoKey}','${escapeHtml(normDateEn(p.date).replace(/\//g, '-') + '-فیش-واریزی-' + (p.target === 'driver' ? p.driver : 'کارگران'))}')"><svg class="ic ic-sm"><use href="#ic-download"/></svg> دانلود فیش</button>` : ''}
+                ${p.photoKey ? `<button type="button" class="btn btn-xs btn-secondary" onclick="viewPhotoByKey('${p.photoKey}','فیش واریزی ${escapeJsStr(p.target === 'driver' ? p.driver : getWorkerDisplayNameById(p.workerId))}','${escapeJsStr(normDateEn(p.date).replace(/\//g, '-') + '-فیش-واریزی-' + (p.target === 'driver' ? p.driver : 'کارگران'))}')">فیش</button>
+                <button type="button" class="btn btn-xs btn-primary" onclick="downloadPhotoByKey('${p.photoKey}','${escapeJsStr(normDateEn(p.date).replace(/\//g, '-') + '-فیش-واریزی-' + (p.target === 'driver' ? p.driver : 'کارگران'))}')"><svg class="ic ic-sm"><use href="#ic-download"/></svg> دانلود فیش</button>` : ''}
                 <button type="button" class="btn btn-xs btn-out" style="margin-right:auto;" onclick="deletePayment('${p.id}')">حذف</button>
               </div>
             </div>
@@ -2421,10 +2421,10 @@
               ${fPhotoCnt > 0 ? `<span class="photo-cnt-chip" style="flex-shrink:0;"><svg class="ic ic-sm" style="width:11px;height:11px;"><use href="#ic-image"/></svg> ${fmtNum(fPhotoCnt)}</span>` : ''}
             </div>
             <div class="tx-acc-actions">
-              <button type="button" class="tx-acc-eye" style="color:var(--in);" onclick="event.stopPropagation(); shareQuickEntityCard('farm','${escapeHtml(f.name)}')" title="ارسال گزارش مرغداری" aria-label="ارسال">
+              <button type="button" class="tx-acc-eye" style="color:var(--in);" onclick="event.stopPropagation(); shareQuickEntityCard('farm','${escapeJsStr(f.name)}')" title="ارسال گزارش مرغداری" aria-label="ارسال">
                 <svg class="ic ic-sm"><use href="#ic-share"/></svg>
               </button>
-              <button type="button" class="tx-acc-eye" onclick="event.stopPropagation(); openFarmProfileModal('${escapeHtml(f.name)}')" title="پرونده و گالری عکس‌ها" aria-label="مشاهده پرونده">
+              <button type="button" class="tx-acc-eye" onclick="event.stopPropagation(); openFarmProfileModal('${escapeJsStr(f.name)}')" title="پرونده و گالری عکس‌ها" aria-label="مشاهده پرونده">
                 <svg class="ic ic-sm"><use href="#ic-eye"/></svg>
               </button>
               <svg class="ic ic-sm tx-acc-chev"><use href="#ic-chev-down"/></svg>
@@ -2450,8 +2450,8 @@
               </div>
             </div>
             <div class="tx-actions-bar">
-              <button type="button" class="btn btn-xs btn-primary" onclick="openFarmProfileModal('${escapeHtml(f.name)}')"><svg class="ic ic-sm"><use href="#ic-image"/></svg> سوابق و عکس‌ها (${fmtNum(fPhotoCnt)})</button> <button type="button" class="btn btn-xs btn-in" onclick="openEntityPeriodReportModal('farm','${escapeHtml(f.name)}')"><svg class="ic ic-sm"><use href="#ic-report-share"/></svg> گزارش دوره‌ای</button>
-              <button type="button" class="btn btn-xs btn-in" onclick="shareQuickEntityCard('farm','${escapeHtml(f.name)}')"><svg class="ic ic-sm"><use href="#ic-share"/></svg> ارسال گزارش</button>
+              <button type="button" class="btn btn-xs btn-primary" onclick="openFarmProfileModal('${escapeJsStr(f.name)}')"><svg class="ic ic-sm"><use href="#ic-image"/></svg> سوابق و عکس‌ها (${fmtNum(fPhotoCnt)})</button> <button type="button" class="btn btn-xs btn-in" onclick="openEntityPeriodReportModal('farm','${escapeJsStr(f.name)}')"><svg class="ic ic-sm"><use href="#ic-report-share"/></svg> گزارش دوره‌ای</button>
+              <button type="button" class="btn btn-xs btn-in" onclick="shareQuickEntityCard('farm','${escapeJsStr(f.name)}')"><svg class="ic ic-sm"><use href="#ic-share"/></svg> ارسال گزارش</button>
             </div>
           </div>
         </div>`;
@@ -2574,7 +2574,7 @@
             </div>
             <div style="display:flex;align-items:center;gap:5px;">
               <strong class="mono" style="color:var(--out);">${fmtMoney(fc.amount)}</strong>
-              ${fc.photo ? `<button type="button" class="btn btn-xs btn-secondary" onclick="openPhotoViewerDirect('${fc.photo}','${escapeHtml(fc.category)}')"><svg class="ic ic-sm"><use href="#ic-image"/></svg></button>` : ''}
+              ${fc.photo ? `<button type="button" class="btn btn-xs btn-secondary" onclick="openPhotoViewerDirect('${fc.photo}','${escapeJsStr(fc.category)}')"><svg class="ic ic-sm"><use href="#ic-image"/></svg></button>` : ''}
               <button type="button" class="btn btn-xs btn-out" onclick="deleteFixedCost('${fc.id}')"><svg class="ic ic-sm"><use href="#ic-trash"/></svg></button>
             </div>
           </div>`;
@@ -3091,7 +3091,7 @@
       }
 
       ctx.textAlign = 'center'; ctx.fillStyle = C.muted; ctx.font = `700 16px ${fontBase}`;
-      ctx.fillText(`CoopStock v8.6.1  •  ${periodLbl}`, W / 2, H - 26);
+      ctx.fillText(`CoopStock v8.6.2  •  ${periodLbl}`, W / 2, H - 26);
 
       _eprState.dataUrl = canvas.toDataURL('image/png');
       _eprState.filename = buildExportFileName('Statement', 'png');
@@ -3227,8 +3227,8 @@
           <div class="kpi-card"><span class="kpi-label">نرخ ضایعات</span><span class="kpi-val mono" style="font-size:0.875rem;color:${rate > 3 ? 'var(--out)' : rate > 1 ? 'var(--waste)' : 'var(--in)'};">${fmtNum(rate, 2)}٪</span><span style="font-size:0.625rem;color:var(--text-muted);">${fmtQty(wasteQty)} کارتن</span></div>
         </div>
         <div class="grid-2">
-          <button type="button" class="btn btn-sm btn-primary" onclick="openEntityPeriodReportModal('farm','${escapeHtml(farmName)}')"><svg class="ic ic-sm"><use href="#ic-report-share"/></svg> گزارش دوره‌ای</button>
-          <button type="button" class="btn btn-sm btn-in" onclick="shareQuickEntityCard('farm','${escapeHtml(farmName)}')"><svg class="ic ic-sm"><use href="#ic-share"/></svg> کارت خلاصه</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="openEntityPeriodReportModal('farm','${escapeJsStr(farmName)}')"><svg class="ic ic-sm"><use href="#ic-report-share"/></svg> گزارش دوره‌ای</button>
+          <button type="button" class="btn btn-sm btn-in" onclick="shareQuickEntityCard('farm','${escapeJsStr(farmName)}')"><svg class="ic ic-sm"><use href="#ic-share"/></svg> کارت خلاصه</button>
         </div>
         <div style="font-size:0.75rem;font-weight:800;">سوابق ثبت‌شده (${fmtNum(recs.length)}) <span style="font-size:0.6562rem;color:var(--text-muted);font-weight:600;">(برای مشاهده جزئیات و عکس‌ها لمس کنید)</span></div>
         <div style="display:flex;flex-direction:column;gap:6px;">
