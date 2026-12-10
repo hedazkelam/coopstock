@@ -1,5 +1,5 @@
     /* =========================================================================
-       ۲۰. موتور امکانات بروزرسانی‌شده (۵۴ قابلیت) و آموزش تصویری ۶ فصلی مصور (FA/EN/TR) — نسخه ۸.۶.۵
+       ۲۰. موتور امکانات بروزرسانی‌شده (۵۴ قابلیت) و آموزش تصویری ۶ فصلی مصور (FA/EN/TR) — نسخه ۸.۶.۶
        ========================================================================= */
     let _activeGuideChapter = 0;
 
@@ -617,24 +617,87 @@
 
 
     /* =========================================================================
-       ۱۸. موتور جامع دوزبانه (فارسی / انگلیسی آمریکایی — فاز ۱، نسخه ۸.۶.۵)
+       ۱۸. موتور جامع دوزبانه (فارسی / انگلیسی آمریکایی — فاز ۱، نسخه ۸.۶.۶)
        ========================================================================= */
     const CoopI18n = (() => {
       const EXACT = {
         'سرور ابری و همگام‌سازی (Supabase)': 'Cloud Server & Sync (Supabase)',
+        'مرکز فرماندهی': 'Command Center',
         'مرکز فرماندهی سوپرادمین': 'SuperAdmin Command Center',
         'مرکز فرماندهی و داشبورد آماری مدیریت کل': 'SuperAdmin Command Center & Analytics',
         'مدیریت کل': 'SuperAdmin',
+        'نمای جامع کاربران، بازدیدها، درآمد تتر و کنترل کامل سیستم': 'Comprehensive overview of users, visits, USDT revenue & system control',
+        'بروزرسانی لحظه‌ای': 'Live Refresh',
+        'کد SQL دیتابیس': 'Database SQL Code',
+        'بازگشت به انبار': 'Back to Warehouse',
+        'کل بازدیدها': 'Total Visits',
+        'کاربران ثبت‌نامی': 'Registered Users',
+        'درآمد تتر (USDT)': 'USDT Revenue',
+        'دستگاه‌های متصل': 'Connected Devices',
+        'سرور ابری و همگام‌سازی (Supabase)': 'Cloud Server & Sync (Supabase)',
+        'راهنما و کد SQL': 'Guide & SQL Code',
+        'سرور ابری (Supabase)': 'Cloud Server (Supabase)',
+        'آدرس پروژه (Project URL)': 'Project URL',
+        'کلید عمومی (Anon Public Key)': 'Anon Public Key',
+        'ذخیره و اتصال سرور': 'Save & Connect Server',
+        'بروزرسانی لیست کاربران': 'Refresh Users List',
+        'همگام‌سازی ابری': 'Cloud Sync',
+        'انجام نشده': 'Not synced yet',
+        'ارسال به ابر (Push)': 'Push to Cloud',
+        'دریافت از ابر (Pull)': 'Pull from Cloud',
+        'همگام‌سازی خودکار': 'Auto Cloud Sync',
+        'آماده': 'Ready',
+        'تاریخچه تغییرات': 'Audit Log',
+        'کاربران و دستگاه‌ها': 'Users & Devices',
+        'کیف پول و تعرفه': 'Wallet & Pricing',
+        'کیف پول و تعرفه‌ها': 'Wallet & Pricing',
+        'کل ثبت‌نامی‌ها': 'Total Registered',
+        'فعال (تأییدشده)': 'Active (Approved)',
+        'غیرفعال / منتظر': 'Inactive / Pending',
+        'همه': 'All',
+        'منتظر / غیرفعال': 'Pending / Inactive',
+        'فعال‌ها': 'Active',
+        'جستجوی کاربر...': 'Search user...',
+        'دستگاه‌های متصل و قفل سخت‌افزاری': 'Connected Devices & Hardware Lock',
+        'دستگاه‌های متصل و مجوزهای سخت‌افزاری': 'Connected Devices & Hardware Licenses',
+        'آدرس فعال فعلی (TRC20)': 'Current Active Address (TRC20)',
+        'آماده بررسی': 'Ready to Verify',
+        'آدرس کیف پول دریافت تتر (USDT - TRC20)': 'USDT Receiver Wallet Address (TRC20)',
+        'کپی': 'Copy',
+        'آدرس TRC20 معتبر معمولاً با حرف T شروع شده و ۳۴ کاراکتر است.': 'A valid TRC20 address starts with T and is 34 characters long.',
+        'تعرفه ماهانه (USDT)': 'Monthly Price (USDT)',
+        'تعرفه سالانه (USDT)': 'Yearly Price (USDT)',
+        'ذخیره کیف پول و تعرفه‌ها در سرور': 'Save Wallet & Pricing to Server',
+        'تاریخچه تغییر آدرس کیف پول': 'Wallet Address Change History',
+        'روند ۷ روزه بازدیدها و ثبت‌نام کاربران': '7-Day Visits & User Sign-ups Trend',
+        'نمودار روندی': 'Trend Chart',
+        'نسبت کاربران Pro به رایگان و در انتظار': 'Pro vs. Free & Pending Users Ratio',
+        'تفکیک پلن‌ها': 'Plan Breakdown',
+        'تحلیل درآمد اشتراک‌های تتر (TRC20)': 'USDT (TRC20) Subscription Revenue',
+        'مالی و اشتراک': 'Finance & Plans',
+        'پلتفرم‌ها و دستگاه‌های بازدیدکنندگان': 'Visitor Platforms & Devices',
+        'گزارش تحلیلی و مدیریتی هوشمند': 'Smart Executive Analytics Report',
+        'منتظر تأیید': 'Pending Approval',
+        'جستجوی نام، ایمیل یا شماره موبایل کاربر...': 'Search user name, email, or phone...',
+        'ایمیل یا نام کاربری': 'Email or Username',
+        'رمز عبور': 'Password',
+        'مرا به خاطر بسپار': 'Remember me',
+        'ورود': 'Sign In',
+        'ثبت‌نام': 'Sign Up',
+        'نام و نام خانوادگی': 'Full Name',
+        'شماره موبایل': 'Mobile Number',
+        'ایمیل': 'Email',
+        'رمز عبور (حداقل ۶ رقم)': 'Password (min 6 chars)',
         'اجاره و هزینه‌های ثابت': 'Rent & Fixed Costs',
         'ثبت هزینه': 'Add Expense',
         'ثبت اجاره / هزینه ثابت': 'Record Rent / Fixed Cost',
         'حواله اجاره انبار': 'Warehouse Rent Payout',
         'سرویس‌ها و بارهای کارگران': 'Crew Trips & Loads',
         'گزارش لیست سرویس‌های کارگران': 'Crew Trips List Report',
-        'CoopStock — نسخه ۸.۶.۵': 'CoopStock — v8.6.5',
-        'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۶.۵)': 'CoopStock — Smart Egg Warehouse & Finance (v8.6.5)',
-        'نسخه ۸.۶.۵': 'v8.6.5',
-        '۸.۶.۵': '8.6.5',
+        'CoopStock — نسخه ۸.۶.۶': 'CoopStock — v8.6.6',
+        'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۶.۶)': 'CoopStock — Smart Egg Warehouse & Finance (v8.6.6)',
+        'نسخه ۸.۶.۶': 'v8.6.6',
+        '۸.۶.۶': '8.6.6',
         'تشخیص خودکار (IP / موقعیت)': 'Auto-Detect (IP / Location)',
         '🌐 تشخیص خودکار (IP / موقعیت)': 'Auto-Detect (IP / Location)',
         'تشخیص خودکار کشور، زبان و تم روز/شب': 'Auto-Detect Country, Language & Day/Night Theme',
@@ -700,7 +763,7 @@
         'تصویر گزارش انتخابی ذخیره شد': 'Selected report image saved',
         'متن گزارش انتخابی کپی شد': 'Selected report text copied',
         // Brand & Header
-        'CoopStock — نسخه ۸.۶.۵': 'CoopStock — v8.6.5',
+        'CoopStock — نسخه ۸.۶.۶': 'CoopStock — v8.6.6',
         'نمای گرافیکی ظرفیت و سلامت بار': 'Capacity & Freshness Visual Gauges',
         'سطح انیمیشن و جلوه‌های بصری': 'Animation & Visual Motion Level',
         'استاندارد': 'Standard',
@@ -714,11 +777,11 @@
         'تراز حجم انبار': 'Stock Volume Index',
         'شاخص تازگی (FIFO)': 'FIFO Freshness',
         'بدون بار مانده': 'No aged stock',
-        'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۶.۵)': 'CoopStock — Smart Egg Warehouse & Finance (v8.6.5)',
+        'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۶.۶)': 'CoopStock — Smart Egg Warehouse & Finance (v8.6.6)',
         'مدیریت هوشمند انبار تخم‌مرغ، مالی و رانندگان': 'Smart Egg Warehouse, Finance & Driver Management',
         'ساخته‌شده توسط': 'Created by',
-        'نسخه ۸.۶.۵': 'v8.6.5',
-        '۸.۶.۵': '8.6.5',
+        'نسخه ۸.۶.۶': 'v8.6.6',
+        '۸.۶.۶': '8.6.6',
         'آفلاین': 'Offline',
         'امروز: --': 'Today: --',
         'انبار فعال': 'Active Warehouse',
@@ -1482,7 +1545,7 @@
         "خطا در برش تصویر": "Error cropping image",
         "خطا در خواندن CSV": "Error reading CSV",
         "خطا در خواندن تصویر": "Error reading image",
-        "خوش آمدید به CoopStock نسخه ۸.۶.۵": "Welcome to CoopStock v8.6.5",
+        "خوش آمدید به CoopStock نسخه ۸.۶.۶": "Welcome to CoopStock v8.6.6",
         "بکاپ کامل CoopStock": "CoopStock Full Backup",
         "صورت‌حساب کارگران CoopStock": "CoopStock Crew Statement",
         "مستندات بار CoopStock": "CoopStock Load Photos",
@@ -1901,7 +1964,7 @@
         'مثلاً انبارگردانی پایان هفته': 'e.g. Weekend stocktake',
         'مثلاً: کل بار فردا صبح بارگیری می‌شود...': 'e.g. Remaining stock ships tomorrow morning...',
       
-        // --- Simplified UI Copy (v8.6.5) ---
+        // --- Simplified UI Copy (v8.6.6) ---
         'پیمانکار پیش‌فرض انبار': 'Default Contractor',
         'نام کاربری': 'Username',
         'ایمیل حساب کاربری': 'Account Email',
@@ -2743,10 +2806,10 @@
         try {
           walkAndApply(document.body, isLtr());
           document.title = isTr()
-            ? 'CoopStock — Akıllı Yumurta Deposu ve Finans (v8.6.5)'
+            ? 'CoopStock — Akıllı Yumurta Deposu ve Finans (v8.6.6)'
             : (isEn()
-              ? 'CoopStock — Smart Egg Warehouse & Finance (v8.6.5)'
-              : 'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۶.۵)');
+              ? 'CoopStock — Smart Egg Warehouse & Finance (v8.6.6)'
+              : 'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۶.۶)');
         } finally {
           isTranslating = false;
         }
@@ -2772,7 +2835,7 @@
 
     /* =========================================================================
        ۱۹. فاز ۱، ۲ و ۳ جامع: مطالبات خریداران، سطل زباله، دمو، پلاک بین‌المللی،
-           همگام‌سازی ابری Supabase، نقش‌های کاربری، پلن Pro و زبان ترکی (TR) — نسخه ۸.۶.۵
+           همگام‌سازی ابری Supabase، نقش‌های کاربری، پلن Pro و زبان ترکی (TR) — نسخه ۸.۶.۶
        ========================================================================= */
 
     /* --- ۱. سطل زباله هوشمند ۷ روزه (Smart Trash & Restore) --- */
@@ -3090,7 +3153,7 @@
 
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
-      ctx.fillText(`CoopStock v8.6.5 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
+      ctx.fillText(`CoopStock v8.6.6 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
 
       const dataUrl = canvas.toDataURL('image/png');
       state.buyersRep.dataUrl = dataUrl;
@@ -3216,7 +3279,7 @@
       setPh('df-bank-iban', 'IR...', 'IBAN / Routing #', 'TR00 ...');
     }
 
-    /* --- موتور حواله رسمی پرداخت کرایه راننده برای حسابدار (نسخه ۸.۶.۵) --- */
+    /* --- موتور حواله رسمی پرداخت کرایه راننده برای حسابدار (نسخه ۸.۶.۶) --- */
     function openDriverPayoutModal(driverName, recordId = '') {
       const name = String(driverName || '').trim();
       if (!name) return showToast(t('نام راننده مشخص نیست', 'Driver name is missing', 'Şoför adı eksik'));
@@ -3408,7 +3471,7 @@
 
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
-      ctx.fillText(`CoopStock v8.6.5 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
+      ctx.fillText(`CoopStock v8.6.6 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
 
       const dataUrl = canvas.toDataURL('image/png');
       state.driverPayout.dataUrl = dataUrl;
@@ -3617,8 +3680,72 @@
 
     const TR_EXACT = {
         'سرور ابری و همگام‌سازی (Supabase)': 'Bulut Sunucu ve Senkronizasyon (Supabase)',
+        'مرکز فرماندهی': 'Komuta Merkezi',
         'مرکز فرماندهی سوپرادمین': 'Süper Yönetici Komuta Merkezi',
         'مرکز فرماندهی و داشبورد آماری مدیریت کل': 'Süper Yönetici Komuta Merkezi ve Analitik',
+        'مدیریت کل': 'Süper Yönetici',
+        'نمای جامع کاربران، بازدیدها، درآمد تتر و کنترل کامل سیستم': 'Kullanıcılar, ziyaretler, USDT geliri ve tam sistem kontrolü',
+        'بروزرسانی لحظه‌ای': 'Anlık Yenile',
+        'کد SQL دیتابیس': 'Veritabanı SQL Kodu',
+        'بازگشت به انبار': 'Depoya Dön',
+        'کل بازدیدها': 'Toplam Ziyaret',
+        'کاربران ثبت‌نامی': 'Kayıtlı Kullanıcılar',
+        'درآمد تتر (USDT)': 'USDT Geliri',
+        'دستگاه‌های متصل': 'Bağlı Cihazlar',
+        'سرور ابری و همگام‌سازی (Supabase)': 'Bulut Sunucu ve Eşitleme (Supabase)',
+        'راهنما و کد SQL': 'Rehber ve SQL Kodu',
+        'سرور ابری (Supabase)': 'Bulut Sunucu (Supabase)',
+        'آدرس پروژه (Project URL)': 'Proje URL Adresi',
+        'کلید عمومی (Anon Public Key)': 'Genel Anahtar (Anon Key)',
+        'ذخیره و اتصال سرور': 'Kaydet ve Bağlan',
+        'بروزرسانی لیست کاربران': 'Kullanıcı Listesini Yenile',
+        'همگام‌سازی ابری': 'Bulut Eşitleme',
+        'انجام نشده': 'Henüz eşitlenmedi',
+        'ارسال به ابر (Push)': 'Buluta Gönder (Push)',
+        'دریافت از ابر (Pull)': 'Buluttan Al (Pull)',
+        'همگام‌سازی خودکار': 'Otomatik Bulut Eşitleme',
+        'آماده': 'Hazır',
+        'تاریخچه تغییرات': 'Değişiklik Geçmişi',
+        'کاربران و دستگاه‌ها': 'Kullanıcılar ve Cihazlar',
+        'کیف پول و تعرفه': 'Cüzdan ve Tarife',
+        'کیف پول و تعرفه‌ها': 'Cüzdan ve Tarifeler',
+        'کل ثبت‌نامی‌ها': 'Toplam Kayıtlı',
+        'فعال (تأییدشده)': 'Aktif (Onaylı)',
+        'غیرفعال / منتظر': 'Pasif / Bekleyen',
+        'همه': 'Tümü',
+        'منتظر / غیرفعال': 'Bekleyen / Pasif',
+        'فعال‌ها': 'Aktifler',
+        'جستجوی کاربر...': 'Kullanıcı ara...',
+        'دستگاه‌های متصل و قفل سخت‌افزاری': 'Bağlı Cihazlar ve Donanım Kilidi',
+        'دستگاه‌های متصل و مجوزهای سخت‌افزاری': 'Bağlı Cihazlar ve Donanım Lisansları',
+        'آدرس فعال فعلی (TRC20)': 'Mevcut Aktif Adres (TRC20)',
+        'آماده بررسی': 'Kontrole Hazır',
+        'آدرس کیف پول دریافت تتر (USDT - TRC20)': 'USDT Alıcı Cüzdan Adresi (TRC20)',
+        'کپی': 'Kopyala',
+        'آدرس TRC20 معتبر معمولاً با حرف T شروع شده و ۳۴ کاراکتر است.': 'Geçerli bir TRC20 adresi T ile başlar ve 34 karakterdir.',
+        'تعرفه ماهانه (USDT)': 'Aylık Tarife (USDT)',
+        'تعرفه سالانه (USDT)': 'Yıllık Tarife (USDT)',
+        'ذخیره کیف پول و تعرفه‌ها در سرور': 'Cüzdan ve Tarifeleri Kaydet',
+        'تاریخچه تغییر آدرس کیف پول': 'Cüzdan Adresi Değişiklik Geçmişi',
+        'روند ۷ روزه بازدیدها و ثبت‌نام کاربران': '7 Günlük Ziyaret ve Kayıt Trendi',
+        'نمودار روندی': 'Trend Grafiği',
+        'نسبت کاربران Pro به رایگان و در انتظار': 'Pro, Ücretsiz ve Bekleyen Kullanıcı Oranı',
+        'تفکیک پلن‌ها': 'Plan Dağılımı',
+        'تحلیل درآمد اشتراک‌های تتر (TRC20)': 'USDT (TRC20) Abonelik Geliri',
+        'مالی و اشتراک': 'Finans ve Abonelik',
+        'پلتفرم‌ها و دستگاه‌های بازدیدکنندگان': 'Ziyaretçi Platformları ve Cihazlar',
+        'گزارش تحلیلی و مدیریتی هوشمند': 'Akıllı Yönetici Analiz Raporu',
+        'منتظر تأیید': 'Onay Bekliyor',
+        'جستجوی نام، ایمیل یا شماره موبایل کاربر...': 'Kullanıcı adı, e-posta veya telefon ara...',
+        'ایمیل یا نام کاربری': 'E-posta veya Kullanıcı Adı',
+        'رمز عبور': 'Şifre',
+        'مرا به خاطر بسپار': 'Beni hatırla',
+        'ورود': 'Giriş Yap',
+        'ثبت‌نام': 'Kayıt Ol',
+        'نام و نام خانوادگی': 'Ad Soyad',
+        'شماره موبایل': 'Cep Telefonu',
+        'ایمیل': 'E-posta',
+        'رمز عبور (حداقل ۶ رقم)': 'Şifre (en az 6 karakter)',
         'مدیریت کل': 'Süper Yönetici',
         'اجاره و هزینه‌های ثابت': 'Kira ve Sabit Giderler',
         'ثبت هزینه': 'Gider Ekle',
@@ -3626,10 +3753,10 @@
         'حواله اجاره انبار': 'Depo Kira Ödeme Talimatı',
         'سرویس‌ها و بارهای کارگران': 'Ekip Seferleri ve Yükleri',
         'گزارش لیست سرویس‌های کارگران': 'Ekip Sefer Listesi Raporu',
-        'CoopStock — نسخه ۸.۶.۵': 'CoopStock — v8.6.5',
-        'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۶.۵)': 'CoopStock — Akıllı Yumurta Deposu ve Finans (v8.6.5)',
-        'نسخه ۸.۶.۵': 'v8.6.5',
-        '۸.۶.۵': '8.6.5',
+        'CoopStock — نسخه ۸.۶.۶': 'CoopStock — v8.6.6',
+        'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۶.۶)': 'CoopStock — Akıllı Yumurta Deposu ve Finans (v8.6.6)',
+        'نسخه ۸.۶.۶': 'v8.6.6',
+        '۸.۶.۶': '8.6.6',
         'تشخیص خودکار (IP / موقعیت)': 'Otomatik Algıla (IP / Konum)',
         'خودکار (IP + موقعیت)': 'Otomatik (IP + Konum)',
         'در حال تشخیص موقعیت و ساعت محلی...': 'Yerel konum ve saat algılanıyor...',
@@ -3831,12 +3958,12 @@
         'نرخ ارز': 'Döviz Kuru',
         'وانت': 'Kamyonet',
         'یادداشت': 'Not',
-      "CoopStock — نسخه ۸.۶.۵": "CoopStock — v8.6.5",
-      "CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۶.۵)": "CoopStock — Akıllı Yumurta Deposu ve Finans (v8.6.5)",
+      "CoopStock — نسخه ۸.۶.۶": "CoopStock — v8.6.6",
+      "CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۶.۶)": "CoopStock — Akıllı Yumurta Deposu ve Finans (v8.6.6)",
       "مدیریت هوشمند انبار تخم‌مرغ، مالی و رانندگان": "Akıllı Yumurta Deposu, Finans ve Şoför Yönetimi",
       "ساخته‌شده توسط": "Geliştiren:",
-      "نسخه ۸.۶.۵": "v8.6.5",
-      "۸.۶.۵": "8.6.5",
+      "نسخه ۸.۶.۶": "v8.6.6",
+      "۸.۶.۶": "8.6.6",
       "آفلاین": "Çevrimdışı",
       "امروز: --": "Bugün: --",
       "انبار فعال": "Aktif Depo",
@@ -4738,7 +4865,7 @@
       "نرخ‌های ارز ذخیره شد": "Döviz kurları kaydedildi",
       "امضای لمسی روی رسید ثبت شد": "Dokunmatik imza makbuza eklendi",
       "امضای لمسی روی صورت‌حساب ثبت شد": "Dokunmatik imza ekstreye eklendi",
-      "خوش آمدید به CoopStock نسخه ۸.۶.۵": "CoopStock v8.6.5 sürümüne hoş geldiniz",
+      "خوش آمدید به CoopStock نسخه ۸.۶.۶": "CoopStock v8.6.6 sürümüne hoş geldiniz",
       "تفاوت: ۰ کارتن": "Fark: 0 Koli",
       "معادل کل: ۰ کارتن": "Toplam Eşdeğer: 0 Koli",
       "نرخ: ۰٪": "Oran: %0",
@@ -4748,7 +4875,7 @@
       "سال قبل": "Önceki Yıl",
       "سال بعد": "Sonraki Yıl",
     
-        // --- Simplified UI Copy (v8.6.5) ---
+        // --- Simplified UI Copy (v8.6.6) ---
         'پیمانکار پیش‌فرض انبار': 'Varsayılan Taşeron',
         'نام کاربری': 'Kullanıcı Adı',
         'ایمیل حساب کاربری': 'Hesap E-postası',
@@ -5481,7 +5608,7 @@
 
 
     /* =========================================================================
-       ۲۱. موتور جامع نسخه ۸.۶.۵: الگوهای سریع، امانی/پالت، سردخانه، پیش‌بینی موجودی،
+       ۲۱. موتور جامع نسخه ۸.۶.۶: الگوهای سریع، امانی/پالت، سردخانه، پیش‌بینی موجودی،
            ماشین‌حساب داخل فیلد، سلامت حافظه، Auto-Sync، Audit Log و QR آفلاین واقعی
        ========================================================================= */
 
@@ -6447,7 +6574,7 @@
     }
 
     /* =========================================================================
-       موتور تشخیص هوشمند کشور، زبان، واحدها و تم روز/شب (IP + موقعیت گوشی) — نسخه ۸.۶.۵
+       موتور تشخیص هوشمند کشور، زبان، واحدها و تم روز/شب (IP + موقعیت گوشی) — نسخه ۸.۶.۶
        ========================================================================= */
     const CoopGeoSmart = {
       cacheKey: 'coopstock_geo_cache',
@@ -6911,3 +7038,16 @@
     } else {
       bootApp();
     }
+
+    (function hookSuperAdminLangSync() {
+      const origSetLang = window.setAppLang;
+      if (typeof origSetLang === 'function') {
+        window.setAppLang = function() {
+          const r = origSetLang.apply(this, arguments);
+          try { if (typeof syncSuperAdminNavLabels === 'function') syncSuperAdminNavLabels(); } catch (e) {}
+          try { if (typeof renderSuperAdminDashboard === 'function' && isCloudAdmin()) renderSuperAdminDashboard(); } catch (e) {}
+          try { document.querySelectorAll('select').forEach(s => { if (typeof syncCustomSelectTrigger === 'function') syncCustomSelectTrigger(s); }); } catch (e) {}
+          return r;
+        };
+      }
+    })();

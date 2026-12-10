@@ -2565,7 +2565,7 @@
 
 
     /* =========================================================================
-       ۲۴. کارت VIP مدیریت کل در سایدبار، دکمه آیکونی موبایل و پنل مدیریت کل (نسخه ۸.۶.۵)
+       ۲۴. کارت VIP مدیریت کل در سایدبار، دکمه آیکونی موبایل و پنل مدیریت کل (نسخه ۸.۶.۶)
        ========================================================================= */
     html:not(.is-superadmin-authorized) #sb-nav-superadmin,
     html:not(.is-superadmin-authorized) #hdr-superadmin-btn,
@@ -2729,4 +2729,110 @@
       .main-content {
         padding-bottom: calc((24px * var(--ui-scale, 1)) + env(safe-area-inset-bottom, 0px)) !important;
       }
+    }
+
+    /* بج نسخه هدر کنار لوگو و استایل منوی انتخاب‌گر اختصاصی هم‌رنگ با تم (نسخه ۸.۶.۶) */
+    .header-ver-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
+      border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--border-strong));
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+      flex-shrink: 0;
+    }
+    .header-ver-badge:hover {
+      transform: translateY(-1px);
+      background: color-mix(in srgb, var(--accent) 22%, var(--surface-2));
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 24%, transparent);
+    }
+    .header-ver-badge:active {
+      transform: scale(0.96);
+    }
+
+    .coop-native-select-hidden {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .coop-custom-select-btn {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 13px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: start;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .coop-custom-select-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 6%, var(--surface-2));
+    }
+    .coop-custom-select-btn:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+    }
+    .coop-custom-select-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .coop-cs-arrow {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .coop-select-opt {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: start;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .coop-select-opt:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 10%, var(--surface-2));
+    }
+    .coop-select-opt.active {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 16%, var(--surface-2));
+      color: var(--accent);
+      font-weight: 800;
+    }
+    .coop-select-check {
+      font-weight: 900;
+      color: var(--accent);
+      flex-shrink: 0;
     }

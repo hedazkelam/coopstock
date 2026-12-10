@@ -1,8 +1,8 @@
     /* =========================================================================
        ۰. خطایاب ظریف غیرمسدودکننده (ضدقفل در اجرای موبایل)
        ========================================================================= */
-    const APP_VERSION = '8.6.5';
-    const APP_VERSION_FA = '۸.۶.۵';
+    const APP_VERSION = '8.6.6';
+    const APP_VERSION_FA = '۸.۶.۶';
     const APP_VERSION_SLUG = 'v' + APP_VERSION.replace(/\./g, '_');
     function getCoopVersionText(lang) {
       const l = lang || (typeof getAppLang === 'function' ? getAppLang() : 'fa');
@@ -20,6 +20,13 @@
         const introPill = document.getElementById('intro-ver-pill');
         if (introPill) {
           introPill.textContent = l === 'fa' ? `CoopStock — نسخه ${APP_VERSION_FA}` : `CoopStock — v${APP_VERSION}`;
+        }
+        const hdrVerPill = document.getElementById('header-ver-pill');
+        if (hdrVerPill) {
+          hdrVerPill.textContent = l === 'fa' ? `v${APP_VERSION_FA}` : `v${APP_VERSION}`;
+          hdrVerPill.title = l === 'tr'
+            ? `CoopStock v${APP_VERSION} — Sürüm Bilgisi`
+            : (l === 'en' ? `CoopStock v${APP_VERSION} — Version Info` : `مشخصات نسخه ${APP_VERSION_FA} CoopStock`);
         }
         document.querySelectorAll('.ver-pill').forEach(el => {
           const cur = (el.textContent || '').trim();
@@ -304,7 +311,7 @@
         if (titleEl) titleEl.textContent = opts.title || t('تایید عملیات', 'Confirm Action', 'İşlemi Onayla');
         if (msgEl) msgEl.textContent = message || '';
         if (inpWrap) inpWrap.classList.add('hidden');
-        if (cancelBtn) cancelBtn.textContent = opts.cancelText || t('انصراف', 'Cancel', 'İptal');
+        if (cancelBtn) { cancelBtn.classList.remove('hidden'); cancelBtn.textContent = opts.cancelText || t('انصراف', 'Cancel', 'İptal'); }
         if (okBtn) okBtn.textContent = opts.okText || t('تایید', 'Confirm', 'Onayla');
         if (modal) modal.classList.remove('hidden');
         setTimeout(() => { if (okBtn) okBtn.focus(); }, 30);
@@ -325,10 +332,42 @@
         if (msgEl) msgEl.textContent = message || '';
         if (inpWrap) inpWrap.classList.remove('hidden');
         if (inp) inp.value = defaultValue || '';
-        if (cancelBtn) cancelBtn.textContent = opts.cancelText || t('انصراف', 'Cancel', 'İptal');
+        if (cancelBtn) { cancelBtn.classList.remove('hidden'); cancelBtn.textContent = opts.cancelText || t('انصراف', 'Cancel', 'İptal'); }
         if (okBtn) okBtn.textContent = opts.okText || t('ذخیره', 'Save', 'Kaydet');
         if (modal) modal.classList.remove('hidden');
-        setTimeout(() => { if (inp) { inp.focus(); inp.select(); } }, 30);
+      
+    function showAppAlert(message, opts = {}) {
+      return new Promise(resolve => {
+        if (_appDialogResolver) resolveAppDialog(null);
+        _appDialogResolver = () => resolve(true);
+        const modal = document.getElementById('app-dialog-modal');
+        const titleEl = document.querySelector('#app-dialog-title span');
+        const msgEl = document.getElementById('app-dialog-msg');
+        const inpWrap = document.getElementById('app-dialog-input-wrap');
+        const cancelBtn = document.getElementById('app-dialog-cancel-btn');
+        const okBtn = document.getElementById('app-dialog-ok-btn');
+        if (titleEl) titleEl.textContent = opts.title || t('اعلان سیستم', 'System Notice', 'Sistem Bildirimi');
+        if (msgEl) msgEl.textContent = String(message || '');
+        if (inpWrap) inpWrap.classList.add('hidden');
+        if (cancelBtn) cancelBtn.classList.add('hidden');
+        if (okBtn) okBtn.textContent = opts.okText || t('متوجه شدم', 'OK', 'Tamam');
+        if (modal) modal.classList.remove('hidden');
+        setTimeout(() => { if (okBtn) okBtn.focus(); }, 30);
+      });
+    }
+    window.appConfirm = showAppConfirm;
+    window.appAlert = showAppAlert;
+    window.appPrompt = showAppPrompt;
+    try {
+      window.alert = function(msg) {
+        if (document.getElementById('app-dialog-modal')) {
+          showAppAlert(msg);
+        } else if (typeof showToast === 'function') {
+          showToast(String(msg || ''));
+        }
+      };
+    } catch (e) {}
+  setTimeout(() => { if (inp) { inp.focus(); inp.select(); } }, 30);
       });
     }
 
@@ -655,12 +694,12 @@
       records: [],
       payments: [],
       drivers: [],      // دیتابیس اختصاصی رانندگان (نسخه ۵.۷.۰)
-      workers: [],      // کارگران و پیمانکاران (نسخه ۸.۶.۵)
+      workers: [],      // کارگران و پیمانکاران (نسخه ۸.۶.۶)
       buyers: [],       // دیتابیس اختصاصی خریداران (نسخه ۵.۹.۹)
-      templates: [],    // الگوهای ثبت سریع ۱ لمسی (نسخه ۸.۶.۵)
-      containers: [],   // مدیریت امانی‌ها: پالت، سبد و کارتن برگشتی (نسخه ۸.۶.۵)
-      coldLogs: [],     // پایش دمای سردخانه / انبار (نسخه ۸.۶.۵)
-      auditLogs: [],    // تاریخچه تغییرات و حسابرسی (نسخه ۸.۶.۵)
+      templates: [],    // الگوهای ثبت سریع ۱ لمسی (نسخه ۸.۶.۶)
+      containers: [],   // مدیریت امانی‌ها: پالت، سبد و کارتن برگشتی (نسخه ۸.۶.۶)
+      coldLogs: [],     // پایش دمای سردخانه / انبار (نسخه ۸.۶.۶)
+      auditLogs: [],    // تاریخچه تغییرات و حسابرسی (نسخه ۸.۶.۶)
       containerForm: { dir: 'given', item: 'pallet' },
       storageCleanDays: 90,
       qrLabelUrl: '',
@@ -674,7 +713,7 @@
       shareCard: { dataUrl: '', blob: null, filename: 'profile.png' },
       manualDebts: [],  // بدهی‌های دستی / مانده قبلی (نسخه ۵.۷.۰)
       cheques: [],      // چک‌ها و سررسیدها (نسخه ۶.۷.۰)
-      fixedCosts: [],   // اجاره و هزینه‌های ثابت انبار (نسخه ۸.۶.۵)
+      fixedCosts: [],   // اجاره و هزینه‌های ثابت انبار (نسخه ۸.۶.۶)
       fxRates: { usd: 0, eur: 0, try: 0, btc: 0, eth: 0, xrp: 0, updatedAt: 0, source: '' },
       chequeFilter: 'pending',
       chequeModal: { id: '', type: 'in' },

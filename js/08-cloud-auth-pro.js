@@ -1,5 +1,5 @@
     /* =========================================================================
-       ۱۵.۵. سیستم احراز هویت ابری واقعی (Supabase) و پنل مدیریت کاربران
+       ۱۵.۵. سیستم احراز هویت ابری واقعی (Supabase) و پنل مدیریت کاربران (v8.6.6)
        ========================================================================= */
     function getCloudCfg() {
       const url = (HARDCODED_CLOUD.sbUrl || state.settings.sbUrl || '').trim().replace(/\/+$/, '');
@@ -16,6 +16,68 @@
       return Boolean(em && em === MASTER_OWNER_EMAIL);
     }
 
+    function parseJwtExpMs(token) {
+      try {
+        const parts = String(token || '').split('.');
+        if (parts.length !== 3) return 0;
+        const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+        const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+        const payload = JSON.parse(atob(padded));
+        return payload && payload.exp ? Number(payload.exp) * 1000 : 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function isJwtExpiredOrSoon(token, bufferSec = 60) {
+      const expMs = parseJwtExpMs(token);
+      if (!expMs) return false;
+      return Date.now() >= (expMs - bufferSec * 1000);
+    }
+
+    let _refreshTokenPromise = null;
+    async function refreshCloudSessionToken() {
+      if (_refreshTokenPromise) return _refreshTokenPromise;
+      _refreshTokenPromise = (async () => {
+        const cfg = getCloudCfg();
+        const sess = state.cloud?.session;
+        if (!cfg.enabled || !sess || !sess.refresh_token) return '';
+        try {
+          const res = await fetch(cfg.url + '/auth/v1/token?grant_type=refresh_token', {
+            method: 'POST',
+            headers: {
+              'apikey': cfg.key,
+              'Authorization': 'Bearer ' + cfg.key,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ refresh_token: sess.refresh_token })
+          });
+          if (!res.ok) return '';
+          const data = await res.json();
+          if (data && data.access_token) {
+            state.cloud.session.access_token = data.access_token;
+            if (data.refresh_token) state.cloud.session.refresh_token = data.refresh_token;
+            try {
+              const saved = await SafeDB.getKV('cloudSession', null);
+              if (saved && saved.session) {
+                await SafeDB.setKV('cloudSession', {
+                  session: state.cloud.session,
+                  profile: state.cloud.profile || saved.profile || null
+                });
+              }
+            } catch (e) {}
+            return data.access_token;
+          }
+        } catch (e) {}
+        return '';
+      })();
+      try {
+        return await _refreshTokenPromise;
+      } finally {
+        _refreshTokenPromise = null;
+      }
+    }
+
     function switchAuthGateTab(tab) {
       const isLogin = tab === 'login';
       document.getElementById('auth-tab-login')?.classList.toggle('active', isLogin);
@@ -28,7 +90,9 @@
     function showAuthGateAlert(msg, type = 'warn') {
       const box = document.getElementById('auth-gate-alert');
       if (!box) return;
-      const cleanMsg = String(msg || '').replace(/خطا در\s*In:/gi, 'خطای ورود:').replace(/خطا در\s*Sign In:/gi, 'خطای ورود:');
+      const cleanMsg = String(msg || '')
+        .replace(/خطا در\s*In:/gi, t('خطای ورود:', 'Sign-in error:', 'Giriş hatası:'))
+        .replace(/خطا در\s*Sign In:/gi, t('خطای ورود:', 'Sign-in error:', 'Giriş hatası:'));
       box.textContent = cleanMsg;
       if (type === 'ok') {
         box.style.background = 'var(--in-bg)';
@@ -103,24 +167,44 @@
 
     async function sbFetch(path, opts = {}) {
       const cfg = getCloudCfg();
-      if (!cfg.enabled) throw new Error('تنظیمات سرور ابری وارد نشده است');
-      const token = opts.token || state.cloud.session?.access_token || cfg.key;
-      const headers = {
-        'apikey': cfg.key,
-        'Authorization': 'Bearer ' + token,
-        'Content-Type': 'application/json',
-        ...(opts.headers || {})
+      if (!cfg.enabled) throw new Error(t('تنظیمات سرور ابری وارد نشده است', 'Cloud server settings are not configured', 'Bulut sunucu ayarları yapılandırılmamış'));
+      let token = opts.token || state.cloud.session?.access_token || cfg.key;
+      const isUserToken = Boolean(token && token !== cfg.key && state.cloud?.session?.refresh_token);
+      if (isUserToken && isJwtExpiredOrSoon(token, 60)) {
+        const fresh = await refreshCloudSessionToken();
+        if (fresh) token = fresh;
+      }
+      const doReq = async (authTok) => {
+        const headers = {
+          'apikey': cfg.key,
+          'Authorization': 'Bearer ' + authTok,
+          'Content-Type': 'application/json',
+          ...(opts.headers || {})
+        };
+        const res = await fetch(cfg.url + path, {
+          method: opts.method || 'GET',
+          headers,
+          body: opts.body ? JSON.stringify(opts.body) : undefined
+        });
+        const text = await res.text();
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+        return { res, data };
       };
-      const res = await fetch(cfg.url + path, {
-        method: opts.method || 'GET',
-        headers,
-        body: opts.body ? JSON.stringify(opts.body) : undefined
-      });
-      const text = await res.text();
-      let data = null;
-      try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+
+      let { res, data } = await doReq(token);
+      if (!res.ok && !opts._retried && isUserToken) {
+        const rawErr = String((data && (data.msg || data.error_description || data.message || data.error)) || '');
+        if (res.status === 401 || /jwt expired|invalid jwt|token.*expired/i.test(rawErr)) {
+          const fresh = await refreshCloudSessionToken();
+          if (fresh && fresh !== token) {
+            ({ res, data } = await doReq(fresh));
+          }
+        }
+      }
+
       if (!res.ok) {
-        const errMsg = (data && (data.msg || data.error_description || data.message || data.error)) || ('خطای سرور: ' + res.status);
+        const errMsg = (data && (data.msg || data.error_description || data.message || data.error)) || (t('خطای سرور: ', 'Server error: ', 'Sunucu hatası: ') + res.status);
         throw new Error(errMsg);
       }
       return data;
@@ -130,7 +214,7 @@
       ev.preventDefault();
       hideAuthGateAlert();
       const cfg = getCloudCfg();
-      if (!cfg.enabled) return showAuthGateAlert('سرور ابری هنوز پیکربندی نشده است.', 'err');
+      if (!cfg.enabled) return showAuthGateAlert(t('سرور ابری هنوز پیکربندی نشده است.', 'Cloud server is not configured yet.', 'Bulut sunucusu henüz yapılandırılmadı.'), 'err');
 
       const fullName = document.getElementById('reg-fullname').value.trim();
       const phone = toEnDigits(document.getElementById('reg-phone').value.trim());
@@ -139,11 +223,16 @@
       const btn = document.getElementById('signup-submit-btn');
 
       if (!fullName || !email || password.length < 6) {
-        return showAuthGateAlert('لطفاً نام کامل، ایمیل معتبر و رمز حداقل ۶ کاراکتری وارد کنید.', 'err');
+        return showAuthGateAlert(
+          t('لطفاً نام کامل، ایمیل معتبر و رمز حداقل ۶ کاراکتری وارد کنید.',
+            'Please enter your full name, a valid email, and a password of at least 6 characters.',
+            'Lütfen tam adınızı, geçerli bir e-posta ve en az 6 karakterli bir şifre girin.'),
+          'err'
+        );
       }
 
       try {
-        if (btn) { btn.disabled = true; btn.textContent = 'در حال ثبت‌نام...'; }
+        if (btn) { btn.disabled = true; btn.textContent = t('در حال ثبت‌نام...', 'Signing up...', 'Kaydediliyor...'); }
         const data = await sbFetch('/auth/v1/signup', {
           method: 'POST',
           token: cfg.key,
@@ -180,8 +269,12 @@
         switchAuthGateTab('login');
         showAuthGateAlert(
           autoAdmin
-            ? 'حساب مدیر کل ساخته و فعال شد! اکنون با ایمیل و رمز خود وارد شوید.'
-            : 'ثبت‌نام شما انجام شد! حساب شما در صف انتظار تأیید مدیر قرار گرفت و پس از فعال‌سازی توسط مدیر می‌توانید وارد شوید.',
+            ? t('حساب مدیر کل ساخته و فعال شد! اکنون با ایمیل و رمز خود وارد شوید.',
+                'SuperAdmin account created and activated! Sign in now with your email and password.',
+                'Süper Yönetici hesabı oluşturuldu ve etkinleştirildi! Şimdi e-posta ve şifrenizle giriş yapın.')
+            : t('ثبت‌نام شما انجام شد! حساب شما در صف انتظار تأیید مدیر قرار گرفت و پس از فعال‌سازی توسط مدیر می‌توانید وارد شوید.',
+                'Registration completed! Your account is pending administrator approval and can sign in once activated.',
+                'Kaydınız tamamlandı! Hesabınız yönetici onayını bekliyor; etkinleştirildikten sonra giriş yapabilirsiniz.'),
           'ok'
         );
         const lu = document.getElementById('login-user');
@@ -189,12 +282,17 @@
       } catch (err) {
         const m = String(err.message || '');
         if (m.includes('already registered')) {
-          showAuthGateAlert('این ایمیل قبلاً ثبت‌نام شده است. از تب ورود وارد شوید.', 'warn');
+          showAuthGateAlert(
+            t('این ایمیل قبلاً ثبت‌نام شده است. از تب ورود وارد شوید.',
+              'This email is already registered. Please sign in from the Sign In tab.',
+              'Bu e-posta zaten kayıtlı. Lütfen Giriş Yap sekmesinden giriş yapın.'),
+            'warn'
+          );
         } else {
-          showAuthGateAlert('خطا در ثبت‌نام: ' + m, 'err');
+          showAuthGateAlert(t('خطا در ثبت‌نام: ', 'Sign-up error: ', 'Kayıt hatası: ') + m, 'err');
         }
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = 'ثبت‌نام'; }
+        if (btn) { btn.disabled = false; btn.textContent = t('ثبت‌نام', 'Sign Up', 'Kayıt Ol'); }
       }
     }
 
@@ -259,16 +357,16 @@
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
           }
-          showToast('خوش آمدید به CoopStock نسخه ۸.۶.۵');
+          showToast(t('خوش آمدید به CoopStock نسخه ۸.۶.۶', 'Welcome to CoopStock v8.6.6', 'CoopStock v8.6.6 sürümüne hoş geldiniz'));
         } else {
-          showAuthGateAlert('نام کاربری یا رمز عبور اشتباه است.', 'err');
+          showAuthGateAlert(t('نام کاربری یا رمز عبور اشتباه است.', 'Invalid username or password.', 'Kullanıcı adı veya şifre hatalı.'), 'err');
         }
         return;
       }
 
       const btn = document.getElementById('login-submit-btn');
       try {
-        if (btn) { btn.disabled = true; btn.textContent = 'در حال بررسی حساب...'; }
+        if (btn) { btn.disabled = true; btn.textContent = t('در حال بررسی حساب...', 'Verifying account...', 'Hesap doğrulanıyor...'); }
         const email = u.toLowerCase();
         const data = await sbFetch('/auth/v1/token?grant_type=password', {
           method: 'POST',
@@ -292,7 +390,12 @@
           state.cloud.session = null;
           state.cloud.profile = null;
           await SafeDB.setKV('cloudSession', null);
-          showAuthGateAlert('حساب شما ثبت شده است اما هنوز توسط مدیر کل تأیید و فعال نشده است. لطفاً پس از تأیید مدیر مجدداً وارد شوید.', 'warn');
+          showAuthGateAlert(
+            t('حساب شما ثبت شده است اما هنوز توسط مدیر کل تأیید و فعال نشده است. لطفاً پس از تأیید مدیر مجدداً وارد شوید.',
+              'Your account is registered, but has not been approved and activated by the administrator yet. Please try again after approval.',
+              'Hesabınız kaydedildi ancak henüz yönetici tarafından onaylanıp etkinleştirilmedi. Onaylandıktan sonra tekrar giriş yapın.'),
+            'warn'
+          );
           return;
         }
 
@@ -301,9 +404,12 @@
           state.cloud.session = null;
           state.cloud.profile = null;
           await SafeDB.setKV('cloudSession', null);
+          const maxD = devCheck.max_devices || 1;
           const reasonMsg = devCheck.reason === 'DEVICE_REVOKED'
-            ? 'دسترسی این دستگاه توسط مدیر کل مسدود شده است.'
-            : `سقف مجاز دستگاه‌های فعال (${devCheck.max_devices || 1} دستگاه) برای این حساب تکمیل شده است. برای اتصال تا ۵ دستگاه هم‌زمان به پلن Pro ارتقا دهید.`;
+            ? t('دسترسی این دستگاه توسط مدیر کل مسدود شده است.', 'Access for this device has been revoked by the administrator.', 'Bu cihazın erişimi yönetici tarafından engellendi.')
+            : t(`سقف مجاز دستگاه‌های فعال (${maxD} دستگاه) برای این حساب تکمیل شده است. برای اتصال تا ۵ دستگاه هم‌زمان به پلن Pro ارتقا دهید.`,
+                `Active device limit (${maxD} device(s)) reached for this account. Upgrade to Pro to connect up to 5 devices simultaneously.`,
+                `Bu hesap için aktif cihaz limiti (${maxD} cihaz) doldu. Aynı anda 5 cihaza kadar bağlanmak için Pro plana yükseltin.`);
           showAuthGateAlert(reasonMsg, 'err');
           return;
         }
@@ -321,18 +427,28 @@
         renderCloudAccountUI();
         if (typeof trackAppVisit === 'function') trackAppVisit(true);
         if (isCloudAdmin()) { refreshAllSuperAdminData(false); } loadTeamMembersList();
-        showToast(`خوش آمدید ${prof.full_name || email}`);
+        showToast(t(`خوش آمدید ${prof.full_name || email}`, `Welcome, ${prof.full_name || email}`, `Hoş geldiniz, ${prof.full_name || email}`));
       } catch (err) {
         const m = String(err.message || '');
         if (m.includes('Invalid login credentials')) {
-          showAuthGateAlert('ایمیل یا رمز عبور اشتباه است. اگر حساب ندارید از تب «ثبت‌نام» اقدام کنید.', 'err');
+          showAuthGateAlert(
+            t('ایمیل یا رمز عبور اشتباه است. اگر حساب ندارید از تب «ثبت‌نام» اقدام کنید.',
+              'Incorrect email or password. If you do not have an account, use the "Sign Up" tab.',
+              'E-posta veya şifre hatalı. Hesabınız yoksa "Kayıt Ol" sekmesinden kayıt olun.'),
+            'err'
+          );
         } else if (m.includes('Failed to fetch') || m.includes('NetworkError')) {
-          showAuthGateAlert('اتصال اینترنت برقرار نیست. برای اولین ورود به سرور ابری نیاز به اینترنت دارید.', 'err');
+          showAuthGateAlert(
+            t('اتصال اینترنت برقرار نیست. برای اولین ورود به سرور ابری نیاز به اینترنت دارید.',
+              'No internet connection. An internet connection is required for your first cloud sign-in.',
+              'İnternet bağlantısı yok. İlk bulut girişi için internet bağlantısı gereklidir.'),
+            'err'
+          );
         } else {
-          showAuthGateAlert('خطا در ورود: ' + m, 'err');
+          showAuthGateAlert(t('خطا در ورود: ', 'Sign-in error: ', 'Giriş hatası: ') + m, 'err');
         }
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = 'ورود'; }
+        if (btn) { btn.disabled = false; btn.textContent = t('ورود', 'Sign In', 'Giriş Yap'); }
       }
     }
 
@@ -353,7 +469,7 @@
         document.getElementById('login-screen').classList.remove('hidden');
         document.getElementById('app-shell').classList.add('hidden');
       }
-      showToast('از حساب خارج شدید و برنامه قفل شد');
+      showToast(t('از حساب خارج شدید و برنامه قفل شد', 'Signed out and app locked', 'Oturum kapatıldı ve uygulama kilitlendi'));
     }
 
     async function saveCloudConfig() {
@@ -368,10 +484,30 @@
       configureAuthGateUI();
       renderCloudAccountUI();
       if (url && key) {
-        showToast('تنظیمات سرور ابری ذخیره شد');
+        showToast(t('تنظیمات سرور ابری ذخیره شد', 'Cloud server settings saved', 'Bulut sunucu ayarları kaydedildi'));
         if (state.cloud.session) { refreshCloudUsersList(); if (isCloudAdmin()) { refreshAdminUsdtOrders(); refreshAdminDevicesList(); } loadTeamMembersList(); }
       } else {
-        showToast('اتصال سرور ابری پاک شد');
+        showToast(t('اتصال سرور ابری پاک شد', 'Cloud server connection cleared', 'Bulut sunucu bağlantısı temizlendi'));
+      }
+    }
+
+    function syncSuperAdminNavLabels() {
+      const sbSaBtn = document.getElementById('sb-nav-superadmin');
+      const hdrSaBtn = document.getElementById('hdr-superadmin-btn');
+      const subTxt = t('مرکز فرماندهی', 'Command Center', 'Komuta Merkezi');
+      const titleTxt = t('مدیریت کل', 'SuperAdmin', 'Süper Yönetici');
+      const fullTitle = t('مرکز فرماندهی و داشبورد آماری مدیریت کل', 'SuperAdmin Command Center & Analytics', 'Süper Yönetici Komuta Merkezi');
+      if (sbSaBtn) {
+        sbSaBtn.setAttribute('title', fullTitle);
+        sbSaBtn.setAttribute('aria-label', titleTxt);
+        const subEl = sbSaBtn.querySelector('.sb-sa-sub');
+        const titleEl = sbSaBtn.querySelector('.sb-sa-title');
+        if (subEl) subEl.textContent = subTxt;
+        if (titleEl) titleEl.textContent = titleTxt;
+      }
+      if (hdrSaBtn) {
+        hdrSaBtn.setAttribute('title', titleTxt);
+        hdrSaBtn.setAttribute('aria-label', titleTxt);
       }
     }
 
@@ -386,16 +522,17 @@
       const sess = state.cloud.session;
       const adm = Boolean(cfg.enabled && isCloudAdmin());
       document.documentElement.classList.toggle('is-superadmin-authorized', adm);
+      syncSuperAdminNavLabels();
 
       if (curBox) {
         if (cfg.enabled && (prof || sess)) {
-          const name = prof?.full_name || sess?.full_name || 'کاربر سیستم';
+          const name = prof?.full_name || sess?.full_name || t('کاربر سیستم', 'System User', 'Sistem Kullanıcısı');
           const email = prof?.email || sess?.email || '';
           document.getElementById('cloud-cur-name').textContent = name;
           document.getElementById('cloud-cur-email').textContent = email;
           const bdg = document.getElementById('cloud-cur-role-badge');
           if (bdg) {
-            bdg.textContent = adm ? 'مدیر کل (Admin)' : 'کاربر تاییدشده';
+            bdg.textContent = adm ? t('مدیر کل (Admin)', 'SuperAdmin', 'Süper Yönetici') : t('کاربر تاییدشده', 'Verified User', 'Onaylı Kullanıcı');
             bdg.className = 'badge ' + (adm ? 'badge-in' : 'badge-ok');
           }
           curBox.classList.remove('hidden');
@@ -435,18 +572,16 @@
 
     async function refreshCloudUsersList() {
       const cfg = getCloudCfg();
-      if (!cfg.enabled) return showToast('ابتدا آدرس و کلید Supabase را وارد کنید');
-      if (!state.cloud.session) return showToast('برای دریافت لیست کاربران، با حساب مدیر وارد شوید');
+      if (!cfg.enabled) return showToast(t('ابتدا آدرس و کلید Supabase را وارد کنید', 'Please enter Supabase URL and Key first', 'Önce Supabase URL ve Anahtarını girin'));
+      if (!state.cloud.session) return showToast(t('برای دریافت لیست کاربران، با حساب مدیر وارد شوید', 'Sign in with an admin account to fetch users', 'Kullanıcıları görmek için yönetici hesabıyla giriş yapın'));
       try {
         state.cloud.loading = true;
-        const rows = await sbFetch('/rest/v1/app_users?select=*&order=created_at.desc', {
-          token: state.cloud.session.access_token
-        });
+        const rows = await sbFetch('/rest/v1/app_users?select=*&order=created_at.desc', {});
         state.cloud.users = Array.isArray(rows) ? rows : [];
         renderAdminUsersList();
-        showToast('لیست کاربران بروزرسانی شد');
+        showToast(t('لیست کاربران بروزرسانی شد', 'Users list updated', 'Kullanıcı listesi güncellendi'));
       } catch (err) {
-        showToast('خطا در دریافت کاربران: ' + (err.message || ''));
+        showToast(t('خطا در دریافت کاربران: ', 'Error fetching users: ', 'Kullanıcılar alınırken hata: ') + (err.message || ''));
       } finally {
         state.cloud.loading = false;
       }
@@ -466,9 +601,16 @@
       try {
         const d = new Date(isoStr);
         if (isNaN(d.getTime())) return '--';
-        const [jy, jm, jd] = gregorianToJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+        const l = typeof getAppLang === 'function' ? getAppLang() : 'fa';
         const hh = String(d.getHours()).padStart(2, '0');
         const mm = String(d.getMinutes()).padStart(2, '0');
+        if (l === 'en' || l === 'tr') {
+          const y = d.getFullYear();
+          const m = String(d.getMonth() + 1).padStart(2, '0');
+          const day = String(d.getDate()).padStart(2, '0');
+          return `${y}-${m}-${day} • ${hh}:${mm}`;
+        }
+        const [jy, jm, jd] = gregorianToJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
         return toFaDigits(`${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')} • ${hh}:${mm}`);
       } catch (e) { return '--'; }
     }
@@ -500,7 +642,7 @@
       });
 
       if (!filtered.length) {
-        box.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:0.75rem;padding:12px;">کاربری در این بخش یافت نشد.</div>';
+        box.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:0.75rem;padding:12px;">${t('کاربری در این بخش یافت نشد.', 'No users found in this section.', 'Bu bölümde kullanıcı bulunamadı.')}</div>`;
         return;
       }
 
@@ -512,25 +654,25 @@
           <div class="tx-card" style="border-right-color:${active ? 'var(--in)' : 'var(--out)'};">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
               <div style="display:flex;align-items:center;gap:6px;min-width:0;">
-                <strong style="font-size:0.8125rem;">${escapeHtml(u.full_name || 'بدون نام')}</strong>
-                ${isAdm ? '<span class="badge" style="border-color:var(--accent);color:var(--accent);">مدیر کل</span>' : ''}
+                <strong style="font-size:0.8125rem;">${escapeHtml(u.full_name || t('بدون نام', 'Unnamed', 'İsimsiz'))}</strong>
+                ${isAdm ? `<span class="badge" style="border-color:var(--accent);color:var(--accent);">${t('مدیر کل', 'SuperAdmin', 'Süper Yönetici')}</span>` : ''}
               </div>
-              <span class="badge ${active ? 'badge-in' : 'badge-out'}">${active ? 'فعال' : 'غیرفعال / منتظر تأیید'}</span>
+              <span class="badge ${active ? 'badge-in' : 'badge-out'}">${active ? t('فعال', 'Active', 'Aktif') : t('غیرفعال / منتظر تأیید', 'Inactive / Pending', 'Pasif / Onay Bekliyor')}</span>
             </div>
             <div style="font-size:0.7188rem;color:var(--text-muted);display:flex;flex-direction:column;gap:3px;">
-              <div>ایمیل: <strong class="ltr" style="color:var(--text);">${escapeHtml(u.email || '')}</strong></div>
-              ${u.phone ? `<div>موبایل: <a href="tel:${escapeHtml(u.phone)}" class="ltr mono" style="color:var(--accent);font-weight:800;text-decoration:none;">${toFaDigits(u.phone)}</a></div>` : ''}
-              <div>تاریخ ثبت‌نام: <span class="ltr mono">${fmtIsoToShamsi(u.created_at)}</span></div>
+              <div>${t('ایمیل:', 'Email:', 'E-posta:')} <strong class="ltr" style="color:var(--text);">${escapeHtml(u.email || '')}</strong></div>
+              ${u.phone ? `<div>${t('موبایل:', 'Mobile:', 'Telefon:')} <a href="tel:${escapeHtml(u.phone)}" class="ltr mono" style="color:var(--accent);font-weight:800;text-decoration:none;">${fmtNum(u.phone)}</a></div>` : ''}
+              <div>${t('تاریخ ثبت‌نام:', 'Registered:', 'Kayıt Tarihi:')} <span class="ltr mono">${fmtIsoToShamsi(u.created_at)}</span></div>
             </div>
             ${!isAdm ? `<div style="display:flex;flex-direction:column;gap:5px;border-top:1px solid var(--border);padding-top:7px;">
               <div style="display:flex;gap:6px;">
                 ${!active
-                  ? `<button type="button" class="btn btn-xs btn-in btn-full" onclick="toggleCloudUserActive('${u.id}', true)">تأیید و فعال‌سازی حساب</button>`
-                  : `<button type="button" class="btn btn-xs btn-out btn-full" onclick="toggleCloudUserActive('${u.id}', false)">غیرفعال کردن دسترسی</button>`}
+                  ? `<button type="button" class="btn btn-xs btn-in btn-full" onclick="toggleCloudUserActive('${u.id}', true)">${t('تأیید و فعال‌سازی حساب', 'Approve & Activate', 'Onayla ve Etkinleştir')}</button>`
+                  : `<button type="button" class="btn btn-xs btn-out btn-full" onclick="toggleCloudUserActive('${u.id}', false)">${t('غیرفعال کردن دسترسی', 'Suspend Access', 'Erişimi Askıya Al')}</button>`}
               </div>
               <div style="display:flex;gap:5px;">
-                <button type="button" class="btn btn-xs btn-primary btn-full" onclick="adminGrantUserPro('${u.id}', 30)">فعال‌سازی Pro (۳۰ روز)</button>
-                <button type="button" class="btn btn-xs btn-secondary btn-full" onclick="adminGrantUserPro('${u.id}', 365)">Pro (۱ ساله)</button>
+                <button type="button" class="btn btn-xs btn-primary btn-full" onclick="adminGrantUserPro('${u.id}', 30)">${t('فعال‌سازی Pro (۳۰ روز)', 'Grant Pro (30d)', 'Pro Ver (30g)')}</button>
+                <button type="button" class="btn btn-xs btn-secondary btn-full" onclick="adminGrantUserPro('${u.id}', 365)">${t('Pro (۱ ساله)', 'Pro (1 Yr)', 'Pro (1 Yıl)')}</button>
                 ${u.plan === 'pro' ? `<button type="button" class="btn btn-xs btn-secondary" onclick="adminGrantUserPro('${u.id}', 0)">Free</button>` : ''}
               </div>
             </div>` : ''}
@@ -543,15 +685,16 @@
       try {
         await sbFetch(`/rest/v1/app_users?id=eq.${encodeURIComponent(userId)}`, {
           method: 'PATCH',
-          token: state.cloud.session.access_token,
           body: { is_active: nextActive, status: nextActive ? 'approved' : 'suspended' }
         });
         const target = state.cloud.users.find(x => x.id === userId);
         if (target) { target.is_active = nextActive; target.status = nextActive ? 'approved' : 'suspended'; }
         renderAdminUsersList();
-        showToast(nextActive ? 'حساب کاربر تأیید و فعال شد' : 'حساب کاربر غیرفعال شد');
+        showToast(nextActive
+          ? t('حساب کاربر تأیید و فعال شد', 'User account approved and activated', 'Kullanıcı hesabı onaylandı ve etkinleştirildi')
+          : t('حساب کاربر غیرفعال شد', 'User account suspended', 'Kullanıcı hesabı askıya alındı'));
       } catch (err) {
-        showToast('خطا در تغییر وضعیت کاربر: ' + (err.message || ''));
+        showToast(t('خطا در تغییر وضعیت کاربر: ', 'Error updating user status: ', 'Kullanıcı durumu güncellenemedi: ') + (err.message || ''));
       }
     }
 
@@ -560,7 +703,7 @@
       if (!ta) return;
       if (isCloudAdmin()) {
         ta.value = `-- ============================================================================
--- CoopStock v8.6.5 — Master Cloud Auth, Device License Lock, USDT Pro, Visits & Sync
+-- CoopStock v8.6.6 — Master Cloud Auth, Device License Lock, USDT Pro, Visits & Sync
 -- ============================================================================
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
@@ -650,7 +793,7 @@ CREATE POLICY "Anyone insert app_visits" ON public.app_visits FOR INSERT TO anon
 DROP POLICY IF EXISTS "Admin read app_visits" ON public.app_visits;
 CREATE POLICY "Admin read app_visits" ON public.app_visits FOR SELECT TO authenticated USING (public.is_super_admin());`;
       } else {
-        ta.value = `-- CoopStock v8.6.5 — Personal Cloud Backup & Sync Table
+        ta.value = `-- CoopStock v8.6.6 — Personal Cloud Backup & Sync Table
 CREATE TABLE IF NOT EXISTS public.coopstock_sync (
     owner_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
     payload JSONB NOT NULL DEFAULT '{}'::jsonb,
@@ -668,11 +811,14 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       const ta = document.getElementById('sb-sql-code');
       if (!ta) return;
       ta.select();
-      try { document.execCommand('copy'); showToast('کد SQL کپی شد؛ در Supabase Run کنید'); } catch (e) {}
+      try {
+        document.execCommand('copy');
+        showToast(t('کد SQL کپی شد؛ در Supabase Run کنید', 'SQL code copied; run it in Supabase SQL Editor', 'SQL kodu kopyalandı; Supabase SQL Düzenleyicide çalıştırın'));
+      } catch (e) {}
     }
 
     /* =========================================================================
-       ۱۵.۶. قفل سخت‌افزاری دستگاه، اعتبارسنجی لایسنس ابری، پرداخت تتر Pro و پنل سوپرادمین (نسخه ۸.۶.۵)
+       ۱۵.۶. قفل سخت‌افزاری دستگاه، اعتبارسنجی لایسنس ابری، پرداخت تتر Pro و پنل سوپرادمین (نسخه ۸.۶.۶)
        ========================================================================= */
     const DEFAULT_USDT_TRC20_WALLET = 'TPoH5von9EieKngbvifrU53N8HsrVAaYBG';
 
@@ -810,7 +956,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
         if (inp) inp.select();
         navigator.clipboard?.writeText(val);
         document.execCommand('copy');
-        showToast('آدرس کیف پول USDT TRC20 کپی شد');
+        showToast(t('آدرس کیف پول USDT TRC20 کپی شد', 'USDT TRC20 wallet address copied', 'USDT TRC20 cüzdan adresi kopyalandı'));
       } catch (e) {}
     }
 
@@ -829,9 +975,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       }
       box.classList.remove('hidden');
       try {
-        const settingsRows = await sbFetch('/rest/v1/app_settings?select=key,value', {
-          token: state.cloud.session.access_token
-        });
+        const settingsRows = await sbFetch('/rest/v1/app_settings?select=key,value', {});
         if (Array.isArray(settingsRows)) {
           settingsRows.forEach(r => {
             if (r.key === 'usdt_trc20_wallet' && typeof r.value === 'string' && r.value.trim() && r.value.indexOf('YOUR_USDT') === -1) {
@@ -857,16 +1001,18 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       if (yrLbl) yrLbl.textContent = '$' + state.proCheckout.yearlyUsdt;
 
       try {
-        const orders = await sbFetch(`/rest/v1/usdt_orders?user_id=eq.${encodeURIComponent(state.cloud.session.user_id)}&select=*&order=created_at.desc&limit=5`, {
-          token: state.cloud.session.access_token
-        });
+        const orders = await sbFetch(`/rest/v1/usdt_orders?user_id=eq.${encodeURIComponent(state.cloud.session.user_id)}&select=*&order=created_at.desc&limit=5`, {});
         state.proCheckout.orders = Array.isArray(orders) ? orders : [];
       } catch (e) { state.proCheckout.orders = []; }
 
       const listEl = document.getElementById('pro-usdt-orders-list');
       if (listEl) {
         listEl.innerHTML = state.proCheckout.orders.map(o => {
-          const stLbl = o.status === 'verified' ? 'تأیید شده ✅' : (o.status === 'rejected' ? 'رد شده ❌' : 'در انتظار بررسی ⏳');
+          const stLbl = o.status === 'verified'
+            ? t('تأیید شده ✅', 'Verified ✅', 'Onaylandı ✅')
+            : (o.status === 'rejected'
+              ? t('رد شده ❌', 'Rejected ❌', 'Reddedildi ❌')
+              : t('در انتظار بررسی ⏳', 'Pending Review ⏳', 'İnceleme Bekliyor ⏳'));
           return `<div style="display:flex;justify-content:space-between;align-items:center;font-size:0.6562rem;padding:4px 7px;border-radius:8px;background:var(--surface-1);border:1px solid var(--border);">
             <span class="ltr mono">${escapeHtml((o.tx_hash || '').slice(0, 14))}... (${o.amount_usdt} USDT)</span>
             <strong>${stLbl}</strong>
@@ -877,17 +1023,16 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
 
     async function submitProUsdtOrder() {
       const cfg = getCloudCfg();
-      if (!cfg.enabled || !state.cloud.session) return showToast('ابتدا به حساب ابری وارد شوید');
+      if (!cfg.enabled || !state.cloud.session) return showToast(t('ابتدا به حساب ابری وارد شوید', 'Please sign in to your cloud account first', 'Önce bulut hesabınıza giriş yapın'));
       const txHash = (document.getElementById('pro-usdt-txhash-inp')?.value || '').trim();
-      if (txHash.length < 10) return showToast('لطفاً شناسه تراکنش (TX Hash) معتبر وارد کنید');
+      if (txHash.length < 10) return showToast(t('لطفاً شناسه تراکنش (TX Hash) معتبر وارد کنید', 'Please enter a valid Transaction Hash (TX Hash)', 'Lütfen geçerli bir İşlem Hash (TX Hash) girin'));
       const wallet = state.proCheckout.wallet || DEFAULT_USDT_TRC20_WALLET;
       const amount = state.proCheckout.period === 'yearly' ? state.proCheckout.yearlyUsdt : state.proCheckout.monthlyUsdt;
       const btn = document.getElementById('pro-usdt-submit-btn');
       try {
-        if (btn) { btn.disabled = true; btn.textContent = 'در حال ثبت تراکنش...'; }
+        if (btn) { btn.disabled = true; btn.textContent = t('در حال ثبت تراکنش...', 'Submitting transaction...', 'İşlem gönderiliyor...'); }
         await sbFetch('/rest/v1/usdt_orders', {
           method: 'POST',
-          token: state.cloud.session.access_token,
           headers: { 'Prefer': 'return=minimal' },
           body: {
             user_id: state.cloud.session.user_id,
@@ -899,12 +1044,12 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
           }
         });
         document.getElementById('pro-usdt-txhash-inp').value = '';
-        showToast('تراکنش ثبت شد! پس از بررسی مدیر کل، پلن Pro فعال می‌شود');
+        showToast(t('تراکنش ثبت شد! پس از بررسی مدیر کل، پلن Pro فعال می‌شود', 'Transaction submitted! Pro plan will activate once verified by SuperAdmin', 'İşlem gönderildi! Süper Yönetici onayladıktan sonra Pro plan etkinleşecektir'));
         await loadProUsdtMetadata();
       } catch (err) {
-        showToast('خطا در ثبت تراکنش: ' + (err.message || ''));
+        showToast(t('خطا در ثبت تراکنش: ', 'Error submitting transaction: ', 'İşlem gönderilirken hata: ') + (err.message || ''));
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = 'ثبت تراکنش و درخواست فعال‌سازی Pro'; }
+        if (btn) { btn.disabled = false; btn.textContent = t('ثبت تراکنش و درخواست فعال‌سازی Pro', 'Submit TX & Request Pro Activation', 'İşlemi Gönder ve Pro Aktivasyonu İste'); }
       }
     }
 
@@ -915,7 +1060,6 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
         const expiry = isGrant ? new Date(Date.now() + days * 86400000).toISOString() : null;
         await sbFetch(`/rest/v1/app_users?id=eq.${encodeURIComponent(userId)}`, {
           method: 'PATCH',
-          token: state.cloud.session.access_token,
           body: {
             plan: isGrant ? 'pro' : 'free',
             max_devices: isGrant ? 5 : 1,
@@ -933,9 +1077,11 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
           target.is_active = true;
         }
         renderAdminUsersList();
-        showToast(isGrant ? `اشتراک Pro (${days} روزه) فعال شد` : 'پلن کاربر به رایگان تغییر یافت');
+        showToast(isGrant
+          ? t(`اشتراک Pro (${fmtNum(days)} روزه) فعال شد`, `Pro subscription (${days} days) activated`, `Pro abonelik (${days} gün) etkinleştirildi`)
+          : t('پلن کاربر به رایگان تغییر یافت', 'User plan reverted to Free', 'Kullanıcı planı Ücretsiz olarak değiştirildi'));
       } catch (err) {
-        showToast('خطا در تغییر پلن کاربر: ' + (err.message || ''));
+        showToast(t('خطا در تغییر پلن کاربر: ', 'Error updating user plan: ', 'Kullanıcı planı güncellenemedi: ') + (err.message || ''));
       }
     }
 
@@ -959,13 +1105,11 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       const cfg = getCloudCfg();
       if (!cfg.enabled || !state.cloud.session || !isCloudAdmin()) return;
       try {
-        const rows = await sbFetch('/rest/v1/usdt_orders?select=*&order=created_at.desc&limit=50', {
-          token: state.cloud.session.access_token
-        });
+        const rows = await sbFetch('/rest/v1/usdt_orders?select=*&order=created_at.desc&limit=50', {});
         state.cloud.usdtOrders = Array.isArray(rows) ? rows : [];
         renderAdminUsdtOrders();
       } catch (err) {
-        showToast('خطا در دریافت سفارش‌های تتر: ' + (err.message || ''));
+        showToast(t('خطا در دریافت سفارش‌های تتر: ', 'Error fetching USDT orders: ', 'USDT siparişleri alınırken hata: ') + (err.message || ''));
       }
     }
 
@@ -978,7 +1122,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       if (badgeEl) badgeEl.textContent = fmtNum(pendingCnt);
 
       if (!orders.length) {
-        box.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:0.75rem;padding:12px;">هیچ سفارش پرداخت تتری ثبت نشده است.</div>';
+        box.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:0.75rem;padding:12px;">${t('هیچ سفارش پرداخت تتری ثبت نشده است.', 'No USDT payment orders recorded yet.', 'Henüz USDT ödeme siparişi kaydedilmedi.')}</div>`;
         return;
       }
 
@@ -990,23 +1134,27 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
         const isPending = o.status === 'pending';
         const isOk = o.status === 'verified';
         const borderCol = isPending ? 'var(--waste)' : (isOk ? 'var(--in)' : 'var(--out)');
-        const stText = isPending ? 'منتظر بررسی ⏳' : (isOk ? 'تأیید شده ✅' : 'رد شده ❌');
-        const periodFa = o.plan_period === 'yearly' ? 'اشتراک ۱ ساله Pro' : 'اشتراک ۳۰ روزه Pro';
+        const stText = isPending
+          ? t('منتظر بررسی ⏳', 'Pending Review ⏳', 'İnceleme Bekliyor ⏳')
+          : (isOk ? t('تأیید شده ✅', 'Verified ✅', 'Onaylandı ✅') : t('رد شده ❌', 'Rejected ❌', 'Reddedildi ❌'));
+        const periodLbl = o.plan_period === 'yearly'
+          ? t('اشتراک ۱ ساله Pro', '1-Year Pro Plan', '1 Yıllık Pro Plan')
+          : t('اشتراک ۳۰ روزه Pro', '30-Day Pro Plan', '30 Günlük Pro Plan');
         const tx = String(o.tx_hash || '');
         return `
           <div class="tx-card" style="border-right-color:${borderCol};">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-              <strong style="font-size:0.7812rem;">${escapeHtml(u.full_name || u.email || o.user_id.slice(0, 8))}</strong>
+              <strong style="font-size:0.7812rem;">${escapeHtml(u.full_name || u.email || String(o.user_id || '').slice(0, 8))}</strong>
               <span class="badge ${isOk ? 'badge-in' : (isPending ? '' : 'badge-out')}">${stText}</span>
             </div>
             <div style="font-size:0.7188rem;color:var(--text-muted);display:flex;flex-direction:column;gap:3px;">
-              <div>پلن: <strong style="color:var(--text);">${periodFa}</strong> — مبلغ: <strong class="ltr mono" style="color:var(--accent);">${o.amount_usdt} USDT (TRC20)</strong></div>
-              <div>شناسه تراکنش: <a href="https://tronscan.org/#/transaction/${encodeURIComponent(tx)}" target="_blank" rel="noopener noreferrer" class="ltr mono" style="color:var(--accent);text-decoration:underline;word-break:break-all;">${escapeHtml(tx)}</a></div>
-              <div>زمان ثبت: <span class="ltr mono">${fmtIsoToShamsi(o.created_at)}</span></div>
+              <div>${t('پلن:', 'Plan:', 'Plan:')} <strong style="color:var(--text);">${periodLbl}</strong> — ${t('مبلغ:', 'Amount:', 'Tutar:')} <strong class="ltr mono" style="color:var(--accent);">${o.amount_usdt} USDT (TRC20)</strong></div>
+              <div>${t('شناسه تراکنش:', 'TX Hash:', 'İşlem Hash:')} <a href="https://tronscan.org/#/transaction/${encodeURIComponent(tx)}" target="_blank" rel="noopener noreferrer" class="ltr mono" style="color:var(--accent);text-decoration:underline;word-break:break-all;">${escapeHtml(tx)}</a></div>
+              <div>${t('زمان ثبت:', 'Submitted:', 'Gönderim:')} <span class="ltr mono">${fmtIsoToShamsi(o.created_at)}</span></div>
             </div>
             ${isPending ? `<div class="grid-2" style="border-top:1px solid var(--border);padding-top:7px;">
-              <button type="button" class="btn btn-xs btn-in" onclick="reviewAdminUsdtOrder('${o.id}', 'verified')">تأیید و فعال‌سازی Pro</button>
-              <button type="button" class="btn btn-xs btn-out" onclick="reviewAdminUsdtOrder('${o.id}', 'rejected')">رد تراکنش</button>
+              <button type="button" class="btn btn-xs btn-in" onclick="reviewAdminUsdtOrder('${o.id}', 'verified')">${t('تأیید و فعال‌سازی Pro', 'Verify & Activate Pro', 'Onayla ve Pro Etkinleştir')}</button>
+              <button type="button" class="btn btn-xs btn-out" onclick="reviewAdminUsdtOrder('${o.id}', 'rejected')">${t('رد تراکنش', 'Reject TX', 'İşlemi Reddet')}</button>
             </div>` : ''}
           </div>`;
       }).join('');
@@ -1017,17 +1165,18 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       try {
         await sbFetch('/rest/v1/rpc/review_usdt_order', {
           method: 'POST',
-          token: state.cloud.session.access_token,
           body: {
             p_order_id: orderId,
             p_decision: decision,
             p_admin_note: decision === 'verified' ? 'Verified by SuperAdmin' : 'Rejected by SuperAdmin'
           }
         });
-        showToast(decision === 'verified' ? 'سفارش تأیید و اشتراک Pro کاربر فعال شد ✅' : 'سفارش تتر رد شد');
+        showToast(decision === 'verified'
+          ? t('سفارش تأیید و اشتراک Pro کاربر فعال شد ✅', 'Order verified and Pro subscription activated ✅', 'Sipariş onaylandı ve Pro abonelik etkinleştirildi ✅')
+          : t('سفارش تتر رد شد', 'USDT order rejected', 'USDT siparişi reddedildi'));
         await Promise.all([refreshAdminUsdtOrders(), refreshCloudUsersList()]);
       } catch (err) {
-        showToast('خطا در بررسی سفارش: ' + (err.message || ''));
+        showToast(t('خطا در بررسی سفارش: ', 'Error reviewing order: ', 'Sipariş incelenirken hata: ') + (err.message || ''));
       }
     }
 
@@ -1035,9 +1184,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       const cfg = getCloudCfg();
       if (!cfg.enabled || !state.cloud.session || !isCloudAdmin()) return;
       try {
-        const rows = await sbFetch('/rest/v1/device_licenses?select=*&order=last_seen_at.desc&limit=100', {
-          token: state.cloud.session.access_token
-        });
+        const rows = await sbFetch('/rest/v1/device_licenses?select=*&order=last_seen_at.desc&limit=100', {});
         state.cloud.devices = Array.isArray(rows) ? rows : [];
         renderAdminDevicesList();
       } catch (e) {}
@@ -1048,7 +1195,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       if (!box) return;
       const devs = state.cloud.devices || [];
       if (!devs.length) {
-        box.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:0.7188rem;padding:8px;">دستگاهی ثبت نشده است.</div>';
+        box.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:0.7188rem;padding:8px;">${t('دستگاهی ثبت نشده است.', 'No devices registered yet.', 'Henüz kayıtlı cihaz yok.')}</div>`;
         return;
       }
       const usersMap = {};
@@ -1058,10 +1205,10 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
         return `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);font-size:0.6875rem;">
             <div style="min-width:0;">
-              <div class="truncate"><strong>${escapeHtml(u.full_name || u.email || 'کاربر')}</strong> • <span class="ltr">${escapeHtml(d.device_name || d.platform || 'Device')}</span></div>
+              <div class="truncate"><strong>${escapeHtml(u.full_name || u.email || t('کاربر', 'User', 'Kullanıcı'))}</strong> • <span class="ltr">${escapeHtml(d.device_name || d.platform || 'Device')}</span></div>
               <div class="ltr mono" style="color:var(--text-muted);font-size:0.6125rem;">${escapeHtml(d.device_fingerprint)} • ${fmtIsoToShamsi(d.last_seen_at)}</div>
             </div>
-            <button type="button" class="btn btn-xs ${d.is_active ? 'btn-out' : 'btn-in'}" onclick="toggleAdminDeviceLicense('${d.id}', ${!d.is_active})">${d.is_active ? 'لغو مجوز' : 'فعال‌سازی'}</button>
+            <button type="button" class="btn btn-xs ${d.is_active ? 'btn-out' : 'btn-in'}" onclick="toggleAdminDeviceLicense('${d.id}', ${!d.is_active})">${d.is_active ? t('لغو مجوز', 'Revoke', 'İptal Et') : t('فعال‌سازی', 'Activate', 'Etkinleştir')}</button>
           </div>`;
       }).join('');
     }
@@ -1071,25 +1218,28 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       try {
         await sbFetch(`/rest/v1/device_licenses?id=eq.${encodeURIComponent(deviceId)}`, {
           method: 'PATCH',
-          token: state.cloud.session.access_token,
           body: { is_active: nextActive }
         });
-        showToast(nextActive ? 'مجوز دستگاه فعال شد' : 'دسترسی دستگاه مسدود شد');
+        showToast(nextActive
+          ? t('مجوز دستگاه فعال شد', 'Device license activated', 'Cihaz lisansı etkinleştirildi')
+          : t('دسترسی دستگاه مسدود شد', 'Device access revoked', 'Cihaz erişimi engellendi'));
         await refreshAdminDevicesList();
       } catch (err) {
-        showToast('خطا در تغییر وضعیت دستگاه: ' + (err.message || ''));
+        showToast(t('خطا در تغییر وضعیت دستگاه: ', 'Error updating device status: ', 'Cihaz durumu güncellenemedi: ') + (err.message || ''));
       }
     }
 
     async function saveAdminWalletAndPricing() {
       if (!state.cloud.session || !isCloudAdmin()) return;
+      if (isJwtExpiredOrSoon(state.cloud.session.access_token, 90)) {
+        await refreshCloudSessionToken();
+      }
       const wallet = (document.getElementById('adm-usdt-wallet-inp')?.value || '').trim() || DEFAULT_USDT_TRC20_WALLET;
       const mo = Math.max(1, Number(document.getElementById('adm-pro-mo-inp')?.value || 9));
       const yr = Math.max(1, Number(document.getElementById('adm-pro-yr-inp')?.value || 79));
       try {
         await sbFetch('/rest/v1/app_settings', {
           method: 'POST',
-          token: state.cloud.session.access_token,
           headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
           body: [
             { key: 'usdt_trc20_wallet', value: wallet },
@@ -1100,9 +1250,9 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
         state.proCheckout.monthlyUsdt = mo;
         state.proCheckout.yearlyUsdt = yr;
         await loadProUsdtMetadata();
-        showToast('آدرس کیف پول USDT TRC20 و تعرفه‌های Pro در سرور ذخیره شد');
+        showToast(t('آدرس کیف پول USDT TRC20 و تعرفه‌های Pro در سرور ذخیره شد', 'USDT TRC20 wallet & Pro pricing saved to server', 'USDT TRC20 cüzdanı ve Pro tarifeleri sunucuya kaydedildi'));
       } catch (err) {
-        showToast('خطا در ذخیره تنظیمات کیف پول: ' + (err.message || ''));
+        showToast(t('خطا در ذخیره تنظیمات کیف پول: ', 'Error saving wallet settings: ', 'Cüzdan ayarları kaydedilirken hata: ') + (err.message || ''));
       }
     }
 
@@ -1111,26 +1261,24 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       const box = document.getElementById('team-members-list');
       if (!box) return;
       if (!cfg.enabled || !state.cloud.session) {
-        box.innerHTML = '<div style="font-size:0.6875rem;color:var(--text-muted);">برای مدیریت تیم چندکاربره، ابتدا به سرور ابری متصل شوید.</div>';
+        box.innerHTML = `<div style="font-size:0.6875rem;color:var(--text-muted);">${t('برای مدیریت تیم چندکاربره، ابتدا به سرور ابری متصل شوید.', 'Connect to the cloud server first to manage multi-user teams.', 'Çok kullanıcılı ekibi yönetmek için önce bulut sunucusuna bağlanın.')}</div>`;
         return;
       }
       try {
         const uid = state.cloud.session.user_id;
-        const rows = await sbFetch(`/rest/v1/app_users?owner_id=eq.${encodeURIComponent(uid)}&select=*&order=created_at.desc`, {
-          token: state.cloud.session.access_token
-        });
+        const rows = await sbFetch(`/rest/v1/app_users?owner_id=eq.${encodeURIComponent(uid)}&select=*&order=created_at.desc`, {});
         state.cloud.teamMembers = Array.isArray(rows) ? rows : [];
         if (!state.cloud.teamMembers.length) {
-          box.innerHTML = '<div style="font-size:0.6875rem;color:var(--text-muted);">هنوز اپراتور یا حسابداری به تیم شما متصل نشده است.</div>';
+          box.innerHTML = `<div style="font-size:0.6875rem;color:var(--text-muted);">${t('هنوز اپراتور یا حسابداری به تیم شما متصل نشده است.', 'No operators or accountants linked to your team yet.', 'Ekibinize henüz operatör veya muhasebeci bağlanmadı.')}</div>`;
           return;
         }
         box.innerHTML = state.cloud.teamMembers.map(m => `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;border-radius:10px;background:var(--surface-1);border:1px solid var(--border);font-size:0.6875rem;">
             <div>
               <strong>${escapeHtml(m.full_name || m.email)}</strong>
-              <div class="ltr" style="color:var(--text-muted);font-size:0.625rem;">${escapeHtml(m.email)} • نقش: ${escapeHtml(m.role)}</div>
+              <div class="ltr" style="color:var(--text-muted);font-size:0.625rem;">${escapeHtml(m.email)} • ${t('نقش:', 'Role:', 'Rol:')} ${escapeHtml(m.role)}</div>
             </div>
-            <button type="button" class="btn btn-xs btn-out" onclick="removeTeamMember('${m.id}')">حذف از تیم</button>
+            <button type="button" class="btn btn-xs btn-out" onclick="removeTeamMember('${m.id}')">${t('حذف از تیم', 'Remove', 'Ekipten Çıkar')}</button>
           </div>
         `).join('');
       } catch (e) {}
@@ -1138,24 +1286,25 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
 
     async function linkTeamMemberByEmail() {
       const cfg = getCloudCfg();
-      if (!cfg.enabled || !state.cloud.session) return showToast('ابتدا به حساب ابری وارد شوید');
+      if (!cfg.enabled || !state.cloud.session) return showToast(t('ابتدا به حساب ابری وارد شوید', 'Please sign in to your cloud account first', 'Önce bulut hesabınıza giriş yapın'));
       const email = (document.getElementById('team-invite-email')?.value || '').trim().toLowerCase();
       const role = document.getElementById('team-invite-role')?.value || 'operator';
-      if (!email || !email.includes('@')) return showToast('ایمیل معتبر همکار را وارد کنید');
+      if (!email || !email.includes('@')) return showToast(t('ایمیل معتبر همکار را وارد کنید', 'Please enter a valid teammate email', 'Geçerli bir ekip arkadaşı e-postası girin'));
       try {
         const res = await sbFetch('/rest/v1/rpc/assign_team_member', {
           method: 'POST',
-          token: state.cloud.session.access_token,
           body: { p_member_email: email, p_role: role }
         });
         if (res && res.ok === false) {
-          return showToast(res.reason === 'NOT_FOUND' ? 'این ایمیل هنوز در برنامه ثبت‌نام نکرده است' : 'امکان افزودن وجود ندارد');
+          return showToast(res.reason === 'NOT_FOUND'
+            ? t('این ایمیل هنوز در برنامه ثبت‌نام نکرده است', 'This email has not signed up in the app yet', 'Bu e-posta henüz uygulamaya kaydolmamış')
+            : t('امکان افزودن وجود ندارد', 'Unable to add team member', 'Ekip üyesi eklenemedi'));
         }
         document.getElementById('team-invite-email').value = '';
-        showToast('همکار به تیم انبار اضافه شد و مجوز نقش اعمال گردید');
+        showToast(t('همکار به تیم انبار اضافه شد و مجوز نقش اعمال گردید', 'Teammate added to warehouse team with assigned role', 'Ekip arkadaşı depo ekibine eklendi ve rol atandı'));
         await loadTeamMembersList();
       } catch (err) {
-        showToast('خطا در افزودن عضو تیم: ' + (err.message || ''));
+        showToast(t('خطا در افزودن عضو تیم: ', 'Error adding team member: ', 'Ekip üyesi eklenirken hata: ') + (err.message || ''));
       }
     }
 
@@ -1164,23 +1313,17 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       try {
         await sbFetch(`/rest/v1/app_users?id=eq.${encodeURIComponent(memberId)}`, {
           method: 'PATCH',
-          token: state.cloud.session.access_token,
           body: { owner_id: null, role: 'owner' }
         });
-        showToast('عضو از تیم جدا شد');
+        showToast(t('عضو از تیم جدا شد', 'Member removed from team', 'Üye ekipten çıkarıldı'));
         await loadTeamMembersList();
       } catch (err) {
-        showToast('خطا در حذف عضو تیم: ' + (err.message || ''));
+        showToast(t('خطا در حذف عضو تیم: ', 'Error removing team member: ', 'Ekip üyesi çıkarılırken hata: ') + (err.message || ''));
       }
     }
 
     /* =========================================================================
-       ۱۶. راه‌اندازی فوری بدون قفل شدن روی اندروید
-       ========================================================================= */
-
-
-    /* =========================================================================
-       ۱۵.۸. مرکز فرماندهی، داشبورد آماری و ردیاب هوشمند بازدیدهای سوپرادمین (v8.6.5)
+       ۱۵.۸. مرکز فرماندهی، داشبورد آماری و ردیاب هوشمند بازدیدهای سوپرادمین (v8.6.6)
        ========================================================================= */
     state.cloud.visits = state.cloud.visits || [];
     state.cloud.visitsTableMissing = false;
@@ -1282,13 +1425,15 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
     async function refreshAllSuperAdminData(showToastMsg = false) {
       const cfg = getCloudCfg();
       if (!cfg.enabled || !state.cloud.session || !isCloudAdmin()) return;
-      const tok = state.cloud.session.access_token;
+      if (isJwtExpiredOrSoon(state.cloud.session.access_token, 90)) {
+        await refreshCloudSessionToken();
+      }
       try {
         const [usersRes, ordersRes, devRes, visitsRes] = await Promise.allSettled([
-          sbFetch('/rest/v1/app_users?select=*&order=created_at.desc&limit=500', { token: tok }),
-          sbFetch('/rest/v1/usdt_orders?select=*&order=created_at.desc&limit=200', { token: tok }),
-          sbFetch('/rest/v1/device_licenses?select=*&order=last_seen_at.desc&limit=300', { token: tok }),
-          sbFetch('/rest/v1/app_visits?select=*&order=created_at.desc&limit=500', { token: tok })
+          sbFetch('/rest/v1/app_users?select=*&order=created_at.desc&limit=500', {}),
+          sbFetch('/rest/v1/usdt_orders?select=*&order=created_at.desc&limit=200', {}),
+          sbFetch('/rest/v1/device_licenses?select=*&order=last_seen_at.desc&limit=300', {}),
+          sbFetch('/rest/v1/app_visits?select=*&order=created_at.desc&limit=500', {})
         ]);
 
         if (usersRes.status === 'fulfilled' && Array.isArray(usersRes.value)) {
@@ -1319,15 +1464,15 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
         if (yInp) yInp.value = state.proCheckout.yearlyUsdt || 79;
 
         const lbl = document.getElementById('sa-last-updated-lbl');
-        if (lbl) lbl.textContent = 'آخرین همگام‌سازی زنده: ' + fmtIsoToShamsi(new Date().toISOString());
+        if (lbl) lbl.textContent = t('آخرین همگام‌سازی زنده: ', 'Last live sync: ', 'Son canlı eşitleme: ') + fmtIsoToShamsi(new Date().toISOString());
 
         renderAdminUsersList();
         renderAdminUsdtOrders();
         renderAdminDevicesList();
         renderSuperAdminDashboard();
-        if (showToastMsg) showToast('آمار و داده‌های مدیریت کل به‌روزرسانی شد ✅');
+        if (showToastMsg) showToast(t('آمار و داده‌های مدیریت کل به‌روزرسانی شد ✅', 'SuperAdmin stats & data updated ✅', 'Süper Yönetici verileri güncellendi ✅'));
       } catch (err) {
-        if (showToastMsg) showToast('خطا در بروزرسانی مدیریت کل: ' + (err.message || ''));
+        if (showToastMsg) showToast(t('خطا در بروزرسانی مدیریت کل: ', 'Error refreshing SuperAdmin: ', 'Süper Yönetici yenilenirken hata: ') + (err.message || ''));
       }
     }
 
@@ -1339,6 +1484,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
 
       const now = new Date();
       const todayKey = now.toISOString().slice(0, 10);
+      const l = typeof getAppLang === 'function' ? getAppLang() : 'fa';
 
       const totalUsers = users.length;
       const activeUsers = users.filter(u => u.is_active).length;
@@ -1365,8 +1511,13 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       for (let i = 6; i >= 0; i--) {
         const d = new Date(now.getTime() - i * 86400000);
         const isoDay = d.toISOString().slice(0, 10);
-        const [jy, jm, jd] = gregorianToJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
-        const lbl = toFaDigits(`${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`);
+        let lbl = '';
+        if (l === 'en' || l === 'tr') {
+          lbl = `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+        } else {
+          const [jy, jm, jd] = gregorianToJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+          lbl = toFaDigits(`${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`);
+        }
         const vCnt = visits.filter(v => String(v.created_at || '').slice(0, 10) === isoDay).length;
         const uCnt = users.filter(u => String(u.created_at || '').slice(0, 10) === isoDay).length;
         days.push({ isoDay, lbl, visits: vCnt, signups: uCnt });
@@ -1395,27 +1546,44 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
 
     function renderSuperAdminDashboard() {
       const m = computeSuperAdminMetrics();
+      const pctUnit = t('٪', '%', '%');
 
       // KPIs
       const elVisTot = document.getElementById('sa-kpi-visits-total');
       const elVisSub = document.getElementById('sa-kpi-visits-sub');
       if (elVisTot) elVisTot.textContent = fmtNum(m.totalVisits);
-      if (elVisSub) elVisSub.textContent = `امروز: ${fmtNum(m.todayVisits)} بازدید • نصب PWA: ${fmtNum(m.pwaPct)}٪`;
+      if (elVisSub) elVisSub.textContent = t(
+        `امروز: ${fmtNum(m.todayVisits)} بازدید • نصب PWA: ${fmtNum(m.pwaPct)}٪`,
+        `Today: ${fmtNum(m.todayVisits)} visits • PWA: ${fmtNum(m.pwaPct)}%`,
+        `Bugün: ${fmtNum(m.todayVisits)} ziyaret • PWA: %${fmtNum(m.pwaPct)}`
+      );
 
       const elUsrTot = document.getElementById('sa-kpi-users-total');
       const elUsrSub = document.getElementById('sa-kpi-users-sub');
       if (elUsrTot) elUsrTot.textContent = fmtNum(m.totalUsers);
-      if (elUsrSub) elUsrSub.textContent = `فعال: ${fmtNum(m.activeUsers)} • منتظر تأیید: ${fmtNum(m.pendingUsers)} • Pro: ${fmtNum(m.proUsers)}`;
+      if (elUsrSub) elUsrSub.textContent = t(
+        `فعال: ${fmtNum(m.activeUsers)} • منتظر تأیید: ${fmtNum(m.pendingUsers)} • Pro: ${fmtNum(m.proUsers)}`,
+        `Active: ${fmtNum(m.activeUsers)} • Pending: ${fmtNum(m.pendingUsers)} • Pro: ${fmtNum(m.proUsers)}`,
+        `Aktif: ${fmtNum(m.activeUsers)} • Bekleyen: ${fmtNum(m.pendingUsers)} • Pro: ${fmtNum(m.proUsers)}`
+      );
 
       const elRevTot = document.getElementById('sa-kpi-rev-total');
       const elRevSub = document.getElementById('sa-kpi-rev-sub');
       if (elRevTot) elRevTot.textContent = '$' + m.totalUsdt.toLocaleString('en-US');
-      if (elRevSub) elRevSub.textContent = `تأییدشده: ${fmtNum(m.verifiedOrders.length)} • منتظر بررسی: ${fmtNum(m.pendingOrders.length)}`;
+      if (elRevSub) elRevSub.textContent = t(
+        `تأییدشده: ${fmtNum(m.verifiedOrders.length)} • منتظر بررسی: ${fmtNum(m.pendingOrders.length)}`,
+        `Verified: ${fmtNum(m.verifiedOrders.length)} • Pending: ${fmtNum(m.pendingOrders.length)}`,
+        `Onaylı: ${fmtNum(m.verifiedOrders.length)} • Bekleyen: ${fmtNum(m.pendingOrders.length)}`
+      );
 
       const elDevTot = document.getElementById('sa-kpi-dev-total');
       const elDevSub = document.getElementById('sa-kpi-dev-sub');
       if (elDevTot) elDevTot.textContent = fmtNum(m.activeDevices);
-      if (elDevSub) elDevSub.textContent = `کل ثبت‌شده: ${fmtNum(m.devices.length)} • مسدود: ${fmtNum(m.revokedDevices)}`;
+      if (elDevSub) elDevSub.textContent = t(
+        `کل ثبت‌شده: ${fmtNum(m.devices.length)} • مسدود: ${fmtNum(m.revokedDevices)}`,
+        `Total Registered: ${fmtNum(m.devices.length)} • Revoked: ${fmtNum(m.revokedDevices)}`,
+        `Toplam Kayıtlı: ${fmtNum(m.devices.length)} • Engelli: ${fmtNum(m.revokedDevices)}`
+      );
 
       // Badges
       const bU = document.getElementById('sa-badge-users');
@@ -1433,6 +1601,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
     }
 
     function renderSuperAdminCharts(m) {
+      const pctUnit = t('٪', '%', '%');
       // 1. Area/Line Trend Chart (7-day visits & signups)
       const cVisits = document.getElementById('sa-chart-visits');
       if (cVisits) {
@@ -1472,8 +1641,8 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
             `).join('')}
           </svg>
           <div style="display:flex;align-items:center;justify-content:center;gap:14px;font-size:0.6875rem;color:var(--text-muted);">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:50%;background:var(--accent);"></span> بازدید روزانه</span>
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:50%;background:var(--in);"></span> ثبت‌نام جدید</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:50%;background:var(--accent);"></span> ${t('بازدید روزانه', 'Daily Visits', 'Günlük Ziyaret')}</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:50%;background:var(--in);"></span> ${t('ثبت‌نام جدید', 'New Sign-ups', 'Yeni Kayıtlar')}</span>
           </div>`;
       }
 
@@ -1481,14 +1650,13 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       const cDonut = document.getElementById('sa-chart-plan-donut');
       if (cDonut) {
         const tot = Math.max(1, m.totalUsers);
-        const proDeg = (m.proUsers / tot) * 360;
-        const pendDeg = (m.pendingUsers / tot) * 360;
         const proPct = m.totalUsers ? Math.round((m.proUsers / m.totalUsers) * 100) : 0;
         const freeActive = Math.max(0, m.activeUsers - m.proUsers);
         const r = 44, cx = 62, cy = 62, circ = 2 * Math.PI * r;
         const proLen = (m.proUsers / tot) * circ;
         const freeLen = (freeActive / tot) * circ;
         const pendLen = (m.pendingUsers / tot) * circ;
+        const userUnit = t(' نفر', '', '');
 
         cDonut.innerHTML = `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
@@ -1502,21 +1670,21 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
                 <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--waste)" stroke-width="14"
                   stroke-dasharray="${pendLen.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-(proLen + freeLen)).toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"/>
               ` : ''}
-              <text x="${cx}" y="${cy - 2}" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="900">${fmtNum(proPct)}٪</text>
-              <text x="${cx}" y="${cy + 13}" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">سهم Pro</text>
+              <text x="${cx}" y="${cy - 2}" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="900">${fmtNum(proPct)}${pctUnit}</text>
+              <text x="${cx}" y="${cy + 13}" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">${t('سهم Pro', 'Pro Share', 'Pro Payı')}</text>
             </svg>
             <div style="flex:1;min-width:140px;display:flex;flex-direction:column;gap:7px;font-size:0.75rem;">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:3px;background:var(--accent);"></span> اشتراک Pro</span>
-                <strong class="mono">${fmtNum(m.proUsers)} نفر</strong>
+                <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:3px;background:var(--accent);"></span> ${t('اشتراک Pro', 'Pro Plan', 'Pro Abonelik')}</span>
+                <strong class="mono">${fmtNum(m.proUsers)}${userUnit}</strong>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:3px;background:var(--in);"></span> رایگان فعال</span>
-                <strong class="mono">${fmtNum(freeActive)} نفر</strong>
+                <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:3px;background:var(--in);"></span> ${t('رایگان فعال', 'Active Free', 'Aktif Ücretsiz')}</span>
+                <strong class="mono">${fmtNum(freeActive)}${userUnit}</strong>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:3px;background:var(--waste);"></span> منتظر تأیید</span>
-                <strong class="mono">${fmtNum(m.pendingUsers)} نفر</strong>
+                <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:3px;background:var(--waste);"></span> ${t('منتظر تأیید', 'Pending', 'Onay Bekleyen')}</span>
+                <strong class="mono">${fmtNum(m.pendingUsers)}${userUnit}</strong>
               </div>
             </div>
           </div>`;
@@ -1527,9 +1695,9 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       if (cRev) {
         const pendingSum = m.pendingOrders.reduce((s, o) => s + (Number(o.amount_usdt) || 0), 0);
         const bars = [
-          { lbl: 'پلن ماهانه', val: m.monthlyRev, col: 'var(--accent)' },
-          { lbl: 'پلن سالانه', val: m.yearlyRev, col: 'var(--in)' },
-          { lbl: 'در انتظار تأیید', val: pendingSum, col: 'var(--waste)' }
+          { lbl: t('پلن ماهانه', 'Monthly Plan', 'Aylık Plan'), val: m.monthlyRev, col: 'var(--accent)' },
+          { lbl: t('پلن سالانه', 'Yearly Plan', 'Yıllık Plan'), val: m.yearlyRev, col: 'var(--in)' },
+          { lbl: t('در انتظار تأیید', 'Pending Review', 'Onay Bekleyen'), val: pendingSum, col: 'var(--waste)' }
         ];
         const maxR = Math.max(10, ...bars.map(b => b.val));
         cRev.innerHTML = `
@@ -1548,8 +1716,8 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
                 </div>`;
             }).join('')}
             <div style="font-size:0.6875rem;color:var(--text-muted);border-top:1px dashed var(--border);padding-top:6px;display:flex;justify-content:space-between;">
-              <span>کل تراکنش‌های ثبت‌شده: ${fmtNum(m.orders.length)}</span>
-              <span>میانگین هر اشتراک: $${m.verifiedOrders.length ? (m.totalUsdt / m.verifiedOrders.length).toFixed(1) : '0'}</span>
+              <span>${t('کل تراکنش‌های ثبت‌شده:', 'Total Transactions:', 'Toplam İşlem:')} ${fmtNum(m.orders.length)}</span>
+              <span>${t('میانگین هر اشتراک:', 'Avg. per Plan:', 'Plan Ortalaması:')} $${m.verifiedOrders.length ? (m.totalUsdt / m.verifiedOrders.length).toFixed(1) : '0'}</span>
             </div>
           </div>`;
       }
@@ -1572,7 +1740,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
                 <div style="display:flex;flex-direction:column;gap:3px;">
                   <div style="display:flex;justify-content:space-between;font-size:0.7188rem;">
                     <span class="ltr" style="font-weight:700;color:var(--text);">${e.name}</span>
-                    <span class="mono" style="color:var(--text-muted);">${fmtNum(e.count)} (${fmtNum(pct)}٪)</span>
+                    <span class="mono" style="color:var(--text-muted);">${fmtNum(e.count)} (${fmtNum(pct)}${pctUnit})</span>
                   </div>
                   <div class="sa-bar-track">
                     <div class="sa-bar-fill" style="width:${pct}%;background:${e.col};"></div>
@@ -1589,25 +1757,45 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       const items = [];
 
       if (m.visitsTableMissing) {
-        items.push(`⚠️ <strong>جدول آمار بازدیدها (<code>app_visits</code>) هنوز در Supabase ایجاد نشده است:</strong> برای ثبت خودکار بازدیدهای کاربران و نمایش نمودار ترافیک زنده، روی دکمه «کد SQL دیتابیس» در بالا کلیک کرده و کد را در بخش SQL Editor پنل Supabase اجرا کنید.`);
+        items.push(t(
+          '⚠️ <strong>جدول آمار بازدیدها (<code>app_visits</code>) هنوز در Supabase ایجاد نشده است:</strong> برای ثبت خودکار بازدیدهای کاربران و نمایش نمودار ترافیک زنده، روی دکمه «کد SQL دیتابیس» در بالا کلیک کرده و کد را در بخش SQL Editor پنل Supabase اجرا کنید.',
+          '⚠️ <strong>Visits table (<code>app_visits</code>) is not created in Supabase yet:</strong> Click "Database SQL Code" above and run it in your Supabase SQL Editor to track live traffic.',
+          '⚠️ <strong>Ziyaret tablosu (<code>app_visits</code>) henüz Supabase içinde oluşturulmadı:</strong> Canlı trafiği izlemek için yukarıdaki "Veritabanı SQL Kodu" düğmesine tıklayıp Supabase SQL Düzenleyicide çalıştırın.'
+        ));
       }
 
       if (m.pendingUsers > 0) {
-        items.push(`🔔 <strong>اقدام فوری — ${fmtNum(m.pendingUsers)} کاربر در انتظار تأیید:</strong> هم‌اکنون ${fmtNum(m.pendingUsers)} حساب کاربری جدید ثبت‌نام کرده‌اند که منتظر تأیید شما برای ورود به سیستم هستند.`);
+        items.push(t(
+          `🔔 <strong>اقدام فوری — ${fmtNum(m.pendingUsers)} کاربر در انتظار تأیید:</strong> هم‌اکنون ${fmtNum(m.pendingUsers)} حساب کاربری جدید ثبت‌نام کرده‌اند که منتظر تأیید شما برای ورود به سیستم هستند.`,
+          `🔔 <strong>Action Required — ${fmtNum(m.pendingUsers)} user(s) awaiting approval:</strong> ${fmtNum(m.pendingUsers)} newly registered account(s) are waiting for your activation.`,
+          `🔔 <strong>Acil İşlem — ${fmtNum(m.pendingUsers)} kullanıcı onay bekliyor:</strong> Yeni kaydolan ${fmtNum(m.pendingUsers)} hesap aktivasyonunuzu bekliyor.`
+        ));
       }
 
       if (m.pendingOrders.length > 0) {
         const pendAmt = m.pendingOrders.reduce((s, o) => s + (Number(o.amount_usdt) || 0), 0);
-        items.push(`💰 <strong>تراکنش تتر در صف بررسی:</strong> ${fmtNum(m.pendingOrders.length)} سفارش ارتقا به پلن Pro به مجموع <strong>$${pendAmt} USDT</strong> ثبت شده و منتظر بررسی در Tronscan است.`);
+        items.push(t(
+          `💰 <strong>تراکنش تتر در صف بررسی:</strong> ${fmtNum(m.pendingOrders.length)} سفارش ارتقا به پلن Pro به مجموع <strong>$${pendAmt} USDT</strong> ثبت شده و منتظر بررسی در Tronscan است.`,
+          `💰 <strong>USDT Transactions Pending Review:</strong> ${fmtNum(m.pendingOrders.length)} Pro upgrade order(s) totaling <strong>$${pendAmt} USDT</strong> are awaiting verification on Tronscan.`,
+          `💰 <strong>İnceleme Bekleyen USDT İşlemleri:</strong> Toplam <strong>$${pendAmt} USDT</strong> tutarında ${fmtNum(m.pendingOrders.length)} Pro yükseltme siparişi Tronscan doğrulaması bekliyor.`
+        ));
       }
 
       const convRate = m.totalUsers > 0 ? ((m.proUsers / m.totalUsers) * 100).toFixed(1) : '0';
       const avgDailyVisits = (m.days.reduce((s, d) => s + d.visits, 0) / 7).toFixed(1);
-      items.push(`📊 <strong>تحلیل رشد و تبدیل:</strong> از مجموع <strong>${fmtNum(m.totalUsers)}</strong> کاربر ثبت‌نامی، <strong>${fmtNum(m.proUsers)}</strong> کاربر (${toFaDigits(convRate)}٪) دارای اشتراک حرفه‌ای Pro هستند و میانگین بازدید روزانه در هفته اخیر <strong>${toFaDigits(avgDailyVisits)}</strong> بازدید بوده است.`);
+      items.push(t(
+        `📊 <strong>تحلیل رشد و تبدیل:</strong> از مجموع <strong>${fmtNum(m.totalUsers)}</strong> کاربر ثبت‌نامی، <strong>${fmtNum(m.proUsers)}</strong> کاربر (${toFaDigits(convRate)}٪) دارای اشتراک حرفه‌ای Pro هستند و میانگین بازدید روزانه در هفته اخیر <strong>${toFaDigits(avgDailyVisits)}</strong> بازدید بوده است.`,
+        `📊 <strong>Growth & Conversion Analysis:</strong> Out of <strong>${m.totalUsers}</strong> registered users, <strong>${m.proUsers}</strong> (${convRate}%) hold a Pro plan, with an average of <strong>${avgDailyVisits}</strong> daily visits over the last 7 days.`,
+        `📊 <strong>Büyüme ve Dönüşüm Analizi:</strong> Kayıtlı <strong>${m.totalUsers}</strong> kullanıcıdan <strong>${m.proUsers}</strong> tanesi (%${convRate}) Pro plana sahip ve son 7 günde günlük ortalama <strong>${avgDailyVisits}</strong> ziyaret gerçekleşti.`
+      ));
 
       const topOs = Object.entries(m.osCounts).sort((a, b) => b[1] - a[1])[0];
       if (topOs && topOs[1] > 0) {
-        items.push(`📱 <strong>رفتار کاربران و نصب PWA:</strong> بیشترین سهم بازدیدکنندگان مربوط به سیستم‌عامل <strong>${topOs[0]}</strong> است و <strong>${fmtNum(m.pwaPct)}٪</strong> از بازدیدها از طریق نسخه نصب‌شده (PWA Standalone) انجام شده است.`);
+        items.push(t(
+          `📱 <strong>رفتار کاربران و نصب PWA:</strong> بیشترین سهم بازدیدکنندگان مربوط به سیستم‌عامل <strong>${topOs[0]}</strong> است و <strong>${fmtNum(m.pwaPct)}٪</strong> از بازدیدها از طریق نسخه نصب‌شده (PWA Standalone) انجام شده است.`,
+          `📱 <strong>User Behavior & PWA Adoption:</strong> Top visitor platform is <strong>${topOs[0]}</strong>, and <strong>${m.pwaPct}%</strong> of sessions launched via the installed PWA Standalone app.`,
+          `📱 <strong>Kullanıcı Davranışı ve PWA Kullanımı:</strong> En çok ziyaretçi platformu <strong>${topOs[0]}</strong> olup ziyaretlerin <strong>%${m.pwaPct}</strong> kadarı yüklü PWA uygulaması üzerinden gerçekleşti.`
+        ));
       }
 
       box.innerHTML = items.map(txt => `<div class="sa-insight-item"><div>${txt}</div></div>`).join('');
@@ -1634,7 +1822,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
         });
 
         if (!filtered.length) {
-          uBox.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:0.75rem;padding:12px;">کاربری با این فیلتر یافت نشد.</div>';
+          uBox.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:0.75rem;padding:12px;">${t('کاربری با این فیلتر یافت نشد.', 'No users match this filter.', 'Bu filtreyle eşleşen kullanıcı bulunamadı.')}</div>`;
         } else {
           uBox.innerHTML = filtered.map(u => {
             const isAdm = (u.email || '').toLowerCase() === cfg.adminEmail || u.role === 'admin' || u.role === 'super_admin';
@@ -1644,26 +1832,26 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
               <div class="tx-card" style="border-right-color:${active ? 'var(--in)' : 'var(--out)'};">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
                   <div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;">
-                    <strong style="font-size:0.8125rem;">${escapeHtml(u.full_name || 'بدون نام')}</strong>
-                    ${isAdm ? '<span class="badge" style="border-color:var(--accent);color:var(--accent);">مالک و مدیر کل</span>' : ''}
+                    <strong style="font-size:0.8125rem;">${escapeHtml(u.full_name || t('بدون نام', 'Unnamed', 'İsimsiz'))}</strong>
+                    ${isAdm ? `<span class="badge" style="border-color:var(--accent);color:var(--accent);">${t('مالک و مدیر کل', 'Owner & SuperAdmin', 'Sahip ve Süper Yönetici')}</span>` : ''}
                     ${isPro ? '<span class="badge badge-ok">PRO</span>' : '<span class="badge">Free</span>'}
                   </div>
-                  <span class="badge ${active ? 'badge-in' : 'badge-out'}">${active ? 'فعال' : 'منتظر تأیید'}</span>
+                  <span class="badge ${active ? 'badge-in' : 'badge-out'}">${active ? t('فعال', 'Active', 'Aktif') : t('منتظر تأیید', 'Pending', 'Onay Bekliyor')}</span>
                 </div>
                 <div style="font-size:0.7188rem;color:var(--text-muted);display:flex;flex-direction:column;gap:3px;">
-                  <div>ایمیل: <strong class="ltr" style="color:var(--text);">${escapeHtml(u.email || '')}</strong></div>
-                  ${u.phone ? `<div>موبایل: <a href="tel:${escapeHtml(u.phone)}" class="ltr mono" style="color:var(--accent);font-weight:800;text-decoration:none;">${toFaDigits(u.phone)}</a></div>` : ''}
-                  <div>تاریخ عضویت: <span class="ltr mono">${fmtIsoToShamsi(u.created_at)}</span>${u.pro_expires_at ? ` • انقضای Pro: <span class="ltr mono">${fmtIsoToShamsi(u.pro_expires_at)}</span>` : ''}</div>
+                  <div>${t('ایمیل:', 'Email:', 'E-posta:')} <strong class="ltr" style="color:var(--text);">${escapeHtml(u.email || '')}</strong></div>
+                  ${u.phone ? `<div>${t('موبایل:', 'Mobile:', 'Telefon:')} <a href="tel:${escapeHtml(u.phone)}" class="ltr mono" style="color:var(--accent);font-weight:800;text-decoration:none;">${fmtNum(u.phone)}</a></div>` : ''}
+                  <div>${t('تاریخ عضویت:', 'Joined:', 'Katılım:')} <span class="ltr mono">${fmtIsoToShamsi(u.created_at)}</span>${u.pro_expires_at ? ` • ${t('انقضای Pro:', 'Pro Expires:', 'Pro Bitiş:')} <span class="ltr mono">${fmtIsoToShamsi(u.pro_expires_at)}</span>` : ''}</div>
                 </div>
                 ${!isAdm ? `<div style="display:flex;flex-direction:column;gap:5px;border-top:1px solid var(--border);padding-top:7px;">
                   <div style="display:flex;gap:6px;">
                     ${!active
-                      ? `<button type="button" class="btn btn-xs btn-in btn-full" onclick="toggleCloudUserActive('${u.id}', true).then(()=>renderSuperAdminDashboard())">تأیید و فعال‌سازی حساب</button>`
-                      : `<button type="button" class="btn btn-xs btn-out btn-full" onclick="toggleCloudUserActive('${u.id}', false).then(()=>renderSuperAdminDashboard())">تعلیق / غیرفعال کردن</button>`}
+                      ? `<button type="button" class="btn btn-xs btn-in btn-full" onclick="toggleCloudUserActive('${u.id}', true).then(()=>renderSuperAdminDashboard())">${t('تأیید و فعال‌سازی حساب', 'Approve & Activate', 'Onayla ve Etkinleştir')}</button>`
+                      : `<button type="button" class="btn btn-xs btn-out btn-full" onclick="toggleCloudUserActive('${u.id}', false).then(()=>renderSuperAdminDashboard())">${t('تعلیق / غیرفعال کردن', 'Suspend Account', 'Hesabı Askıya Al')}</button>`}
                   </div>
                   <div style="display:flex;gap:5px;">
-                    <button type="button" class="btn btn-xs btn-primary btn-full" onclick="adminGrantUserPro('${u.id}', 30).then(()=>renderSuperAdminDashboard())">فعال‌سازی Pro (۳۰ روز)</button>
-                    <button type="button" class="btn btn-xs btn-secondary btn-full" onclick="adminGrantUserPro('${u.id}', 365).then(()=>renderSuperAdminDashboard())">Pro (۱ ساله)</button>
+                    <button type="button" class="btn btn-xs btn-primary btn-full" onclick="adminGrantUserPro('${u.id}', 30).then(()=>renderSuperAdminDashboard())">${t('فعال‌سازی Pro (۳۰ روز)', 'Grant Pro (30d)', 'Pro Ver (30g)')}</button>
+                    <button type="button" class="btn btn-xs btn-secondary btn-full" onclick="adminGrantUserPro('${u.id}', 365).then(()=>renderSuperAdminDashboard())">${t('Pro (۱ ساله)', 'Pro (1 Yr)', 'Pro (1 Yıl)')}</button>
                     ${u.plan === 'pro' ? `<button type="button" class="btn btn-xs btn-secondary" onclick="adminGrantUserPro('${u.id}', 0).then(()=>renderSuperAdminDashboard())">Free</button>` : ''}
                   </div>
                 </div>` : ''}
@@ -1675,7 +1863,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       if (dBox) {
         const devs = state.cloud.devices || [];
         if (!devs.length) {
-          dBox.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:0.7188rem;padding:8px;">دستگاهی ثبت نشده است.</div>';
+          dBox.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:0.7188rem;padding:8px;">${t('دستگاهی ثبت نشده است.', 'No devices registered yet.', 'Henüz kayıtlı cihaz yok.')}</div>`;
         } else {
           const usersMap = {};
           (state.cloud.users || []).forEach(u => { usersMap[u.id] = u; });
@@ -1684,10 +1872,10 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
             return `
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;border-radius:11px;background:var(--surface-2);border:1px solid var(--border);font-size:0.6875rem;">
                 <div style="min-width:0;">
-                  <div class="truncate"><strong>${escapeHtml(u.full_name || u.email || 'کاربر')}</strong> • <span class="ltr">${escapeHtml(d.device_name || d.platform || 'Device')}</span></div>
+                  <div class="truncate"><strong>${escapeHtml(u.full_name || u.email || t('کاربر', 'User', 'Kullanıcı'))}</strong> • <span class="ltr">${escapeHtml(d.device_name || d.platform || 'Device')}</span></div>
                   <div class="ltr mono" style="color:var(--text-muted);font-size:0.6125rem;">${escapeHtml(d.device_fingerprint)} • ${fmtIsoToShamsi(d.last_seen_at)}</div>
                 </div>
-                <button type="button" class="btn btn-xs ${d.is_active ? 'btn-out' : 'btn-in'}" onclick="toggleAdminDeviceLicense('${d.id}', ${!d.is_active}).then(()=>renderSuperAdminDashboard())">${d.is_active ? 'لغو مجوز' : 'فعال‌سازی'}</button>
+                <button type="button" class="btn btn-xs ${d.is_active ? 'btn-out' : 'btn-in'}" onclick="toggleAdminDeviceLicense('${d.id}', ${!d.is_active}).then(()=>renderSuperAdminDashboard())">${d.is_active ? t('لغو مجوز', 'Revoke', 'İptal Et') : t('فعال‌سازی', 'Activate', 'Etkinleştir')}</button>
               </div>`;
           }).join('');
         }
@@ -1699,7 +1887,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       if (!box) return;
       const orders = state.cloud.usdtOrders || [];
       if (!orders.length) {
-        box.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:0.75rem;padding:12px;">هنوز سفارش پرداخت تتری ثبت نشده است.</div>';
+        box.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:0.75rem;padding:12px;">${t('هنوز سفارش پرداخت تتری ثبت نشده است.', 'No USDT payment orders submitted yet.', 'Henüz USDT ödeme siparişi gönderilmedi.')}</div>`;
         return;
       }
       const usersMap = {};
@@ -1709,8 +1897,12 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
         const isPending = o.status === 'pending';
         const isOk = o.status === 'verified';
         const borderCol = isPending ? 'var(--waste)' : (isOk ? 'var(--in)' : 'var(--out)');
-        const stText = isPending ? 'منتظر بررسی ⏳' : (isOk ? 'تأیید شده ✅' : 'رد شده ❌');
-        const periodFa = o.plan_period === 'yearly' ? 'اشتراک ۱ ساله Pro' : 'اشتراک ۳۰ روزه Pro';
+        const stText = isPending
+          ? t('منتظر بررسی ⏳', 'Pending Review ⏳', 'İnceleme Bekliyor ⏳')
+          : (isOk ? t('تأیید شده ✅', 'Verified ✅', 'Onaylandı ✅') : t('رد شده ❌', 'Rejected ❌', 'Reddedildi ❌'));
+        const periodLbl = o.plan_period === 'yearly'
+          ? t('اشتراک ۱ ساله Pro', '1-Year Pro Plan', '1 Yıllık Pro Plan')
+          : t('اشتراک ۳۰ روزه Pro', '30-Day Pro Plan', '30 Günlük Pro Plan');
         const tx = String(o.tx_hash || '');
         return `
           <div class="tx-card" style="border-right-color:${borderCol};">
@@ -1719,13 +1911,13 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
               <span class="badge ${isOk ? 'badge-in' : (isPending ? '' : 'badge-out')}">${stText}</span>
             </div>
             <div style="font-size:0.7188rem;color:var(--text-muted);display:flex;flex-direction:column;gap:3px;">
-              <div>پلن: <strong style="color:var(--text);">${periodFa}</strong> — مبلغ: <strong class="ltr mono" style="color:var(--accent);">${o.amount_usdt} USDT (TRC20)</strong></div>
-              <div>هش تراکنش: <a href="https://tronscan.org/#/transaction/${encodeURIComponent(tx)}" target="_blank" rel="noopener noreferrer" class="ltr mono" style="color:var(--accent);text-decoration:underline;word-break:break-all;">${escapeHtml(tx)}</a></div>
-              <div>زمان ثبت: <span class="ltr mono">${fmtIsoToShamsi(o.created_at)}</span></div>
+              <div>${t('پلن:', 'Plan:', 'Plan:')} <strong style="color:var(--text);">${periodLbl}</strong> — ${t('مبلغ:', 'Amount:', 'Tutar:')} <strong class="ltr mono" style="color:var(--accent);">${o.amount_usdt} USDT (TRC20)</strong></div>
+              <div>${t('هش تراکنش:', 'TX Hash:', 'İşlem Hash:')} <a href="https://tronscan.org/#/transaction/${encodeURIComponent(tx)}" target="_blank" rel="noopener noreferrer" class="ltr mono" style="color:var(--accent);text-decoration:underline;word-break:break-all;">${escapeHtml(tx)}</a></div>
+              <div>${t('زمان ثبت:', 'Submitted:', 'Gönderim:')} <span class="ltr mono">${fmtIsoToShamsi(o.created_at)}</span></div>
             </div>
             ${isPending ? `<div class="grid-2" style="border-top:1px solid var(--border);padding-top:7px;">
-              <button type="button" class="btn btn-xs btn-in" onclick="reviewAdminUsdtOrder('${o.id}', 'verified').then(()=>renderSuperAdminDashboard())">تأیید و فعال‌سازی Pro</button>
-              <button type="button" class="btn btn-xs btn-out" onclick="reviewAdminUsdtOrder('${o.id}', 'rejected').then(()=>renderSuperAdminDashboard())">رد تراکنش</button>
+              <button type="button" class="btn btn-xs btn-in" onclick="reviewAdminUsdtOrder('${o.id}', 'verified').then(()=>renderSuperAdminDashboard())">${t('تأیید و فعال‌سازی Pro', 'Verify & Activate Pro', 'Onayla ve Pro Etkinleştir')}</button>
+              <button type="button" class="btn btn-xs btn-out" onclick="reviewAdminUsdtOrder('${o.id}', 'rejected').then(()=>renderSuperAdminDashboard())">${t('رد تراکنش', 'Reject TX', 'İşlemi Reddet')}</button>
             </div>` : ''}
           </div>`;
       }).join('');
@@ -1738,8 +1930,10 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       if (!visits.length) {
         box.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:0.75rem;padding:12px;">
           ${state.cloud.visitsTableMissing
-            ? 'جدول app_visits در Supabase ساخته نشده است. از دکمه «کد SQL دیتابیس» در بالا برای ایجاد آن استفاده کنید.'
-            : 'هنوز بازدیدی در جدول ثبت نشده است.'}
+            ? t('جدول app_visits در Supabase ساخته نشده است. از دکمه «کد SQL دیتابیس» در بالا برای ایجاد آن استفاده کنید.',
+                'The app_visits table has not been created in Supabase yet. Click "Database SQL Code" above to create it.',
+                'Supabase içinde app_visits tablosu henüz oluşturulmadı. Oluşturmak için yukarıdaki "Veritabanı SQL Kodu" düğmesini kullanın.')
+            : t('هنوز بازدیدی در جدول ثبت نشده است.', 'No visits recorded yet.', 'Henüz ziyaret kaydedilmedi.')}
         </div>`;
         return;
       }
@@ -1748,7 +1942,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
           <div style="display:flex;align-items:center;gap:6px;min-width:0;">
             <span class="badge ${v.is_pwa ? 'badge-ok' : ''}">${v.is_pwa ? 'PWA' : 'Web'}</span>
             <strong class="ltr">${escapeHtml(v.os_name || 'Unknown')}</strong>
-            <span class="ltr" style="color:var(--text-muted);">${escapeHtml(v.visitor_email || 'بازدیدکننده مهمان')}</span>
+            <span class="ltr" style="color:var(--text-muted);">${escapeHtml(v.visitor_email || t('بازدیدکننده مهمان', 'Guest Visitor', 'Misafir Ziyaretçi'))}</span>
           </div>
           <div style="display:flex;align-items:center;gap:6px;color:var(--text-muted);font-size:0.6562rem;">
             <span class="badge">${String(v.lang || 'fa').toUpperCase()}</span>
@@ -1785,14 +1979,18 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       if (preview) preview.textContent = val || '--';
       const valid = isValidTrc20Address(val);
       if (badge) {
-        badge.textContent = valid ? 'فرمت TRC20 معتبر' : 'بررسی فرمت';
+        badge.textContent = valid ? t('فرمت TRC20 معتبر', 'Valid TRC20 Format', 'Geçerli TRC20 Formatı') : t('بررسی فرمت', 'Check Format', 'Formatı Kontrol Et');
         badge.className = 'badge ' + (valid ? 'badge-ok' : 'badge-warn');
       }
       if (help) {
         help.style.color = valid ? 'var(--in)' : 'var(--text-muted)';
         help.textContent = valid
-          ? 'آدرس TRC20 از نظر ساختار و طول استاندارد است. پس از ذخیره در سرور فوراً برای کاربران اعمال می‌شود.'
-          : 'آدرس استاندارد TRC20 معمولاً با T شروع می‌شود و ۳۴ کاراکتر دارد؛ در صورت نیاز می‌توانید آدرس را وارد و ذخیره کنید.';
+          ? t('آدرس TRC20 از نظر ساختار و طول استاندارد است. پس از ذخیره در سرور فوراً برای کاربران اعمال می‌شود.',
+              'TRC20 address structure and length are valid. Once saved, it applies immediately for all users.',
+              'TRC20 adres yapısı ve uzunluğu geçerlidir. Kaydedildikten sonra tüm kullanıcılar için anında uygulanır.')
+          : t('آدرس استاندارد TRC20 معمولاً با T شروع می‌شود و ۳۴ کاراکتر دارد؛ در صورت نیاز می‌توانید آدرس را وارد و ذخیره کنید.',
+              'Standard TRC20 addresses start with T and have 34 characters; you may still save a custom address if needed.',
+              'Standart TRC20 adresleri T ile başlar ve 34 karakterdir; gerekirse özel adresi kaydedebilirsiniz.');
       }
       return valid;
     }
@@ -1800,9 +1998,9 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
     function copyMasterWalletAddress() {
       const inp = document.getElementById('adm-usdt-wallet-inp') || document.getElementById('sa-usdt-wallet-inp');
       const addr = (inp?.value || '').trim();
-      if (!addr) return showToast('آدرسی برای کپی وجود ندارد');
+      if (!addr) return showToast(t('آدرسی برای کپی وجود ندارد', 'No address to copy', 'Kopyalanacak adres yok'));
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(addr).then(() => showToast('آدرس کیف پول کپی شد')).catch(() => {});
+        navigator.clipboard.writeText(addr).then(() => showToast(t('آدرس کیف پول کپی شد', 'Wallet address copied', 'Cüzdan adresi kopyalandı'))).catch(() => {});
       } else {
         try {
           const tmp = document.createElement('textarea');
@@ -1811,15 +2009,12 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
           tmp.select();
           document.execCommand('copy');
           document.body.removeChild(tmp);
-          showToast('آدرس کیف پول کپی شد');
+          showToast(t('آدرس کیف پول کپی شد', 'Wallet address copied', 'Cüzdan adresi kopyalandı'));
         } catch (e) {}
       }
     }
 
-
-
-
-    // === تاریخچه تغییر آدرس کیف پول تتر در بخش مدیریت کل (نسخه ۸.۶.۵) ===
+    // === تاریخچه تغییر آدرس کیف پول تتر در بخش مدیریت کل (نسخه ۸.۶.۶) ===
     const WALLET_HISTORY_STORAGE_KEY = 'coopstock_wallet_history_v1';
 
     function getWalletChangeHistory() {
@@ -1858,23 +2053,24 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       if (!wrap) return;
       const list = getWalletChangeHistory();
       if (!list.length) {
-        wrap.innerHTML = '<div style="font-size:0.6875rem;color:var(--text-muted);padding:8px;background:var(--surface-2);border-radius:10px;border:1px dashed var(--border);">هنوز تغییری برای آدرس کیف پول ثبت نشده است.</div>';
+        wrap.innerHTML = `<div style="font-size:0.6875rem;color:var(--text-muted);padding:8px;background:var(--surface-2);border-radius:10px;border:1px dashed var(--border);">${t('هنوز تغییری برای آدرس کیف پول ثبت نشده است.', 'No wallet address changes recorded yet.', 'Henüz cüzdan adresi değişikliği kaydedilmedi.')}</div>`;
         return;
       }
       wrap.innerHTML = list.map((item, idx) => {
-        const dtLabel = typeof formatJalaliDateTime === 'function'
+        const l = typeof getAppLang === 'function' ? getAppLang() : 'fa';
+        const dtLabel = (l === 'fa' && typeof formatJalaliDateTime === 'function')
           ? formatJalaliDateTime(item.changedAt)
-          : new Date(item.changedAt).toLocaleString('fa-IR');
+          : fmtIsoToShamsi(item.changedAt);
         return `
           <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:11px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-              <span class="badge ${idx === 0 ? 'badge-ok' : 'badge-muted'}">${idx === 0 ? 'آخرین ثبت' : 'سابقه'}</span>
+              <span class="badge ${idx === 0 ? 'badge-ok' : 'badge-muted'}">${idx === 0 ? t('آخرین ثبت', 'Latest', 'Son Kayıt') : t('سابقه', 'History', 'Geçmiş')}</span>
               <span class="mono" style="font-size:0.625rem;color:var(--text-muted);">${dtLabel}</span>
             </div>
             <div class="ltr mono" style="font-size:0.6875rem;color:var(--text);word-break:break-all;user-select:all;">${item.address}</div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:0.625rem;color:var(--text-muted);flex-wrap:wrap;">
-              <span>تعرفه: <strong class="mono">${item.monthlyUsdt}</strong> USDT ماهانه • <strong class="mono">${item.yearlyUsdt}</strong> USDT سالانه</span>
-              <button type="button" class="btn btn-xs btn-secondary" onclick="copySpecificWalletAddr('${item.address.replace(/'/g, '')}')">کپی</button>
+              <span>${t('تعرفه:', 'Pricing:', 'Tarife:')} <strong class="mono">${item.monthlyUsdt}</strong> ${t('USDT ماهانه', 'USDT/mo', 'USDT/ay')} • <strong class="mono">${item.yearlyUsdt}</strong> ${t('USDT سالانه', 'USDT/yr', 'USDT/yıl')}</span>
+              <button type="button" class="btn btn-xs btn-secondary" onclick="copySpecificWalletAddr('${item.address.replace(/'/g, '')}')">${t('کپی', 'Copy', 'Kopyala')}</button>
             </div>
           </div>
         `;
@@ -1884,7 +2080,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
     function copySpecificWalletAddr(addr) {
       if (!addr) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(addr).then(() => showToast('آدرس کیف پول کپی شد')).catch(() => {});
+        navigator.clipboard.writeText(addr).then(() => showToast(t('آدرس کیف پول کپی شد', 'Wallet address copied', 'Cüzdan adresi kopyalandı'))).catch(() => {});
       }
     }
 
@@ -1922,10 +2118,14 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
           const saInp = document.getElementById('sa-usdt-wallet-inp');
           const prevAddr = (document.getElementById('adm-wallet-active-preview')?.textContent || admInp?.value || '').trim();
           const addr = (admInp?.value || saInp?.value || '').trim();
-          if (!addr) return showToast('لطفاً آدرس کیف پول تتر را وارد کنید');
+          if (!addr) return showToast(t('لطفاً آدرس کیف پول تتر را وارد کنید', 'Please enter a USDT wallet address', 'Lütfen USDT cüzdan adresini girin'));
           if (!isValidTrc20Address(addr)) {
             const ok = await (typeof appConfirm === 'function'
-              ? appConfirm('این آدرس با فرمت استاندارد ۳۴ کاراکتری TRC20 همخوانی ندارد. با این حال ذخیره شود؟')
+              ? appConfirm(t(
+                  'این آدرس با فرمت استاندارد ۳۴ کاراکتری TRC20 همخوانی ندارد. با این حال ذخیره شود؟',
+                  'This address does not match the standard 34-character TRC20 format. Save anyway?',
+                  'Bu adres standart 34 karakterli TRC20 formatıyla eşleşmiyor. Yine de kaydedilsin mi?'
+                ))
               : Promise.resolve(true));
             if (!ok) return;
           }

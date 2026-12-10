@@ -5,12 +5,12 @@
       var st = document.getElementById('intro-stage-status');
       var cred = document.getElementById('intro-credit');
       if (l === 'en') {
-        if (pill) pill.textContent = 'CoopStock — v8.6.5';
+        if (pill) pill.textContent = 'CoopStock — v8.6.6';
         if (sub) sub.textContent = 'Smart Egg Warehouse, Finance & Driver Management';
         if (st) st.textContent = 'Preparing workspace...';
         if (cred) cred.innerHTML = 'Created by <span class="creator-signature" style="font-size:1.1875rem;vertical-align:middle;">Saeed Malekzadeh</span>';
       } else if (l === 'tr') {
-        if (pill) pill.textContent = 'CoopStock — v8.6.5';
+        if (pill) pill.textContent = 'CoopStock — v8.6.6';
         if (sub) sub.textContent = 'Akıllı Yumurta Deposu, Finans ve Sürücü Yönetimi';
         if (st) st.textContent = 'Çalışma alanı hazırlanıyor...';
         if (cred) cred.innerHTML = 'Geliştirici: <span class="creator-signature" style="font-size:1.1875rem;vertical-align:middle;">Saeed Malekzadeh</span>';
@@ -490,7 +490,7 @@
 
     
     /* =========================================================================
-       موتور سفارشی‌سازی دستی آیکون صفحه اصلی گوشی (PWA Home Icon) — نسخه ۸.۶.۵
+       موتور سفارشی‌سازی دستی آیکون صفحه اصلی گوشی (PWA Home Icon) — نسخه ۸.۶.۶
        ========================================================================= */
     const PWA_ICON_BG_PRESETS = [
       { id: '#ffffff',   fa: 'سفید',     en: 'White',     tr: 'Beyaz',      swatch: '#ffffff' },
@@ -1339,7 +1339,7 @@
 
 
     /* =========================================================================
-       CoopStock v8.6.5 — موتور انیمیشن‌های فیزیکی، شمارنده نرم، نمودار SVG و Motion Level
+       CoopStock v8.6.6 — موتور انیمیشن‌های فیزیکی، شمارنده نرم، نمودار SVG و Motion Level
        ========================================================================= */
     function getEffectiveMotionLevel() {
       const pref = (state.settings && state.settings.motionLevel) || 'standard';
@@ -1834,4 +1834,172 @@
     function selectAppOption(fieldId, val) {
       syncAppSelectDisplay(fieldId, val);
       closeModal('waste-select-modal');
+    }
+
+
+    /* =========================================================================
+       پورتال انتخاب‌گر اختصاصی هم‌رنگ با تم و مودال مشخصات نسخه (نسخه ۸.۶.۶)
+       ========================================================================= */
+    function openVersionInfoModal() {
+      const modal = document.getElementById('version-info-modal');
+      if (!modal) return;
+      const l = typeof getAppLang === 'function' ? getAppLang() : 'fa';
+      const vBadge = document.getElementById('ver-modal-badge');
+      const vTitle = document.getElementById('ver-modal-title');
+      const vSub = document.getElementById('ver-modal-sub');
+      const vList = document.getElementById('ver-modal-highlights');
+      if (vBadge) vBadge.textContent = l === 'fa' ? `نسخه ${APP_VERSION_FA}` : `v${APP_VERSION}`;
+      if (vTitle) vTitle.textContent = t('CoopStock — سیستم هوشمند مدیریت انبار و مالی', 'CoopStock — Smart Warehouse & Finance System', 'CoopStock — Akıllı Depo ve Finans Sistemi');
+      if (vSub) vSub.textContent = t('نسخه پایدار PWA آفلاین و ابری با همگام‌سازی لحظه‌ای', 'Offline-First & Cloud-Synced Progressive Web App', 'Çevrimdışı Öncelikli ve Bulut Eşitlemeli PWA');
+      if (vList) {
+        const items = l === 'tr' ? [
+          'Otomatik JWT oturum yenileme ve kesintisiz Süper Yönetici erişimi',
+          'Tamamen tema uyumlu özel seçim menüleri ve uygulama içi onay pencereleri',
+          'Giriş, kayıt ve Süper Yönetici paneli için eksiksiz 3 dilli destek',
+          'Raporlar sekmesinde yatay kaydırılabilir tek satırlı sekme çubuğu'
+        ] : (l === 'en' ? [
+          'Automatic JWT session refresh for uninterrupted SuperAdmin & cloud access',
+          'Theme-matched custom select portals & in-app confirmation dialogs',
+          'Complete trilingual localization across Auth, Sign-up & SuperAdmin Center',
+          'Single-row horizontally scrollable Reports tab bar & balanced grid cards'
+        ] : [
+          'تمدید خودکار توکن ابری (JWT) برای جلوگیری از انقضای نشست در مدیریت کل',
+          'منوهای انتخاب‌گر اختصاصی و پاپ‌آپ‌های کاملاً هم‌رنگ با تم اپلیکیشن',
+          'ترجمه کامل سه‌زبانه (فارسی، انگلیسی، ترکی) در ورود، ثبت‌نام و مدیریت کل',
+          'نوار تب‌های گزارش‌ها با اسکرول افقی روان و چیدمان متوازن کارت‌ها'
+        ]);
+        vList.innerHTML = items.map(x => `<li style="margin-bottom:5px;">${x}</li>`).join('');
+      }
+      modal.classList.remove('hidden');
+    }
+
+    let _activeCustomSelect = null;
+    function closeThemeSelectPortal() {
+      const portal = document.getElementById('coop-select-portal');
+      if (portal) portal.classList.add('hidden');
+      _activeCustomSelect = null;
+    }
+
+    function openThemeSelectPortal(sel) {
+      if (!sel || sel.disabled) return;
+      const portal = document.getElementById('coop-select-portal');
+      const titleEl = document.getElementById('coop-select-portal-title');
+      const searchWrap = document.getElementById('coop-select-portal-search-wrap');
+      const searchInp = document.getElementById('coop-select-portal-search');
+      const listEl = document.getElementById('coop-select-portal-list');
+      if (!portal || !listEl) return;
+
+      _activeCustomSelect = sel;
+      const fieldLbl = sel.closest('.field')?.querySelector('label')?.textContent?.trim()
+        || sel.getAttribute('aria-label')
+        || sel.getAttribute('title')
+        || t('انتخاب گزینه', 'Select Option', 'Seçenek Seçin');
+      if (titleEl) titleEl.textContent = fieldLbl;
+
+      const opts = Array.from(sel.options || []).map((o, idx) => ({
+        idx,
+        value: o.value,
+        text: (o.textContent || o.label || '').trim(),
+        disabled: o.disabled,
+        selected: o.selected
+      }));
+
+      if (searchWrap && searchInp) {
+        searchInp.value = '';
+        searchWrap.classList.toggle('hidden', opts.length <= 8);
+      }
+
+      const renderOpts = (qStr = '') => {
+        const q = (typeof normalizeFaText === 'function' ? normalizeFaText(qStr) : qStr.toLowerCase().trim());
+        const filtered = q ? opts.filter(o => (typeof normalizeFaText === 'function' ? normalizeFaText(o.text) : o.text.toLowerCase()).includes(q)) : opts;
+        if (!filtered.length) {
+          listEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:0.78rem;padding:16px;">${t('موردی یافت نشد', 'No matching options', 'Eşleşen seçenek yok')}</div>`;
+          return;
+        }
+        listEl.innerHTML = filtered.map(o => `
+          <button type="button" class="coop-select-opt ${o.selected ? 'active' : ''}" ${o.disabled ? 'disabled' : ''} data-opt-idx="${o.idx}">
+            <span class="truncate">${escapeHtml(o.text)}</span>
+            ${o.selected ? '<span class="coop-select-check">✓</span>' : ''}
+          </button>
+        `).join('');
+        listEl.querySelectorAll('.coop-select-opt').forEach(btn => {
+          btn.onclick = () => {
+            const idx = Number(btn.getAttribute('data-opt-idx'));
+            if (_activeCustomSelect && !isNaN(idx)) {
+              _activeCustomSelect.selectedIndex = idx;
+              _activeCustomSelect.dispatchEvent(new Event('change', { bubbles: true }));
+              syncCustomSelectTrigger(_activeCustomSelect);
+            }
+            closeThemeSelectPortal();
+          };
+        });
+      };
+
+      if (searchInp) {
+        searchInp.oninput = () => renderOpts(searchInp.value);
+      }
+      renderOpts('');
+      portal.classList.remove('hidden');
+      if (searchInp && opts.length > 8) {
+        setTimeout(() => searchInp.focus(), 40);
+      }
+    }
+
+    function syncCustomSelectTrigger(sel) {
+      if (!sel || !sel._coopCustomBtn) return;
+      const btn = sel._coopCustomBtn;
+      const lblSpan = btn.querySelector('.coop-cs-lbl');
+      const selectedOpt = sel.options && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
+      if (lblSpan) lblSpan.textContent = selectedOpt ? (selectedOpt.textContent || '').trim() : '';
+      btn.disabled = Boolean(sel.disabled);
+      btn.classList.toggle('hidden', sel.classList.contains('hidden') || sel.style.display === 'none');
+    }
+
+    function enhanceNativeSelect(sel) {
+      if (!sel || sel.nodeName !== 'SELECT' || sel.dataset.nativeSelect === '1' || sel._coopEnhanced) return;
+      if (sel.multiple || Number(sel.size) > 1) return;
+      sel._coopEnhanced = true;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'coop-custom-select-btn';
+      if (sel.classList.contains('input')) btn.classList.add('is-input-sized');
+      btn.innerHTML = `<span class="coop-cs-lbl truncate"></span><svg class="ic ic-sm coop-cs-arrow" aria-hidden="true"><use href="#ic-chev-down"/></svg>`;
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openThemeSelectPortal(sel);
+      });
+
+      sel.classList.add('coop-native-select-hidden');
+      sel.parentNode.insertBefore(btn, sel.nextSibling);
+      sel._coopCustomBtn = btn;
+      syncCustomSelectTrigger(sel);
+
+      sel.addEventListener('change', () => syncCustomSelectTrigger(sel));
+      const optObserver = new MutationObserver(() => syncCustomSelectTrigger(sel));
+      optObserver.observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'class', 'style'] });
+    }
+
+    function initCustomThemeSelects() {
+      try {
+        document.querySelectorAll('select').forEach(enhanceNativeSelect);
+        const mo = new MutationObserver((mutations) => {
+          for (const m of mutations) {
+            m.addedNodes.forEach(node => {
+              if (!node || node.nodeType !== 1) return;
+              if (node.nodeName === 'SELECT') enhanceNativeSelect(node);
+              else if (node.querySelectorAll) node.querySelectorAll('select').forEach(enhanceNativeSelect);
+            });
+          }
+        });
+        if (document.body) {
+          mo.observe(document.body, { childList: true, subtree: true });
+        }
+      } catch (e) {}
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initCustomThemeSelects);
+    } else {
+      setTimeout(initCustomThemeSelects, 50);
     }
