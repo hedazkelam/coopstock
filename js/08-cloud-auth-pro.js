@@ -399,7 +399,7 @@
           return;
         }
 
-        const devCheck = await verifyCloudDeviceLicense(session);
+        const devCheck = await verifyCloudDeviceLicense(session, prof);
         if (devCheck && devCheck.allowed === false) {
           state.cloud.session = null;
           state.cloud.profile = null;
@@ -880,9 +880,30 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       return false;
     }
 
-    async function verifyCloudDeviceLicense(session) {
+    function isSuperAdminEmailOrSession(session, prof) {
+      const cfg = getCloudCfg();
+      const em = String(
+        session?.email ||
+        session?.user?.email ||
+        prof?.email ||
+        state.cloud?.session?.email ||
+        state.cloud?.profile?.email ||
+        document.getElementById('auth-login-email')?.value ||
+        ''
+      ).trim().toLowerCase();
+      return Boolean(
+        (em && (em === MASTER_OWNER_EMAIL || (cfg.adminEmail && em === cfg.adminEmail))) ||
+        prof?.role === 'super_admin' ||
+        prof?.role === 'admin'
+      );
+    }
+
+    async function verifyCloudDeviceLicense(session, prof = null) {
       const cfg = getCloudCfg();
       if (!cfg.enabled || !session || !session.access_token) return { allowed: true };
+      if (isSuperAdminEmailOrSession(session, prof)) {
+        return { allowed: true, superAdminBypass: true, unlimited: true };
+      }
       const dev = getDeviceFingerprint();
       try {
         const res = await sbFetch('/rest/v1/rpc/register_or_verify_device', {
