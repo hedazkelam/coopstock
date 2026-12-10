@@ -5,12 +5,12 @@
       var st = document.getElementById('intro-stage-status');
       var cred = document.getElementById('intro-credit');
       if (l === 'en') {
-        if (pill) pill.textContent = 'CoopStock — v8.6.0';
+        if (pill) pill.textContent = 'CoopStock — v8.6.1';
         if (sub) sub.textContent = 'Smart Egg Warehouse, Finance & Driver Management';
         if (st) st.textContent = 'Preparing workspace...';
         if (cred) cred.innerHTML = 'Created by <span class="creator-signature" style="font-size:1.1875rem;vertical-align:middle;">Saeed Malekzadeh</span>';
       } else if (l === 'tr') {
-        if (pill) pill.textContent = 'CoopStock — v8.6.0';
+        if (pill) pill.textContent = 'CoopStock — v8.6.1';
         if (sub) sub.textContent = 'Akıllı Yumurta Deposu, Finans ve Sürücü Yönetimi';
         if (st) st.textContent = 'Çalışma alanı hazırlanıyor...';
         if (cred) cred.innerHTML = 'Geliştirici: <span class="creator-signature" style="font-size:1.1875rem;vertical-align:middle;">Saeed Malekzadeh</span>';
@@ -106,15 +106,43 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => { _toastUndoCb = null; el.classList.remove('show', 'has-undo'); }, 5200);
     }
+    const _openModalStack = [];
+
     function openModal(id) {
-      if (id === 'supabase-sql-modal' && typeof renderSupabaseSqlModal === 'function') renderSupabaseSqlModal();
+      if (id === 'supabase-sql-modal' && typeof renderSupabaseSqlModal === 'function') {
+        renderSupabaseSqlModal();
+      }
       const el = document.getElementById(id);
-      if (el) el.classList.remove('hidden');
+      if (!el) return;
+
+      const idx = _openModalStack.indexOf(id);
+      if (idx !== -1) _openModalStack.splice(idx, 1);
+      _openModalStack.push(id);
+
+      el.style.removeProperty('display');
+      el.classList.remove('hidden');
+
+      // پشته پویا برای مودال‌های تو در تو + اولویت قطعی ماشین‌حساب بالای تمام مودال‌های فرم
+      if (id === 'app-dialog-modal') {
+        el.style.zIndex = '9950';
+      } else if (id === 'mini-calc-modal') {
+        el.style.zIndex = '9880';
+      } else {
+        const baseZ = 9420 + (_openModalStack.length * 16);
+        el.style.zIndex = String(Math.min(baseZ, 9840));
+      }
     }
+
     function closeModal(id) {
       const el = document.getElementById(id);
-      if (el) el.classList.add('hidden');
-      closeAcPortal();
+      if (el) {
+        el.classList.add('hidden');
+        el.style.removeProperty('display');
+        el.style.removeProperty('z-index');
+      }
+      const idx = _openModalStack.indexOf(id);
+      if (idx !== -1) _openModalStack.splice(idx, 1);
+      if (typeof closeAcPortal === 'function') closeAcPortal();
     }
     function applyTheme(id, opts = {}) {
       state.settings.theme = id || 'dark-blue';
@@ -462,7 +490,7 @@
 
     
     /* =========================================================================
-       موتور سفارشی‌سازی دستی آیکون صفحه اصلی گوشی (PWA Home Icon) — نسخه ۸.۶.۰
+       موتور سفارشی‌سازی دستی آیکون صفحه اصلی گوشی (PWA Home Icon) — نسخه ۸.۶.۱
        ========================================================================= */
     const PWA_ICON_BG_PRESETS = [
       { id: '#ffffff',   fa: 'سفید',     en: 'White',     tr: 'Beyaz',      swatch: '#ffffff' },
@@ -1311,7 +1339,7 @@
 
 
     /* =========================================================================
-       CoopStock v8.6.0 — موتور انیمیشن‌های فیزیکی، شمارنده نرم، نمودار SVG و Motion Level
+       CoopStock v8.6.1 — موتور انیمیشن‌های فیزیکی، شمارنده نرم، نمودار SVG و Motion Level
        ========================================================================= */
     function getEffectiveMotionLevel() {
       const pref = (state.settings && state.settings.motionLevel) || 'standard';
@@ -1534,6 +1562,7 @@
 
     function switchTab(tab) {
       if (tab === 'superadmin' && !(typeof isCloudAdmin === 'function' && isCloudAdmin())) {
+        document.documentElement.classList.remove('is-superadmin-authorized');
         tab = 'dash';
       }
       if (state.tab !== tab) haptic(10);

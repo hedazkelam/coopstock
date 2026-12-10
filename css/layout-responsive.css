@@ -568,13 +568,32 @@
       .entry-desktop-grid { grid-template-columns: 1.08fr 0.92fr; gap: 16px; }
       #rep-pane-summary:not(.hidden),
       #rep-pane-finance:not(.hidden),
-      #rep-pane-waste:not(.hidden) {
-        display: grid;
+      #rep-pane-workers:not(.hidden),
+      #rep-pane-waste:not(.hidden),
+      #rep-pane-summary.rep-pane-stack:not(.hidden),
+      #rep-pane-finance.rep-pane-stack:not(.hidden),
+      #rep-pane-workers.rep-pane-stack:not(.hidden),
+      #rep-pane-waste.rep-pane-stack:not(.hidden) {
+        display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 14px;
         align-items: start;
       }
       #rep-wh-compare-card { grid-column: 1 / -1; }
+      #rep-pane-summary:has(#rep-wh-compare-card.hidden) > .card:last-child,
+      #report-fifo-card.is-full-span {
+        grid-column: 1 / -1;
+      }
+      #rep-pane-finance > .card:last-child:nth-child(odd),
+      #rep-pane-workers > .card:last-child:nth-child(odd),
+      #rep-pane-waste > .card:last-child:nth-child(odd),
+      #workers-crm-list > :last-child:nth-child(odd),
+      #drivers-crm-list > :last-child:nth-child(odd),
+      #buyers-crm-list > :last-child:nth-child(odd),
+      #farms-crm-list > :last-child:nth-child(odd),
+      .settings-bento-grid > .set-acc:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
       .modal-box { max-width: 540px; }
     }
 
@@ -980,39 +999,44 @@
       color: #052e16;
     }
     .seg-tabs-7 {
-      display: flex !important;
-      overflow-x: auto;
+      display: grid !important;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
       gap: 5px;
       padding: 5px;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-      scroll-snap-type: x proximity;
+      overflow: visible !important;
     }
-    .seg-tabs-7::-webkit-scrollbar { display: none; }
     .seg-tabs-7 .seg-btn {
-      flex: 0 0 auto;
-      min-width: 72px;
-      padding: 6px 11px;
+      min-width: 0 !important;
+      width: 100%;
+      padding: 7px 4px;
       font-size: 0.7188rem;
       border-radius: 10px;
-      white-space: nowrap;
-      scroll-snap-align: start;
+      white-space: normal;
+      line-height: 1.3;
+      text-align: center;
+      grid-column: span 3; /* ردیف اول: ۴ تب (۴ × ۳ = ۱۲ ستون) */
+    }
+    .seg-tabs-7 .seg-btn:nth-child(n+5) {
+      grid-column: span 4; /* ردیف دوم: ۳ تب متوازن (۳ × ۴ = ۱۲ ستون) */
     }
     @media (min-width: 660px) {
-      .seg-tabs-7 {
-        display: grid !important;
-        grid-template-columns: repeat(7, minmax(0, 1fr));
-        overflow: visible;
-      }
-      .seg-tabs-7 .seg-btn { min-width: 0; padding: 6px 2px; font-size: 0.675rem; }
       #workers-crm-list {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px !important;
       }
     }
-    @media (min-width: 860px) {
-      .seg-tabs-7 .seg-btn { padding: 7px 4px; font-size: 0.7188rem; }
+    @media (min-width: 980px) {
+      .seg-tabs-7 {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+      .seg-tabs-7 .seg-btn,
+      .seg-tabs-7 .seg-btn:nth-child(n+5) {
+        grid-column: span 1;
+        white-space: nowrap;
+        padding: 7px 5px;
+        font-size: 0.725rem;
+      }
     }
     .wk-veh-grid {
       display: grid;
@@ -1389,7 +1413,7 @@
 
 
     /* =========================================================================
-       تراز دو ستون مستقل تاریخچه و آخرین ثبت‌ها در دسکتاپ بدون ایجاد فاصله خالی (نسخه ۸.۶.۰)
+       تراز دو ستون مستقل تاریخچه و آخرین ثبت‌ها در دسکتاپ بدون ایجاد فاصله خالی (نسخه ۸.۶.۱)
        ========================================================================= */
     .rep-pane-stack {
       display: flex;
@@ -1402,27 +1426,52 @@
     @media (min-width: 860px) {
       #history-list,
       #dash-recent-list {
-        display: block !important;
-        column-count: 2;
-        column-gap: 12px;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px !important;
+        align-items: start;
       }
       #history-list > *,
       #dash-recent-list > * {
-        break-inside: avoid;
-        -webkit-column-break-inside: avoid;
-        page-break-inside: avoid;
-        display: block;
+        min-width: 0;
         width: 100%;
-        margin-bottom: 11px;
+        margin-bottom: 0;
       }
     }
     @media (min-width: 1100px) {
+      #rep-pane-summary:not(.hidden),
+      #rep-pane-finance:not(.hidden),
+      #rep-pane-workers:not(.hidden),
+      #rep-pane-waste:not(.hidden),
       #rep-pane-summary.rep-pane-stack:not(.hidden),
       #rep-pane-finance.rep-pane-stack:not(.hidden),
+      #rep-pane-workers.rep-pane-stack:not(.hidden),
       #rep-pane-waste.rep-pane-stack:not(.hidden) {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 14px;
         align-items: start;
+      }
+
+      #rep-wh-compare-card {
+        grid-column: 1 / -1;
+      }
+
+      /* تمام‌عرض کردن کارت صف خروج FIFO در حالت تک‌انباره (وقتی کارت مقایسه انبارها مخفی است) */
+      #rep-pane-summary:has(#rep-wh-compare-card.hidden) > .card:last-child,
+      #report-fifo-card.is-full-span {
+        grid-column: 1 / -1;
+      }
+
+      /* تمام‌عرض کردن کارت‌های تکی یا فرد در انتهای گریدهای گزارش و CRM */
+      #rep-pane-finance > .card:last-child:nth-child(odd),
+      #rep-pane-workers > .card:last-child:nth-child(odd),
+      #rep-pane-waste > .card:last-child:nth-child(odd),
+      #workers-crm-list > :last-child:nth-child(odd),
+      #drivers-crm-list > :last-child:nth-child(odd),
+      #buyers-crm-list > :last-child:nth-child(odd),
+      #farms-crm-list > :last-child:nth-child(odd),
+      .settings-bento-grid > .set-acc:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
       }
     }

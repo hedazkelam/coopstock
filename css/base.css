@@ -9,7 +9,7 @@
       margin: 0; padding: 0; width: 100%; min-height: 100%;
       background: var(--bg); color: var(--text);
       font-family: 'Vazirmatn', Tahoma, system-ui, -apple-system, sans-serif;
-      line-height: 1.6; overflow-x: hidden;
+      line-height: 1.6; overflow-x: clip; max-width: 100%;
     }
     body {
       font-size: 0.84375rem;
@@ -91,7 +91,16 @@
     /* =========================================================================
        ۴. شل اصلی، هدر و ناوبری ۵ تبی پایین
        ========================================================================= */
-    #app-shell { display: flex; flex-direction: column; min-height: 100vh; max-width: 680px; margin: 0 auto; padding-top: calc(96px + env(safe-area-inset-top, 0px)); padding-bottom: 96px; }
+    #app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 680px;
+      margin: 0 auto;
+      overflow-x: clip;
+      padding-top: calc(96px + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+    }
     /* کپسول شیشه‌ای شناور و ثابت هدر بالا دقیقاً مانند منوی پایین (نسخه ۶.۴.۰) */
     .top-floating-wrap {
       position: fixed; top: calc(8px + env(safe-area-inset-top, 0px)); left: 10px; right: 10px; z-index: 60;
@@ -147,7 +156,15 @@
       .brand-name { font-size: 0.8438rem; }
     }
 
-    .main-content { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .main-content {
+      padding: 12px;
+      padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+      overflow-x: clip;
+    }
     .tab-pane { display: none; flex-direction: column; gap: 12px; }
     .tab-pane.active { display: flex; }
 
@@ -185,6 +202,11 @@
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .grid-2 > *, .grid-3 > *, .grid-4 > *, .grid-5 > *,
+    .dash-bento-grid > *, .entry-desktop-grid > *, .settings-bento-grid > *,
+    .rep-pane-stack > *, .sa-master-grid > *, .sa-charts-grid > * {
+      min-width: 0;
+    }
 
     .kpi-card {
       background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 13px;

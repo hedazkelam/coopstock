@@ -2565,13 +2565,19 @@
 
 
     /* =========================================================================
-       ۲۴. کارت VIP مدیریت کل در سایدبار، دکمه آیکونی موبایل و پنل مدیریت کل (نسخه ۸.۶.۰)
+       ۲۴. کارت VIP مدیریت کل در سایدبار، دکمه آیکونی موبایل و پنل مدیریت کل (نسخه ۸.۶.۱)
        ========================================================================= */
+    html:not(.is-superadmin-authorized) #sb-nav-superadmin,
+    html:not(.is-superadmin-authorized) #hdr-superadmin-btn,
+    html:not(.is-superadmin-authorized) #sa-master-controls,
+    html:not(.is-superadmin-authorized) #admin-users-panel,
     .hdr-sa-btn.hidden,
     .hdr-sa-icon-btn.hidden,
     .sb-sa-top-card.hidden,
     #admin-users-panel.hidden {
       display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
     }
     #tab-superadmin:not(.active) {
       display: none !important;
@@ -2713,4 +2719,14 @@
       unicode-bidi: isolate;
       line-height: 1.6;
       word-break: break-word;
+    }
+
+
+    @media (max-width: 659.98px) {
+      #app-shell {
+        padding-bottom: calc((96px * var(--ui-scale, 1)) + env(safe-area-inset-bottom, 0px) + 18px) !important;
+      }
+      .main-content {
+        padding-bottom: calc((24px * var(--ui-scale, 1)) + env(safe-area-inset-bottom, 0px)) !important;
+      }
     }

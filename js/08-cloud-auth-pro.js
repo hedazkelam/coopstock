@@ -259,7 +259,7 @@
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
           }
-          showToast('خوش آمدید به CoopStock نسخه ۸.۶.۰');
+          showToast('خوش آمدید به CoopStock نسخه ۸.۶.۱');
         } else {
           showAuthGateAlert('نام کاربری یا رمز عبور اشتباه است.', 'err');
         }
@@ -385,6 +385,7 @@
       const prof = state.cloud.profile;
       const sess = state.cloud.session;
       const adm = Boolean(cfg.enabled && isCloudAdmin());
+      document.documentElement.classList.toggle('is-superadmin-authorized', adm);
 
       if (curBox) {
         if (cfg.enabled && (prof || sess)) {
@@ -559,7 +560,7 @@
       if (!ta) return;
       if (isCloudAdmin()) {
         ta.value = `-- ============================================================================
--- CoopStock v8.6.0 — Master Cloud Auth, Device License Lock, USDT Pro, Visits & Sync
+-- CoopStock v8.6.1 — Master Cloud Auth, Device License Lock, USDT Pro, Visits & Sync
 -- ============================================================================
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
@@ -649,7 +650,7 @@ CREATE POLICY "Anyone insert app_visits" ON public.app_visits FOR INSERT TO anon
 DROP POLICY IF EXISTS "Admin read app_visits" ON public.app_visits;
 CREATE POLICY "Admin read app_visits" ON public.app_visits FOR SELECT TO authenticated USING (public.is_super_admin());`;
       } else {
-        ta.value = `-- CoopStock v8.6.0 — Personal Cloud Backup & Sync Table
+        ta.value = `-- CoopStock v8.6.1 — Personal Cloud Backup & Sync Table
 CREATE TABLE IF NOT EXISTS public.coopstock_sync (
     owner_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
     payload JSONB NOT NULL DEFAULT '{}'::jsonb,
@@ -671,7 +672,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
     }
 
     /* =========================================================================
-       ۱۵.۶. قفل سخت‌افزاری دستگاه، اعتبارسنجی لایسنس ابری، پرداخت تتر Pro و پنل سوپرادمین (نسخه ۸.۶.۰)
+       ۱۵.۶. قفل سخت‌افزاری دستگاه، اعتبارسنجی لایسنس ابری، پرداخت تتر Pro و پنل سوپرادمین (نسخه ۸.۶.۱)
        ========================================================================= */
     const DEFAULT_USDT_TRC20_WALLET = 'TPoH5von9EieKngbvifrU53N8HsrVAaYBG';
 
@@ -1179,7 +1180,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
 
 
     /* =========================================================================
-       ۱۵.۸. مرکز فرماندهی، داشبورد آماری و ردیاب هوشمند بازدیدهای سوپرادمین (v8.6.0)
+       ۱۵.۸. مرکز فرماندهی، داشبورد آماری و ردیاب هوشمند بازدیدهای سوپرادمین (v8.6.1)
        ========================================================================= */
     state.cloud.visits = state.cloud.visits || [];
     state.cloud.visitsTableMissing = false;
@@ -1248,10 +1249,14 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
     function switchSuperAdminSection(sec) {
       state.cloud.saSection = sec || 'users';
       ['users', 'orders', 'visits', 'wallet'].forEach(k => {
+        const active = k === state.cloud.saSection;
         const btn = document.getElementById('sa-tab-btn-' + k);
         const pane = document.getElementById('sa-pane-' + k);
-        if (btn) btn.className = 'btn btn-xs ' + (k === state.cloud.saSection ? 'btn-primary' : 'btn-secondary');
-        if (pane) pane.classList.toggle('hidden', k !== state.cloud.saSection);
+        if (btn) btn.className = 'btn btn-xs ' + (active ? 'btn-primary' : 'btn-secondary');
+        if (pane) {
+          pane.classList.toggle('hidden', !active);
+          pane.style.display = active ? 'flex' : 'none';
+        }
       });
       if (sec === 'wallet') {
         const wInp = document.getElementById('sa-usdt-wallet-inp');
@@ -1260,6 +1265,8 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
         if (wInp) wInp.value = state.proCheckout.wallet || DEFAULT_USDT_TRC20_WALLET;
         if (mInp) mInp.value = state.proCheckout.monthlyUsdt || 9;
         if (yInp) yInp.value = state.proCheckout.yearlyUsdt || 79;
+        if (typeof validateAndPreviewMasterWallet === 'function') validateAndPreviewMasterWallet();
+        if (typeof renderWalletChangeHistory === 'function') renderWalletChangeHistory();
       }
     }
 
@@ -1809,34 +1816,10 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       }
     }
 
-    (function hookMasterWalletUI() {
-      const origSwitchTab = window.switchSuperAdminTab;
-      if (typeof origSwitchTab === 'function') {
-        window.switchSuperAdminTab = function(tab) {
-          origSwitchTab.apply(this, arguments);
-          if (tab === 'wallet') validateAndPreviewMasterWallet();
-        };
-      }
-      const origSave = window.saveAdminWalletAndPricing;
-      if (typeof origSave === 'function') {
-        window.saveAdminWalletAndPricing = async function() {
-          const inp = document.getElementById('adm-usdt-wallet-inp');
-          const addr = (inp?.value || '').trim();
-          if (!addr) return showToast('لطفاً آدرس کیف پول تتر را وارد کنید');
-          if (!isValidTrc20Address(addr)) {
-            const ok = await (typeof appConfirm === 'function'
-              ? appConfirm('این آدرس با فرمت استاندارد ۳۴ کاراکتری TRC20 همخوانی ندارد. با این حال ذخیره شود؟')
-              : Promise.resolve(true));
-            if (!ok) return;
-          }
-          await origSave.apply(this, arguments);
-          validateAndPreviewMasterWallet();
-        };
-      }
-    })();
 
 
-    // === تاریخچه تغییر آدرس کیف پول تتر در بخش مدیریت کل (نسخه ۸.۶.۰) ===
+
+    // === تاریخچه تغییر آدرس کیف پول تتر در بخش مدیریت کل (نسخه ۸.۶.۱) ===
     const WALLET_HISTORY_STORAGE_KEY = 'coopstock_wallet_history_v1';
 
     function getWalletChangeHistory() {
@@ -1905,7 +1888,10 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       }
     }
 
-    (function hookWalletHistory() {
+    (function initUnifiedMasterWalletController() {
+      if (window.__coopMasterWalletUnified) return;
+      window.__coopMasterWalletUnified = true;
+
       const prevAddrInit = (document.getElementById('adm-usdt-wallet-inp')?.value || 'TPoH5von9EieKngbvifrU53N8HsrVAaYBG').trim();
       if (prevAddrInit && !getWalletChangeHistory().length) {
         const moInit = Number(document.getElementById('adm-pro-mo-inp')?.value || 9);
@@ -1914,28 +1900,45 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       }
       renderWalletChangeHistory();
 
-      const origSwitch = window.switchSuperAdminTab;
-      if (typeof origSwitch === 'function') {
+      const origSwitchTab = window.switchSuperAdminTab;
+      if (typeof origSwitchTab === 'function') {
         window.switchSuperAdminTab = function(tab) {
-          origSwitch.apply(this, arguments);
+          origSwitchTab.apply(this, arguments);
+          ['users', 'orders', 'wallet'].forEach(k => {
+            const p = document.getElementById('adm-pane-' + k);
+            if (p) p.style.display = (k === (tab || 'users')) ? 'flex' : 'none';
+          });
           if (tab === 'wallet') {
-            if (typeof validateAndPreviewMasterWallet === 'function') validateAndPreviewMasterWallet();
+            validateAndPreviewMasterWallet();
             renderWalletChangeHistory();
           }
         };
       }
 
-      const origSaveWallet = window.saveAdminWalletAndPricing;
-      if (typeof origSaveWallet === 'function') {
+      const origSave = window.saveAdminWalletAndPricing;
+      if (typeof origSave === 'function') {
         window.saveAdminWalletAndPricing = async function() {
-          const prevAddr = (document.getElementById('adm-wallet-active-preview')?.textContent || document.getElementById('adm-usdt-wallet-inp')?.value || '').trim();
-          const newAddr = (document.getElementById('adm-usdt-wallet-inp')?.value || '').trim();
+          const admInp = document.getElementById('adm-usdt-wallet-inp');
+          const saInp = document.getElementById('sa-usdt-wallet-inp');
+          const prevAddr = (document.getElementById('adm-wallet-active-preview')?.textContent || admInp?.value || '').trim();
+          const addr = (admInp?.value || saInp?.value || '').trim();
+          if (!addr) return showToast('لطفاً آدرس کیف پول تتر را وارد کنید');
+          if (!isValidTrc20Address(addr)) {
+            const ok = await (typeof appConfirm === 'function'
+              ? appConfirm('این آدرس با فرمت استاندارد ۳۴ کاراکتری TRC20 همخوانی ندارد. با این حال ذخیره شود؟')
+              : Promise.resolve(true));
+            if (!ok) return;
+          }
           const moVal = Number(document.getElementById('adm-pro-mo-inp')?.value || 9);
           const yrVal = Number(document.getElementById('adm-pro-yr-inp')?.value || 79);
-          await origSaveWallet.apply(this, arguments);
-          if (newAddr) {
-            recordWalletChangeHistory(newAddr, prevAddr, moVal, yrVal);
-          }
+          await origSave.apply(this, arguments);
+          if (saInp) saInp.value = addr;
+          const saMo = document.getElementById('sa-pro-mo-inp');
+          const saYr = document.getElementById('sa-pro-yr-inp');
+          if (saMo) saMo.value = moVal;
+          if (saYr) saYr.value = yrVal;
+          validateAndPreviewMasterWallet();
+          recordWalletChangeHistory(addr, prevAddr, moVal, yrVal);
         };
       }
     })();
