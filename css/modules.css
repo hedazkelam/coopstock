@@ -2843,6 +2843,28 @@
 
 
 /* ==================== اصلاحات نسخه ۸.۶.۸ ==================== */
+/* حفظ و تقویت استایل شیشه‌ای و بلور اپلی برای هدرهای کپسولی و فوتر پایین */
+.top-floating-wrap,
+.top-header-capsule,
+.wh-switcher-bar {
+  background: color-mix(in srgb, var(--surface) 58%, transparent) !important;
+  backdrop-filter: blur(26px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
+  border-color: color-mix(in srgb, var(--border-strong) 85%, rgba(255, 255, 255, 0.22)) !important;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.26),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 22%, transparent) !important;
+}
+.bottom-nav {
+  background: color-mix(in srgb, var(--surface) 60%, transparent) !important;
+  backdrop-filter: blur(26px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
+  border-color: color-mix(in srgb, var(--border-strong) 85%, rgba(255, 255, 255, 0.22)) !important;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.30),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 22%, transparent) !important;
+}
+
 /* کپسول اول هدر: قطر کمتر، هم‌تراز، تاریخ هم‌اندازه کلمه CoopStock و بج نسخه عمودی کوچک */
 .top-header-capsule {
   min-height: 44px !important;
@@ -2929,7 +2951,7 @@
   transform: scale(0.95) !important;
 }
 
-/* داشبورد موبایل کامپکت، جمع‌وجور و هم‌تراز با عرض کامل نمایشگر */
+/* حذف فاصله خالی اضافه در بخش عملیات داشبورد و ارتقای تاچ‌فرندلی در موبایل */
 @media (max-width: 640px) {
   .tab-pane#tab-dash.active {
     gap: 8px !important;
@@ -2953,41 +2975,46 @@
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
-    box-sizing: border-box !important;
-  }
-
-  /* بخش موجودی انبار: کارت اصلی موجودی + ردیف افقی ورودی و خروجی امروز کامپکت */
-  .hero-stock-grid {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 6px !important;
-    width: 100% !important;
-  }
-  .hero-stock-main {
-    width: 100% !important;
-    padding: 8px 10px !important;
-    gap: 2px !important;
-    border-radius: 12px !important;
+    flex: 0 0 auto !important;
+    height: auto !important;
     min-height: 0 !important;
     box-sizing: border-box !important;
   }
+
+  /* در کادر موجودی انبار: ورودی امروز و خروجی امروز در یک ردیف کنار موجودی/کادر اصلی */
+  .hero-stock-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) !important;
+    gap: 6px !important;
+    width: 100% !important;
+    align-items: stretch !important;
+  }
+  .hero-stock-main {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 8px 9px !important;
+    gap: 3px !important;
+    border-radius: 12px !important;
+    justify-content: space-between !important;
+    box-sizing: border-box !important;
+  }
   .hero-stock-num {
-    font-size: 1.35rem !important;
+    font-size: 1.32rem !important;
     line-height: 1.05 !important;
   }
   .hero-stock-side {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    grid-template-rows: auto !important;
+    grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
     gap: 6px !important;
     width: 100% !important;
+    min-width: 0 !important;
   }
   .hero-mini-tile {
     width: 100% !important;
     min-width: 0 !important;
     min-height: 36px !important;
-    padding: 5px 8px !important;
-    border-radius: 11px !important;
+    padding: 5px 7px !important;
+    border-radius: 10px !important;
     gap: 4px !important;
     box-sizing: border-box !important;
   }
@@ -2995,21 +3022,22 @@
     font-size: 0.92rem !important;
   }
 
-  /* دکمه‌های ورود بار، خروج بار، ضایعات و جابجایی */
+  /* دکمه‌های ورود بار، خروج بار، ضایعات و جابجایی: خوش‌تراش و راحت برای لمس */
   .dash-actions-col > .grid-3 {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 5px !important;
+    gap: 6px !important;
     width: 100% !important;
   }
   .dash-actions-col .btn {
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
-    min-height: 32px !important;
-    padding: 4px 6px !important;
-    font-size: 0.68rem !important;
-    border-radius: 10px !important;
+    min-height: 40px !important;
+    padding: 6px 6px !important;
+    font-size: 0.72rem !important;
+    font-weight: 800 !important;
+    border-radius: 11px !important;
     gap: 4px !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -3018,31 +3046,32 @@
     box-sizing: border-box !important;
   }
 
-  /* ابزارهای کف انبار (امانی و پالت، دمای انبار، اسکن QR، ماشین‌حساب): کامپکت در یک ردیف یا دو ردیف کوتاه */
+  /* ۴ ابزار کف انبار (امانی و پالت، دمای انبار، اسکن QR، ماشین‌حساب): ارتفاع مناسب تاچ بدون فضای خالی اضافی */
   .quick-tools-grid {
     display: grid !important;
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    gap: 5px !important;
+    gap: 6px !important;
     width: 100% !important;
   }
   .quick-tools-grid .quick-tool-tile {
     width: 100% !important;
     min-width: 0 !important;
-    min-height: 46px !important;
-    max-height: 52px !important;
-    padding: 4px 3px !important;
-    border-radius: 11px !important;
-    gap: 2px !important;
+    min-height: 54px !important;
+    max-height: none !important;
+    padding: 6px 4px !important;
+    border-radius: 12px !important;
+    gap: 3px !important;
     justify-content: center !important;
     box-sizing: border-box !important;
   }
   .quick-tools-grid .quick-tool-ic {
-    width: 20px !important;
-    height: 20px !important;
-    border-radius: 6px !important;
+    width: 22px !important;
+    height: 22px !important;
+    border-radius: 7px !important;
   }
   .quick-tools-grid .quick-tool-lbl {
-    font-size: 0.56rem !important;
+    font-size: 0.6rem !important;
+    font-weight: 800 !important;
     line-height: 1.15 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
@@ -3053,20 +3082,20 @@
     display: none !important;
   }
 
-  /* سه دکمه گزارش: کنار هم یا فشرده با ارتفاع کم و یکدست */
+  /* ۳ دکمه گزارش: تاچ‌فرندلی و خوانا بدون فضای خالی اضافی */
   .cta-triple-grid {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 5px !important;
+    gap: 6px !important;
     width: 100% !important;
   }
   .cta-triple-grid .eod-cta-btn.compact {
     width: 100% !important;
     min-width: 0 !important;
-    min-height: 44px !important;
-    max-height: 50px !important;
-    padding: 5px 5px !important;
-    border-radius: 11px !important;
+    min-height: 50px !important;
+    max-height: none !important;
+    padding: 6px 6px !important;
+    border-radius: 12px !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
@@ -3079,7 +3108,8 @@
     display: none !important;
   }
   .cta-triple-grid .eod-cta-btn.compact span {
-    font-size: 0.6rem !important;
+    font-size: 0.64rem !important;
+    font-weight: 800 !important;
     line-height: 1.15 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
@@ -3087,7 +3117,7 @@
     max-width: 100% !important;
   }
 
-  /* کارت نمای گرافیکی ظرفیت و سلامت بار: کامپکت و افقی/دوستونه */
+  /* نمودارهای حلقوی و کارت نرخ ارز */
   .gauge-duo-grid {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -3120,7 +3150,6 @@
     line-height: 1.15 !important;
   }
 
-  /* کارت نرخ ارز و کریپتو: کامپکت */
   .fx-grid {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;

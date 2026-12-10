@@ -1569,11 +1569,31 @@
       const alerts = [];
       const lowTh = Number(state.settings.lowStockThreshold) || 0;
       const debtTh = Number(state.settings.maxDebtThreshold) || 0;
+      const unitCtn = t('کارتن', 'cartons', 'koli');
+      const curUnit = t('تومان', 'USD', 'TRY');
       if (lowTh > 0 && s.stock <= lowTh) {
-        alerts.push({ cls: '', msg: `هشدار کمبود موجودی: موجودی انبار (${fmtQty(s.stock)} کارتن) کمتر از حد مجاز (${fmtNum(lowTh)}) است!`, act: "goQuickEntry('in')", actTxt: 'ثبت ورود' });
+        alerts.push({
+          cls: '',
+          msg: t(
+            `هشدار کمبود موجودی: موجودی انبار (${fmtQty(s.stock)} ${unitCtn}) کمتر از حد مجاز (${fmtNum(lowTh)}) است!`,
+            `Low stock alert: Warehouse stock (${fmtQty(s.stock)} ${unitCtn}) is below the threshold (${fmtNum(lowTh)})!`,
+            `Düşük stok uyarısı: Depo stoğu (${fmtQty(s.stock)} ${unitCtn}) limitin (${fmtNum(lowTh)}) altında!`
+          ),
+          act: "goQuickEntry('in')",
+          actTxt: t('ثبت ورود', 'Log Stock In', 'Giriş Kaydet')
+        });
       }
       if (debtTh > 0 && s.debtTotal >= debtTh) {
-        alerts.push({ cls: 'smart-alert-warn', msg: `هشدار سقف بدهی: جمع بدهی (${fmtNum(s.debtTotal)} تومان) از سقف تعیین‌شده عبور کرده است.`, act: "openPaymentModal()", actTxt: 'ثبت واریزی' });
+        alerts.push({
+          cls: 'smart-alert-warn',
+          msg: t(
+            `هشدار سقف بدهی: جمع بدهی (${fmtNum(s.debtTotal)} ${curUnit}) از سقف تعیین‌شده عبور کرده است.`,
+            `Debt limit alert: Total balance (${fmtNum(s.debtTotal)} ${curUnit}) exceeded the set limit.`,
+            `Borç limiti uyarısı: Toplam bakiye (${fmtNum(s.debtTotal)} ${curUnit}) belirlenen limiti aştı.`
+          ),
+          act: "openPaymentModal()",
+          actTxt: t('ثبت واریزی', 'Record Payment', 'Ödeme Kaydet')
+        });
       }
       const todayStr = getShamsiDateEn(0);
       const todayJdn = dateStrToJdn(todayStr);
@@ -1582,8 +1602,13 @@
         const overdue = dueSoon.filter(c => dateStrToJdn(c.dueDate) < todayJdn).length;
         alerts.push({
           cls: overdue > 0 ? '' : 'smart-alert-warn',
-          msg: `یادآور چک/سررسید: ${fmtNum(dueSoon.length)} مورد در ۳ روز آینده یا سررسید گذشته دارید.`,
-          act: "switchTab('reports'); setReportSubTab('finance');", actTxt: 'مشاهده چک‌ها'
+          msg: t(
+            `یادآور چک/سررسید: ${fmtNum(dueSoon.length)} مورد در ۳ روز آینده یا سررسید گذشته دارید.`,
+            `Cheque/due reminder: ${fmtNum(dueSoon.length)} item(s) due within 3 days or overdue.`,
+            `Çek/vade hatırlatıcı: Önümüzdeki 3 gün içinde veya vadesi geçmiş ${fmtNum(dueSoon.length)} kayıt var.`
+          ),
+          act: "switchTab('reports'); setReportSubTab('finance');",
+          actTxt: t('مشاهده چک‌ها', 'View Cheques', 'Çekleri Gör')
         });
       }
       const scoped = getScopedRecords();
@@ -1591,16 +1616,26 @@
       if (unpaidToday.length) {
         alerts.push({
           cls: 'smart-alert-warn',
-          msg: `کارهای روزانه: ${fmtNum(unpaidToday.length)} سرویس امروز هنوز تسویه نشده است.`,
-          act: "switchTab('history'); setHistoryPayFilter('debt');", actTxt: 'مشاهده بدهی‌ها'
+          msg: t(
+            `کارهای روزانه: ${fmtNum(unpaidToday.length)} سرویس امروز هنوز تسویه نشده است.`,
+            `Today's tasks: ${fmtNum(unpaidToday.length)} trip(s) today are still unpaid.`,
+            `Bugünkü işler: Bugünkü ${fmtNum(unpaidToday.length)} sefer henüz ödenmedi.`
+          ),
+          act: "switchTab('history'); setHistoryPayFilter('debt');",
+          actTxt: t('مشاهده بدهی‌ها', 'View Balances', 'Bakiyeleri Gör')
         });
       }
       const openContainers = (state.containers || []).filter(c => c && !c.returned);
       if (openContainers.length) {
         alerts.push({
           cls: 'smart-alert-warn',
-          msg: `امانی و پالت: ${fmtNum(openContainers.length)} مورد امانی هنوز برگشت داده نشده است.`,
-          act: "openContainersModal()", actTxt: 'امانی و پالت'
+          msg: t(
+            `امانی و پالت: ${fmtNum(openContainers.length)} مورد امانی هنوز برگشت داده نشده است.`,
+            `Returnables & pallets: ${fmtNum(openContainers.length)} item(s) not yet returned.`,
+            `İade/palet: Henüz iade edilmemiş ${fmtNum(openContainers.length)} kayıt var.`
+          ),
+          act: "openContainersModal()",
+          actTxt: t('امانی و پالت', 'Pallets & Returns', 'Palet ve İade')
         });
       }
       if (!alerts.length) { box.innerHTML = ''; box.classList.add('hidden'); return; }
