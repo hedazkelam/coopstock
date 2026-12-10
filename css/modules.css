@@ -2958,7 +2958,58 @@
   transform: scale(0.95) !important;
 }
 
-/* چیدمان داشبورد موبایل: ورودی بالا و خروجی پایین، حذف فاصله خالی اضافه، و بزرگ‌تر کردن ۴ ابزار */
+/* یکسان‌سازی کامل نوار تب‌های بخش گزارش‌ها (.seg-tabs-7) با نوار تب‌های بخش ثبت (.seg-tabs-5) */
+#tab-reports .seg-tabs-7 {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-x: contain !important;
+  scroll-snap-type: x proximity !important;
+  gap: 6px !important;
+  padding: 5px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  border-width: 1px !important;
+  border-radius: 14px !important;
+  background: var(--input-bg) !important;
+  border-color: var(--border) !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+#tab-reports .seg-tabs-7::-webkit-scrollbar {
+  display: none !important;
+}
+#tab-reports .seg-tabs-7 .seg-btn {
+  flex: 1 0 auto !important;
+  width: auto !important;
+  min-width: 84px !important;
+  min-height: 38px !important;
+  padding: 6px 14px !important;
+  gap: 6px !important;
+  font-size: 0.75rem !important;
+  font-weight: 800 !important;
+  border-radius: 11px !important;
+  white-space: nowrap !important;
+  scroll-snap-align: start !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: background var(--motion-fast, 0.15s) ease, color var(--motion-fast, 0.15s) ease, border-color var(--motion-fast, 0.15s) ease, transform var(--motion-fast, 0.15s) ease !important;
+}
+#tab-reports .seg-tabs-7 .seg-btn:active {
+  transform: scale(0.96) !important;
+}
+#tab-reports .seg-tabs-7 .seg-btn.active {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+}
+
+/* چیدمان داشبورد موبایل: ورودی بالا و خروجی پایین، حذف قطعی فاصله بین جابجایی و ۴ ابزار، و دکمه‌های بزرگ‌تر */
 @media (max-width: 640px) {
   .tab-pane#tab-dash.active {
     gap: 8px !important;
@@ -2990,7 +3041,7 @@
   .dash-actions-col {
     display: flex !important;
     flex-direction: column !important;
-    gap: 5px !important;
+    gap: 6px !important;
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
@@ -3001,10 +3052,14 @@
     min-height: 0 !important;
     box-sizing: border-box !important;
   }
+
+  /* جلوگیری از باز شدن دکمه‌های مخفی (مثل انتقال بین انبارها در حالت تک‌انباره) تا هیچ فضای خالی ایجاد نشود */
+  .dash-actions-col .hidden,
   .dash-actions-col > .hidden,
-  .dash-actions-col .hidden {
+  #dash-transfer-btn.hidden {
     display: none !important;
     height: 0 !important;
+    min-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
   }
@@ -3056,7 +3111,7 @@
     flex-shrink: 0 !important;
   }
 
-  /* دکمه‌های ورود بار، خروج بار، ضایعات و جابجایی */
+  /* دکمه‌های ورود بار، خروج بار، ضایعات و جابجایی (فقط دکمه‌های غیرمخفی) */
   .dash-actions-col > .grid-3 {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -3064,7 +3119,7 @@
     width: 100% !important;
     margin: 0 !important;
   }
-  .dash-actions-col .btn {
+  .dash-actions-col .btn:not(.hidden) {
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
@@ -3082,7 +3137,7 @@
     box-sizing: border-box !important;
   }
 
-  /* ۴ دکمه ابزار کف انبار (امانی و پالت، دمای انبار، اسکن QR، ماشین‌حساب): بزرگ‌تر، برجسته‌تر و تاچ‌فرندلی */
+  /* ۴ دکمه ابزار کف انبار (امانی و پالت، دمای انبار، اسکن QR، ماشین‌حساب): بزرگ‌تر و تاچ‌فرندلی */
   .quick-tools-grid {
     display: grid !important;
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
