@@ -607,7 +607,7 @@
 
       ctx.textAlign = 'right';
       ctx.fillStyle = C.muted; ctx.font = `700 19px ${fontBase}`;
-      ctx.fillText('CoopStock • کارت مشخصات رسمی (نسخه ۸.۶.۴)', W - pad, H - 30);
+      ctx.fillText('CoopStock • کارت مشخصات رسمی (نسخه ۸.۶.۵)', W - pad, H - 30);
 
       const dataUrl = canvas.toDataURL('image/png');
       state.shareCard.dataUrl = dataUrl;
@@ -719,7 +719,7 @@
         }
       }
 
-      // بدهی‌های دستی، پاداش و کسر خسارت (نسخه ۸.۶.۴)
+      // بدهی‌های دستی، پاداش و کسر خسارت (نسخه ۸.۶.۵)
       let manualWorker = 0, manualDriver = 0;
       for (const d of scopedMds) {
         if (!d) continue;
@@ -1008,7 +1008,7 @@
 
 
     /* =========================================================================
-       نوار قیمت لحظه‌ای ۳ ارز (دلار، یورو، لیر ترکیه) با کش آفلاین — نسخه ۸.۶.۴
+       نوار قیمت لحظه‌ای ۳ ارز (دلار، یورو، لیر ترکیه) با کش آفلاین — نسخه ۸.۶.۵
        ========================================================================= */
     function isAppOnline() {
       if (window._coopNetVerifiedOnline === true) return true;
