@@ -2958,14 +2958,14 @@
   transform: scale(0.95) !important;
 }
 
-/* چیدمان داشبورد موبایل: ورودی بالا و خروجی پایین، حذف فاصله خالی اضافه، و دکمه‌های بزرگ‌تر و تاچ‌تر با آیکون */
+/* چیدمان داشبورد موبایل: ورودی بالا و خروجی پایین، حذف فاصله خالی اضافه، و بزرگ‌تر کردن ۴ ابزار */
 @media (max-width: 640px) {
   .tab-pane#tab-dash.active {
     gap: 8px !important;
   }
   .tab-pane#tab-dash.active .card {
     padding: 9px 10px !important;
-    gap: 7px !important;
+    gap: 6px !important;
     border-radius: 14px !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -2990,7 +2990,7 @@
   .dash-actions-col {
     display: flex !important;
     flex-direction: column !important;
-    gap: 6px !important;
+    gap: 5px !important;
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
@@ -3004,6 +3004,9 @@
   .dash-actions-col > .hidden,
   .dash-actions-col .hidden {
     display: none !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   /* در کادر موجودی انبار: ورودی امروز بالا و خروجی امروز پایین زیر هم */
@@ -3053,7 +3056,7 @@
     flex-shrink: 0 !important;
   }
 
-  /* دکمه‌های ورود بار، خروج بار، ضایعات و جابجایی: خوش‌تراش و راحت برای لمس */
+  /* دکمه‌های ورود بار، خروج بار، ضایعات و جابجایی */
   .dash-actions-col > .grid-3 {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -3079,7 +3082,7 @@
     box-sizing: border-box !important;
   }
 
-  /* ۴ دکمه ابزار کف انبار (امانی و پالت، دمای انبار، اسکن QR، ماشین‌حساب): بزرگ‌تر و تاچ‌فرندلی */
+  /* ۴ دکمه ابزار کف انبار (امانی و پالت، دمای انبار، اسکن QR، ماشین‌حساب): بزرگ‌تر، برجسته‌تر و تاچ‌فرندلی */
   .quick-tools-grid {
     display: grid !important;
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
@@ -3090,23 +3093,27 @@
   .quick-tools-grid .quick-tool-tile {
     width: 100% !important;
     min-width: 0 !important;
-    min-height: 66px !important;
+    min-height: 82px !important;
     max-height: none !important;
-    padding: 7px 4px !important;
-    border-radius: 13px !important;
-    gap: 4px !important;
+    padding: 9px 5px !important;
+    border-radius: 14px !important;
+    gap: 6px !important;
     justify-content: center !important;
     box-sizing: border-box !important;
   }
   .quick-tools-grid .quick-tool-ic {
-    width: 28px !important;
-    height: 28px !important;
-    border-radius: 9px !important;
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+  }
+  .quick-tools-grid .quick-tool-ic svg.ic {
+    width: 18px !important;
+    height: 18px !important;
   }
   .quick-tools-grid .quick-tool-lbl {
-    font-size: 0.66rem !important;
+    font-size: 0.72rem !important;
     font-weight: 800 !important;
-    line-height: 1.15 !important;
+    line-height: 1.2 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
@@ -3127,15 +3134,15 @@
   .cta-triple-grid .eod-cta-btn.compact {
     width: 100% !important;
     min-width: 0 !important;
-    min-height: 66px !important;
+    min-height: 76px !important;
     max-height: none !important;
-    padding: 7px 5px !important;
-    border-radius: 13px !important;
+    padding: 8px 6px !important;
+    border-radius: 14px !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 4px !important;
+    gap: 5px !important;
     text-align: center !important;
     box-sizing: border-box !important;
   }
@@ -3146,12 +3153,12 @@
     gap: 4px !important;
   }
   .cta-triple-grid .eod-cta-btn.compact .eod-cta-icon {
-    width: 26px !important;
-    height: 26px !important;
-    border-radius: 8px !important;
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 9px !important;
   }
   .cta-triple-grid .eod-cta-btn.compact span {
-    font-size: 0.68rem !important;
+    font-size: 0.7rem !important;
     font-weight: 800 !important;
     line-height: 1.15 !important;
     white-space: nowrap !important;
