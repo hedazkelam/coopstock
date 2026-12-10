@@ -1577,7 +1577,7 @@
       document.getElementById('hdr-superadmin-btn')?.classList.toggle('active', tab === 'superadmin');
       if (tab === 'dash') renderDashboard();
       if (tab === 'history') renderHistory();
-      if (tab === 'reports') renderReports();
+      if (tab === 'reports') { renderReports(); if (typeof setReportSubTab === 'function') setReportSubTab(state.reportSubTab || 'summary'); }
       if (tab === 'settings') renderSettings();
       if (tab === 'superadmin' && typeof openSuperAdminCommandCenter === 'function') openSuperAdminCommandCenter(false);
       updateNavSpringPills();

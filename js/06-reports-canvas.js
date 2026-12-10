@@ -7,6 +7,16 @@
         document.getElementById('rtab-' + k)?.classList.toggle('active', k === t);
         document.getElementById('rep-pane-' + k)?.classList.toggle('hidden', k !== t);
       });
+      const activeRepBtn = document.getElementById('rtab-' + t);
+      const repTabsWrap = document.getElementById('report-sub-tabs') || activeRepBtn?.parentElement;
+      if (activeRepBtn && repTabsWrap && repTabsWrap.scrollWidth > repTabsWrap.clientWidth) {
+        const targetScroll = activeRepBtn.offsetLeft - (repTabsWrap.clientWidth - activeRepBtn.offsetWidth) / 2;
+        try {
+          repTabsWrap.scrollTo({ left: targetScroll, behavior: (typeof getEffectiveMotionLevel === 'function' && getEffectiveMotionLevel() === 'off') ? 'auto' : 'smooth' });
+        } catch (e) {
+          repTabsWrap.scrollLeft = targetScroll;
+        }
+      }
       renderReports();
     }
     function setPayFilter(f) {

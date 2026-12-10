@@ -3276,3 +3276,17 @@
     font-size: 0.64rem !important;
   }
 }
+
+/* یکدست‌سازی فاصله بالای و پایین نوار ماشین‌حساب / ذخیره الگو در بخش ثبت (#tab-entry) */
+#tab-entry.tab-pane.active {
+  gap: 8px !important;
+}
+#tab-entry #quick-tpl-bar.tpl-strip {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding: 0 !important;
+}
+#tab-entry #entry-form {
+  margin-top: 0 !important;
+  gap: 10px !important;
+}
