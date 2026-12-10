@@ -2565,7 +2565,7 @@
 
 
     /* =========================================================================
-       ۲۴. کارت VIP مدیریت کل در سایدبار، دکمه آیکونی موبایل و پنل مدیریت کل (نسخه ۸.۶.۶)
+       ۲۴. کارت VIP مدیریت کل در سایدبار، دکمه آیکونی موبایل و پنل مدیریت کل (نسخه ۸.۶.۸)
        ========================================================================= */
     html:not(.is-superadmin-authorized) #sb-nav-superadmin,
     html:not(.is-superadmin-authorized) #hdr-superadmin-btn,
@@ -2731,7 +2731,7 @@
       }
     }
 
-    /* بج نسخه عمودی و جمع‌وجور کنار عنوان CoopStock (نسخه ۸.۶.۷) */
+    /* بج نسخه عمودی و جمع‌وجور کنار عنوان CoopStock (نسخه ۸.۶.۸) */
     .header-ver-badge {
       display: inline-flex;
       align-items: center;
@@ -2840,3 +2840,130 @@
       color: var(--accent);
       flex-shrink: 0;
     }
+
+
+/* ==================== اصلاحات نسخه ۸.۶.۸ ==================== */
+/* کپسول اول هدر: قطر کمتر، هم‌تراز، تاریخ هم‌اندازه کلمه CoopStock و جایگاه بج نسخه در پایین و وسط */
+.top-header-capsule {
+  min-height: 44px !important;
+  padding: 4px 8px !important;
+  border-radius: 999px !important;
+}
+.top-header-capsule .app-header {
+  min-height: 34px !important;
+  gap: 6px !important;
+}
+.top-header-capsule .header-logo-box {
+  width: 33px !important;
+  height: 33px !important;
+  min-width: 33px !important;
+}
+.top-header-capsule .icon-btn,
+.top-header-capsule .header-stock-pill {
+  height: 32px !important;
+  min-height: 32px !important;
+}
+.top-header-capsule .icon-btn {
+  width: 32px !important;
+  min-width: 32px !important;
+}
+.brand-stack {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+}
+.brand-title-col {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: fit-content !important;
+  min-width: 0 !important;
+}
+.brand-title-col .brand-name {
+  font-size: 0.875rem !important;
+  line-height: 1.1 !important;
+  text-align: center !important;
+}
+.brand-title-col .header-date {
+  width: 100% !important;
+  margin: 2px 0 0 !important;
+  font-size: 0.5625rem !important;
+  line-height: 1.1 !important;
+  text-align: center !important;
+  letter-spacing: -0.2px !important;
+  color: var(--text-muted) !important;
+}
+.header-ver-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
+  transform: none !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 2px 7px !important;
+  border-radius: 999px !important;
+  font-size: 0.5625rem !important;
+  font-weight: 800 !important;
+  line-height: 1.15 !important;
+  align-self: flex-end !important;
+  margin-top: auto !important;
+  color: var(--accent) !important;
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface-2)) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)) !important;
+  flex-shrink: 0 !important;
+  cursor: pointer !important;
+  transition: transform 0.16s ease, background 0.16s ease !important;
+}
+.header-ver-badge:hover {
+  transform: translateY(-1px) !important;
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface-2)) !important;
+}
+.header-ver-badge:active {
+  transform: scale(0.96) !important;
+}
+
+/* هم‌ترازی دقیق المان‌های داشبورد در نسخه ۸.۶.۸ */
+.hero-stock-grid {
+  align-items: stretch !important;
+  gap: 8px !important;
+}
+.hero-stock-main {
+  justify-content: space-between !important;
+  padding: 12px !important;
+}
+.hero-stock-side {
+  gap: 8px !important;
+}
+.hero-mini-tile {
+  padding: 8px 10px !important;
+  min-height: 46px !important;
+}
+.dash-actions-col .btn {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.quick-tools-grid .quick-tool-tile {
+  min-height: 66px !important;
+  justify-content: space-between !important;
+  padding: 7px 5px !important;
+}
+.cta-triple-grid .eod-cta-btn.compact {
+  min-height: 78px !important;
+  padding: 8px 8px !important;
+  justify-content: space-between !important;
+}
+.fx-tile {
+  padding: 4px 6px !important;
+  min-height: 34px !important;
+}
+.fx-val {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: start;
+}

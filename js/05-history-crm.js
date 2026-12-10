@@ -1030,7 +1030,7 @@
       if (!document.getElementById('worker-report-modal').classList.contains('hidden')) renderWorkerReportModal();
       showToast('واریزی ذخیره شد');
     }
-    // موتور تسویه خودکار علی‌الحساب کارگران به ترتیب قدیمی‌ترین‌ها (FIFO — نسخه ۸.۶.۶)
+    // موتور تسویه خودکار علی‌الحساب کارگران به ترتیب قدیمی‌ترین‌ها (FIFO — نسخه ۸.۶.۸)
     function computeWorkerFifoAllocation(workerId = 'all', whId = state.activeWarehouseId) {
       const activePayIds = new Set((state.payments || []).map(p => p && p.id).filter(Boolean));
       const recs = getScopedRecords(state.records, whId).filter(r =>
@@ -1794,7 +1794,7 @@
     }
 
     /* =========================================================================
-       گزارش تفکیک‌شده رانندگان تسویه‌شده و تسویه‌نشده (PNG Ultra-HD + متن — نسخه ۸.۶.۶)
+       گزارش تفکیک‌شده رانندگان تسویه‌شده و تسویه‌نشده (PNG Ultra-HD + متن — نسخه ۸.۶.۸)
        ========================================================================= */
     function openDriversSettlementReportModal(modeOverride) {
       const cur = modeOverride || (state.driverPayFilter === 'settled' ? 'settled' : (state.driverPayFilter === 'unpaid' ? 'unpaid' : 'unpaid'));
@@ -2034,7 +2034,7 @@
 
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
-      ctx.fillText(`CoopStock v8.6.6 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
+      ctx.fillText(`CoopStock v8.6.8 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
 
       const dataUrl = canvas.toDataURL('image/png');
       state.driversRep.dataUrl = dataUrl;
