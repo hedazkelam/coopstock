@@ -72,7 +72,7 @@
       }
     })();
 
-    /* رفع قطعی باگ بالا ماندن مودال‌ها و گپ زیر کیبورد در موبایل و PWA — نسخه ۸.۷.۱ */
+    /* رفع قطعی باگ بالا ماندن مودال‌ها و گپ زیر کیبورد در موبایل و PWA — نسخه ۸.۸.۰ */
     (function setupViewportKeyboardFix() {
       var root = document.documentElement;
       function syncVV() {
@@ -114,7 +114,7 @@
     })();
 
     /* =========================================================================
-       موتور سراسری انتخاب چندتایی و گزارش‌ساز دوحالته (اطلاع‌رسانی / حواله حسابدار) — نسخه ۸.۷.۱
+       موتور سراسری انتخاب چندتایی و گزارش‌ساز دوحالته (اطلاع‌رسانی / حواله حسابدار) — نسخه ۸.۸.۰
        ========================================================================= */
     const MS_SCOPES = {
       history:     { listId: 'history-list',             btnId: 'ms-btn-history',     fa: 'ثبت‌های تاریخچه',      en: 'History Records',       tr: 'Geçmiş Kayıtlar' },
@@ -722,7 +722,7 @@
 
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
-      ctx.fillText(`CoopStock v8.7.1 • ${title}`, W / 2, H - 22);
+      ctx.fillText(`CoopStock v8.8.0 • ${title}`, W / 2, H - 22);
 
       _msState.dataUrl = canvas.toDataURL('image/png');
       _msState.filename = buildExportFileName('Selected-Report', 'png');

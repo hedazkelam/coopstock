@@ -958,7 +958,7 @@
       ctx.textAlign = 'right';
       ctx.fillStyle = C.muted;
       ctx.font = `700 20px ${fontBase}`;
-      ctx.fillText('CoopStock  •  گزارش هوشمند انبارداری (نسخه ۸.۷.۱)', W - pad, H - 30);
+      ctx.fillText('CoopStock  •  گزارش هوشمند انبارداری (نسخه ۸.۸.۰)', W - pad, H - 30);
 
       ctx.textAlign = 'left';
       ctx.fillStyle = C.muted;
@@ -2204,7 +2204,7 @@
 
       ctx.textAlign = 'right';
       ctx.fillStyle = C.muted; ctx.font = `700 17px ${fontBase}`;
-      ctx.fillText('CoopStock • رسید رسمی دیجیتال امضادار (نسخه ۸.۷.۱)', W - pad, H - 22);
+      ctx.fillText('CoopStock • رسید رسمی دیجیتال امضادار (نسخه ۸.۸.۰)', W - pad, H - 22);
 
       const dataUrl = canvas.toDataURL('image/png');
       state.receiptCard.dataUrl = dataUrl;
@@ -2504,7 +2504,7 @@
     }
 
     // =========================================================================
-    // مدیریت اجاره، رهن/پول پیش و هزینه‌های ثابت انبار (نسخه ۸.۷.۱)
+    // مدیریت اجاره، رهن/پول پیش و هزینه‌های ثابت انبار (نسخه ۸.۸.۰)
     // =========================================================================
     const FIXED_COST_CATS = ['اجاره ماهانه', 'برق سردخانه', 'نگهبانی', 'آب/گاز/شارژ', 'تعمیرات', 'سایر'];
     const _fcModal = { warehouseId: '', category: 'اجاره ماهانه', method: 'کارت‌به‌کارت', photo: '' };
@@ -2823,7 +2823,7 @@
     }
 
     // =========================================================================
-    // گزارش دوره‌ای اختصاصی خریدار و مرغداری (روز، ساعت، ماشین، وزن، ورود/خروج + PNG + PDF + CSV — نسخه ۸.۷.۱)
+    // گزارش دوره‌ای اختصاصی خریدار و مرغداری (روز، ساعت، ماشین، وزن، ورود/خروج + PNG + PDF + CSV — نسخه ۸.۸.۰)
     // =========================================================================
     const _eprState = { kind: 'buyer', name: '', period: 'week', dataUrl: '', blob: null, filename: 'party-report.png', renderSeq: 0, lastData: null };
 
@@ -3136,7 +3136,7 @@
       }
 
       ctx.textAlign = 'center'; ctx.fillStyle = C.muted; ctx.font = `700 16px ${fontBase}`;
-      ctx.fillText(`CoopStock v8.7.1  •  ${periodLbl}`, W / 2, H - 26);
+      ctx.fillText(`CoopStock v8.8.0  •  ${periodLbl}`, W / 2, H - 26);
 
       _eprState.dataUrl = canvas.toDataURL('image/png');
       _eprState.filename = buildExportFileName('Statement', 'png');
@@ -3519,7 +3519,7 @@
       });
       ctx.textAlign = 'right';
       ctx.fillStyle = C.muted; ctx.font = `700 18px ${fontBase}`;
-      ctx.fillText('CoopStock • صورت‌حساب رسمی (نسخه ۸.۷.۱)', W - pad, H - 26);
+      ctx.fillText('CoopStock • صورت‌حساب رسمی (نسخه ۸.۸.۰)', W - pad, H - 26);
 
       const dataUrl = canvas.toDataURL('image/png');
       state.shareCard.dataUrl = dataUrl;
@@ -3666,5 +3666,5 @@
       try { input.value = ''; } catch (e) {}
     }
 
-    /* تصویر سازنده در نسخه ۸.۷.۱ به‌صورت ثابت و غیرقابل‌تغییر قفل شده است */
+    /* تصویر سازنده در نسخه ۸.۸.۰ به‌صورت ثابت و غیرقابل‌تغییر قفل شده است */
 
