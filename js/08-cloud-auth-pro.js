@@ -1,5 +1,5 @@
     /* =========================================================================
-       ۱۵.۵. سیستم احراز هویت ابری واقعی (Supabase) و پنل مدیریت کاربران (v8.9.0)
+       ۱۵.۵. سیستم احراز هویت ابری واقعی (Supabase) و پنل مدیریت کاربران (v8.9.1)
        ========================================================================= */
     function getCloudCfg() {
       const url = (HARDCODED_CLOUD.sbUrl || state.settings.sbUrl || '').trim().replace(/\/+$/, '');
@@ -357,7 +357,7 @@
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
           }
-          showToast(t('خوش آمدید به CoopStock نسخه ۸.۸.۰', 'Welcome to CoopStock v8.9.0', 'CoopStock v8.9.0 sürümüne hoş geldiniz'));
+          showToast(t('خوش آمدید به CoopStock نسخه ۸.۸.۰', 'Welcome to CoopStock v8.9.1', 'CoopStock v8.9.1 sürümüne hoş geldiniz'));
         } else {
           showAuthGateAlert(t('نام کاربری یا رمز عبور اشتباه است.', 'Invalid username or password.', 'Kullanıcı adı veya şifre hatalı.'), 'err');
         }
@@ -703,7 +703,7 @@
       if (!ta) return;
       if (isCloudAdmin()) {
         ta.value = `-- ============================================================================
--- CoopStock v8.9.0 — Master Cloud Auth, Device License Lock, USDT Pro, Visits & Sync
+-- CoopStock v8.9.1 — Master Cloud Auth, Device License Lock, USDT Pro, Visits & Sync
 -- ============================================================================
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
@@ -793,7 +793,7 @@ CREATE POLICY "Anyone insert app_visits" ON public.app_visits FOR INSERT TO anon
 DROP POLICY IF EXISTS "Admin read app_visits" ON public.app_visits;
 CREATE POLICY "Admin read app_visits" ON public.app_visits FOR SELECT TO authenticated USING (public.is_super_admin());`;
       } else {
-        ta.value = `-- CoopStock v8.9.0 — Personal Cloud Backup & Sync Table
+        ta.value = `-- CoopStock v8.9.1 — Personal Cloud Backup & Sync Table
 CREATE TABLE IF NOT EXISTS public.coopstock_sync (
     owner_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
     payload JSONB NOT NULL DEFAULT '{}'::jsonb,
@@ -1477,7 +1477,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
     }
 
     /* =========================================================================
-       ۱۵.۸. مرکز فرماندهی، داشبورد آماری و ردیاب هوشمند بازدیدهای سوپرادمین (v8.9.0)
+       ۱۵.۸. مرکز فرماندهی، داشبورد آماری و ردیاب هوشمند بازدیدهای سوپرادمین (v8.9.1)
        ========================================================================= */
     state.cloud.visits = state.cloud.visits || [];
     state.cloud.visitsTableMissing = false;
@@ -1556,6 +1556,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
         }
       });
       if (sec === 'wallet') {
+        syncSuperAdminWalletInputsFromState();
         const wInp = document.getElementById('sa-usdt-wallet-inp');
         const mInp = document.getElementById('sa-pro-mo-inp');
         const yInp = document.getElementById('sa-pro-yr-inp');
@@ -2107,16 +2108,54 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
     }
 
     async function saveSuperAdminWalletConfig() {
-      const w = (document.getElementById('sa-usdt-wallet-inp')?.value || '').trim();
-      const mo = document.getElementById('sa-pro-mo-inp')?.value || 9;
-      const yr = document.getElementById('sa-pro-yr-inp')?.value || 79;
+      const trcW = (document.getElementById('sa-usdt-wallet-inp')?.value || '').trim() || DEFAULT_USDT_TRC20_WALLET;
+      const bepW = (document.getElementById('sa-usdt-bep20-inp')?.value || '').trim();
+      const tonW = (document.getElementById('sa-usdt-ton-inp')?.value || '').trim();
+      const mo = Math.max(1, Number(document.getElementById('sa-pro-mo-inp')?.value || 9));
+      const yr = Math.max(1, Number(document.getElementById('sa-pro-yr-inp')?.value || 79));
+
+      state.proCheckout.wallets = { TRC20: trcW, BEP20: bepW, TON: tonW };
+      state.proCheckout.wallet = trcW;
+      state.proCheckout.monthlyUsdt = mo;
+      state.proCheckout.yearlyUsdt = yr;
+      persistLocalWalletAndCoupons();
+
       const admW = document.getElementById('adm-usdt-wallet-inp');
       const admM = document.getElementById('adm-pro-mo-inp');
       const admY = document.getElementById('adm-pro-yr-inp');
-      if (admW) admW.value = w;
+      if (admW) admW.value = trcW;
       if (admM) admM.value = mo;
       if (admY) admY.value = yr;
-      await saveAdminWalletAndPricing();
+
+      const cfg = getCloudCfg();
+      if (cfg.enabled && state.cloud.session && isCloudAdmin()) {
+        if (isJwtExpiredOrSoon(state.cloud.session.access_token, 90)) {
+          await refreshCloudSessionToken();
+        }
+        try {
+          await sbFetch('/rest/v1/app_settings', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+            body: [
+              { key: 'usdt_trc20_wallet', value: trcW },
+              { key: 'usdt_wallets', value: { trc20: trcW, bep20: bepW, ton: tonW } },
+              { key: 'pro_pricing', value: { monthly_usdt: mo, yearly_usdt: yr, free_max_devices: 1, pro_max_devices: 5 } },
+              { key: 'usdt_coupons', value: state.proCheckout.coupons || {} }
+            ]
+          });
+        } catch (err) {
+          showToast(t('خطا در ذخیره ابری (در حافظه محلی ذخیره شد): ', 'Cloud save error (saved locally): ', 'Bulut kayıt hatası (yerel kaydedildi): ') + (err.message || ''));
+        }
+      }
+
+      ['BEP20', 'TON'].forEach(net => {
+        const btn = document.getElementById('pro-net-' + net);
+        if (btn) btn.classList.toggle('hidden', !(state.proCheckout.wallets && state.proCheckout.wallets[net]));
+      });
+      selectProUsdtNetwork(state.proCheckout.network || 'TRC20');
+      updateProCheckoutPriceUI();
+      renderSaCouponsManager();
+      showToast(t('کیف پول‌های چندشبکه، تعرفه‌ها و کدهای تخفیف ذخیره شدند ✅', 'Multi-network wallets, pricing & coupons saved ✅', 'Çok ağlı cüzdanlar, tarifeler ve kuponlar kaydedildi ✅'));
     }
 
     function isValidTrc20Address(addr) {
@@ -2296,3 +2335,124 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
         };
       }
     })();
+
+
+    const COUPONS_LOCAL_KEY = 'coopstock_usdt_coupons_v1';
+    const WALLETS_LOCAL_KEY = 'coopstock_usdt_wallets_v1';
+
+    function loadLocalWalletAndCouponsFallback() {
+      try {
+        const rawW = localStorage.getItem(WALLETS_LOCAL_KEY);
+        if (rawW) {
+          const pw = JSON.parse(rawW);
+          if (pw && typeof pw === 'object') {
+            state.proCheckout.wallets = Object.assign({ TRC20: DEFAULT_USDT_TRC20_WALLET, BEP20: '', TON: '' }, pw);
+            if (state.proCheckout.wallets.TRC20) state.proCheckout.wallet = state.proCheckout.wallets.TRC20;
+          }
+        }
+      } catch (e) {}
+      try {
+        const rawC = localStorage.getItem(COUPONS_LOCAL_KEY);
+        if (rawC) {
+          const pc = JSON.parse(rawC);
+          if (pc && typeof pc === 'object') {
+            state.proCheckout.coupons = pc;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function persistLocalWalletAndCoupons() {
+      try { localStorage.setItem(WALLETS_LOCAL_KEY, JSON.stringify(state.proCheckout.wallets || {})); } catch (e) {}
+      try { localStorage.setItem(COUPONS_LOCAL_KEY, JSON.stringify(state.proCheckout.coupons || {})); } catch (e) {}
+    }
+
+    function syncSuperAdminWalletInputsFromState() {
+      loadLocalWalletAndCouponsFallback();
+      const ws = state.proCheckout.wallets || { TRC20: DEFAULT_USDT_TRC20_WALLET, BEP20: '', TON: '' };
+      const trcInp = document.getElementById('sa-usdt-wallet-inp');
+      const bepInp = document.getElementById('sa-usdt-bep20-inp');
+      const tonInp = document.getElementById('sa-usdt-ton-inp');
+      const moInp = document.getElementById('sa-pro-mo-inp');
+      const yrInp = document.getElementById('sa-pro-yr-inp');
+      if (trcInp) trcInp.value = ws.TRC20 || state.proCheckout.wallet || DEFAULT_USDT_TRC20_WALLET;
+      if (bepInp) bepInp.value = ws.BEP20 || '';
+      if (tonInp) tonInp.value = ws.TON || '';
+      if (moInp) moInp.value = String(state.proCheckout.monthlyUsdt || 9);
+      if (yrInp) yrInp.value = String(state.proCheckout.yearlyUsdt || 79);
+      renderSaCouponsManager();
+    }
+
+    function copySaNetworkWallet(net) {
+      const mapId = { TRC20: 'sa-usdt-wallet-inp', BEP20: 'sa-usdt-bep20-inp', TON: 'sa-usdt-ton-inp' };
+      const val = (document.getElementById(mapId[net])?.value || '').trim();
+      if (!val) return showToast(t(`آدرس شبکه ${net} خالی است`, `${net} wallet address is empty`, `${net} cüzdan adresi boş`));
+      try { navigator.clipboard?.writeText(val); } catch (e) {}
+      showToast(t(`آدرس ${net} کپی شد`, `${net} address copied`, `${net} adresi kopyalandı`));
+    }
+
+    function renderSaCouponsManager() {
+      const box = document.getElementById('sa-coupons-list');
+      if (!box) return;
+      const coupons = state.proCheckout.coupons || {};
+      const entries = Object.entries(coupons);
+      if (!entries.length) {
+        box.innerHTML = `<div style="font-size:0.6875rem;color:var(--text-muted);text-align:center;padding:8px;border:1px dashed var(--border);border-radius:10px;">${t('هنوز کد تخفیفی ثبت نشده است.', 'No promo codes created yet.', 'Henüz promosyon kodu oluşturulmadı.')}</div>`;
+        return;
+      }
+      box.innerHTML = entries.map(([code, cfg]) => {
+        const active = Boolean(cfg && cfg.active);
+        const valText = cfg.type === 'fixed' ? `$${cfg.value} USDT` : `${cfg.value}%`;
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;border-radius:10px;background:var(--surface-1);border:1px solid var(--border);font-size:0.7188rem;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong class="ltr mono" style="color:var(--accent);">${escapeHtml(code)}</strong>
+              <span class="badge">${escapeHtml(valText)}</span>
+              <span class="badge ${active ? 'badge-in' : 'badge-out'}">${active ? t('فعال', 'Active', 'Aktif') : t('غیرفعال', 'Off', 'Kapalı')}</span>
+            </div>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="btn btn-xs btn-secondary" onclick="toggleSaCoupon('${escapeHtml(code)}')">${active ? t('غیرفعال', 'Disable', 'Kapat') : t('فعال', 'Enable', 'Aç')}</button>
+              <button type="button" class="btn btn-xs btn-out" onclick="deleteSaCoupon('${escapeHtml(code)}')">${t('حذف', 'Delete', 'Sil')}</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function addOrUpdateSaCoupon() {
+      const codeRaw = (document.getElementById('sa-coupon-code-inp')?.value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      const valNum = Number(document.getElementById('sa-coupon-val-inp')?.value || 0);
+      const type = document.getElementById('sa-coupon-type-sel')?.value === 'fixed' ? 'fixed' : 'percent';
+      if (!codeRaw || codeRaw.length < 3) {
+        return showToast(t('یک کد تخفیف معتبر (حداقل ۳ حرف/عدد انگلیسی) وارد کنید', 'Enter a valid promo code (min 3 chars)', 'Geçerli bir promosyon kodu girin (en az 3 karakter)'));
+      }
+      if (!valNum || valNum <= 0 || (type === 'percent' && valNum > 95)) {
+        return showToast(t('میزان تخفیف معتبر نیست (درصد باید بین ۱ تا ۹۵ باشد)', 'Invalid discount value (percent must be 1–95)', 'Geçersiz indirim değeri (yüzde 1–95 olmalı)'));
+      }
+      state.proCheckout.coupons = state.proCheckout.coupons || {};
+      state.proCheckout.coupons[codeRaw] = { type, value: valNum, active: true };
+      persistLocalWalletAndCoupons();
+      document.getElementById('sa-coupon-code-inp').value = '';
+      document.getElementById('sa-coupon-val-inp').value = '';
+      renderSaCouponsManager();
+      updateProCheckoutPriceUI();
+      showToast(t(`کد تخفیف ${codeRaw} ذخیره شد (برای ثبت ابری دکمه ذخیره را بزنید)`, `Coupon ${codeRaw} saved (click Save to sync cloud)`, `${codeRaw} kodu kaydedildi (buluta kaydetmek için Kaydet'e basın)`));
+    }
+
+    function toggleSaCoupon(code) {
+      if (!state.proCheckout.coupons || !state.proCheckout.coupons[code]) return;
+      state.proCheckout.coupons[code].active = !state.proCheckout.coupons[code].active;
+      persistLocalWalletAndCoupons();
+      renderSaCouponsManager();
+      updateProCheckoutPriceUI();
+    }
+
+    function deleteSaCoupon(code) {
+      if (!state.proCheckout.coupons || !state.proCheckout.coupons[code]) return;
+      delete state.proCheckout.coupons[code];
+      if (state.proCheckout.appliedCoupon && state.proCheckout.appliedCoupon.code === code) {
+        state.proCheckout.appliedCoupon = null;
+      }
+      persistLocalWalletAndCoupons();
+      renderSaCouponsManager();
+      updateProCheckoutPriceUI();
+    }
