@@ -4,9 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070d19" />
-  <title>CoopStock v8.6.8 — سیستم هوشمند مدیریت انبار تخم‌مرغ، مالی و ناوگان</title>
-  <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="CoopStock" />
+  <meta name="application-name" content="CoopStock" />
+  <meta name="description" content="CoopStock v8.7.0 — سیستم هوشمند مدیریت انبار تخم‌مرغ، مالی، رانندگان، امانی‌ها، سردخانه و گزارش‌های Ultra-HD با اجرای ۱۰۰٪ آفلاین" />
+  <title>CoopStock v8.7.0 — سیستم هوشمند مدیریت انبار تخم‌مرغ، مالی و ناوگان</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=8.7.0" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=8.7.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet" />
@@ -15,7 +20,7 @@
       --bg: #070d19;
       --surface: #0f172a;
       --surface-2: #17233a;
-      --glass: rgba(15, 23, 42, 0.72);
+      --glass: rgba(15, 23, 42, 0.78);
       --border: rgba(148, 163, 184, 0.18);
       --border-strong: rgba(148, 163, 184, 0.30);
       --text: #f1f5f9;
@@ -27,13 +32,14 @@
       --green: #34d399;
       --green-bg: rgba(52, 211, 153, 0.14);
       --amber: #fbbf24;
-      --shadow: 0 18px 46px rgba(0, 0, 0, 0.42);
+      --red: #f87171;
+      --shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
     }
     [data-theme="light"] {
       --bg: #f3f6fc;
       --surface: #ffffff;
       --surface-2: #eaf0fa;
-      --glass: rgba(255, 255, 255, 0.78);
+      --glass: rgba(255, 255, 255, 0.84);
       --border: rgba(15, 23, 42, 0.10);
       --border-strong: rgba(15, 23, 42, 0.20);
       --text: #0f172a;
@@ -45,6 +51,7 @@
       --green: #047857;
       --green-bg: rgba(4, 120, 87, 0.10);
       --amber: #b45309;
+      --red: #dc2626;
       --shadow: 0 14px 36px rgba(15, 23, 42, 0.09);
     }
     *, *::before, *::after { box-sizing: border-box; }
@@ -56,11 +63,14 @@
     html[dir="ltr"], html[dir="ltr"] body { font-family: 'Inter', 'Vazirmatn', system-ui, sans-serif; }
     body {
       background-image:
-        radial-gradient(ellipse 80% 40% at 50% -10%, rgba(96, 165, 250, 0.18), transparent 70%),
-        radial-gradient(ellipse 50% 30% at 85% 25%, rgba(52, 211, 153, 0.09), transparent 70%);
+        radial-gradient(ellipse 80% 40% at 50% -10%, rgba(96, 165, 250, 0.20), transparent 70%),
+        radial-gradient(ellipse 50% 30% at 85% 25%, rgba(52, 211, 153, 0.11), transparent 70%);
       background-attachment: fixed;
     }
     a { color: inherit; text-decoration: none; }
+    .ltr { direction: ltr; unicode-bidi: isolate; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .hidden { display: none !important; }
     .wrap { max-width: 1120px; margin: 0 auto; padding: 0 18px; }
     .nav {
       position: sticky; top: 12px; z-index: 50; margin: 12px auto 0; max-width: 1120px;
@@ -88,36 +98,47 @@
     .lang-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 11px 20px; border-radius: 14px; font-weight: 800; font-size: 0.88rem;
-      border: 1px solid transparent; cursor: pointer; transition: transform 0.15s ease, opacity 0.15s ease;
+      padding: 11px 18px; border-radius: 14px; font-weight: 800; font-size: 0.86rem;
+      border: 1px solid transparent; cursor: pointer; font-family: inherit;
+      transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
     }
     .btn:active { transform: scale(0.97); }
-    .btn-primary { background: var(--accent); color: var(--accent-text); box-shadow: 0 8px 24px var(--accent-bg); }
-    .btn-green { background: var(--green); color: #052e16; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-sm { padding: 8px 13px; font-size: 0.78rem; border-radius: 11px; }
+    .btn-primary { background: var(--accent); color: var(--accent-text); box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 32%, transparent); }
+    .btn-green { background: var(--green); color: #052016; box-shadow: 0 8px 22px color-mix(in srgb, var(--green) 28%, transparent); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #080c14; box-shadow: 0 8px 22px rgba(245, 158, 11, 0.28); }
     .btn-ghost { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
+    .btn-full { width: 100%; }
 
-    .hero { padding: 54px 0 38px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; }
-    .hero h1 {
-      margin: 0; font-size: clamp(1.85rem, 4.4vw, 3.1rem); font-weight: 800;
-      line-height: 1.25; letter-spacing: -0.02em; max-width: 820px;
-    }
+    .hero { padding: 48px 0 28px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .hero h1 { font-size: clamp(1.7rem, 4vw, 2.7rem); line-height: 1.28; margin: 0; font-weight: 800; max-width: 840px; }
     .hero h1 span { color: var(--accent); }
-    .hero p { margin: 0; max-width: 680px; color: var(--muted); font-size: 1rem; }
+    .hero p { font-size: clamp(0.94rem, 1.8vw, 1.08rem); color: var(--muted); max-width: 710px; margin: 0; }
     .hero-cta { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+    .quick-links-bar {
+      display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
+      font-size: 0.78rem; color: var(--muted); margin-top: 2px;
+    }
+    .quick-links-bar a, .quick-links-bar button {
+      background: none; border: none; color: var(--accent); font-weight: 700; cursor: pointer;
+      font-family: inherit; font-size: 0.78rem; padding: 2px 4px; text-decoration: underline;
+    }
+
     .stats-row {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
-      width: 100%; max-width: 860px; margin-top: 18px;
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+      margin: 22px auto 12px; width: 100%;
     }
     .stat-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
-      padding: 14px 10px; box-shadow: var(--shadow);
+      background: var(--glass); border: 1px solid var(--border); border-radius: 18px;
+      padding: 14px 12px; text-align: center; backdrop-filter: blur(14px);
     }
-    .stat-val { font-size: 1.45rem; font-weight: 800; color: var(--accent); }
-    .stat-lbl { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+    .stat-val { font-size: 1.35rem; font-weight: 800; color: var(--accent); }
+    .stat-lbl { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
 
-    section { padding: 38px 0; }
-    .sec-head { text-align: center; max-width: 680px; margin: 0 auto 26px; }
-    .sec-head h2 { margin: 8px 0 6px; font-size: clamp(1.35rem, 2.8vw, 2rem); font-weight: 800; }
+    section { padding: 32px 0; }
+    .sec-head { text-align: center; max-width: 680px; margin: 0 auto 24px; }
+    .sec-head h2 { font-size: clamp(1.32rem, 2.6vw, 1.85rem); margin: 6px 0; font-weight: 800; }
     .sec-head p { margin: 0; color: var(--muted); font-size: 0.92rem; }
 
     .feat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -126,13 +147,13 @@
       padding: 18px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow);
     }
     .feat-ic {
-      width: 42px; height: 42px; border-radius: 13px; background: var(--accent-bg);
+      width: 40px; height: 40px; border-radius: 12px; background: var(--accent-bg);
       color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.25rem;
     }
     .feat-card h3 { margin: 2px 0 0; font-size: 0.98rem; font-weight: 800; }
     .feat-card p { margin: 0; font-size: 0.83rem; color: var(--muted); }
 
-    .pricing-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 840px; margin: 0 auto; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 860px; margin: 0 auto; }
     .price-card {
       background: var(--surface); border: 1.5px solid var(--border); border-radius: 24px;
       padding: 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow);
@@ -157,6 +178,62 @@
     }
     .sig { font-family: 'Caveat', cursive; font-size: 1.65rem; color: var(--gold); direction: ltr; display: inline-block; }
 
+    /* Modal Backdrop & Box */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(3, 7, 18, 0.78); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: center; padding: 14px; overflow-y: auto;
+    }
+    .modal-box {
+      width: 100%; max-width: 490px; max-height: 92vh; overflow-y: auto;
+      background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: 24px;
+      padding: 20px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .modal-hdr h3 { margin: 0; font-size: 1.05rem; font-weight: 800; }
+    .seg-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .choice-btn {
+      padding: 10px 10px; border-radius: 13px; border: 1.5px solid var(--border-strong);
+      background: var(--surface-2); color: var(--text); font-weight: 800; font-size: 0.8rem;
+      cursor: pointer; font-family: inherit; text-align: center; transition: all 0.15s ease;
+    }
+    .choice-btn.active {
+      border-color: var(--accent); background: var(--accent-bg); color: var(--accent);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 0.74rem; font-weight: 700; color: var(--muted); }
+    .inp {
+      width: 100%; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text);
+      font-family: inherit; font-size: 0.84rem; outline: none;
+    }
+    .inp:focus { border-color: var(--accent); }
+    .wallet-box {
+      background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 16px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .qr-wrap {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    #usdt-qr-canvas {
+      background: #ffffff; padding: 6px; border-radius: 12px; border: 1px solid var(--border-strong);
+      width: 108px; height: 108px; flex-shrink: 0;
+    }
+    .alert-box {
+      padding: 10px 12px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; line-height: 1.65;
+    }
+    .alert-ok { background: var(--green-bg); border: 1px solid var(--green); color: var(--green); }
+    .alert-err { background: rgba(248, 113, 113, 0.14); border: 1px solid var(--red); color: var(--red); }
+    .alert-info { background: var(--accent-bg); border: 1px solid var(--accent); color: var(--accent); }
+    .toast-bar {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 300;
+      background: #0f172a; color: #f8fafc; border: 1.5px solid var(--accent);
+      padding: 10px 18px; border-radius: 14px; font-size: 0.82rem; font-weight: 800;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5); max-width: 92vw; text-align: center;
+    }
+
     @media (max-width: 820px) {
       .feat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -169,17 +246,18 @@
 <body>
   <header class="nav">
     <div class="nav-bar">
-      <a href="./index.html" class="brand">
-        <img src="./icon-192.png" alt="CoopStock" />
+      <a href="./landing.html" class="brand">
+        <img src="./icon-192.png?v=8.7.0" alt="CoopStock" />
         <span>CoopStock</span>
-        <span class="pill">v8.6.8</span>
+        <span class="pill">v8.7.0</span>
       </a>
       <div class="nav-controls">
-        <button type="button" id="lb-fa" class="lang-btn active" onclick="setLang('fa')">فارسی</button>
-        <button type="button" id="lb-en" class="lang-btn" onclick="setLang('en')">EN</button>
-        <button type="button" id="lb-tr" class="lang-btn" onclick="setLang('tr')">TR</button>
-        <button type="button" class="lang-btn" onclick="toggleTheme()" id="theme-btn">☀️</button>
-        <a href="./index.html" class="btn btn-primary" style="padding:7px 14px;font-size:0.78rem;" data-i18n="navLaunch">ورود به اپلیکیشن</a>
+        <button type="button" id="lb-fa" class="lang-btn active" onclick="setLang('fa', true)">فارسی</button>
+        <button type="button" id="lb-en" class="lang-btn" onclick="setLang('en', true)">EN</button>
+        <button type="button" id="lb-tr" class="lang-btn" onclick="setLang('tr', true)">TR</button>
+        <button type="button" class="lang-btn" onclick="toggleTheme()" id="theme-btn" aria-label="Theme">☀️</button>
+        <button type="button" id="nav-install-btn" class="btn btn-ghost btn-sm" onclick="installAppFromLanding()" data-i18n="navInstall">📲 نصب اپ</button>
+        <a href="./index.html?app=1" class="btn btn-primary btn-sm" data-i18n="navLaunch">ورود به برنامه</a>
       </div>
     </div>
   </header>
@@ -190,21 +268,29 @@
       <h1 data-i18n="heroTitle">انبارداری هوشمند <span>تخم‌مرغ</span>، مالی، رانندگان و گزارش‌های Ultra-HD</h1>
       <p data-i18n="heroSub">تمام عملیات روزمره پخش تخم‌مرغ — از صف خروج FIFO، برچسب QR آفلاین، امانی پالت و دمای سردخانه تا حواله حسابدار و صورت‌حساب امضادار کارگران — در یک اپلیکیشن فوق‌سریع و بدون نیاز به اینترنت.</p>
       <div class="hero-cta">
-        <a href="./index.html?demo=1" class="btn btn-primary" data-i18n="ctaDemo">🚀 اجرای نسخه دمو</a>
-        <a href="./index.html" class="btn btn-green" data-i18n="ctaApp">📦 ورود به برنامه</a>
-        <a href="https://t.me/saeedaistudio" target="_blank" rel="noopener" class="btn btn-ghost" data-i18n="ctaLicense">💬 خرید نسخه Pro</a>
+        <a href="./index.html?app=1" class="btn btn-green" data-i18n="ctaApp">📦 ورود به اپلیکیشن</a>
+        <a href="./index.html?demo=1" class="btn btn-primary" data-i18n="ctaDemo">🚀 اجرای دمو زنده</a>
+        <button type="button" id="hero-install-btn" class="btn btn-ghost" onclick="installAppFromLanding()" data-i18n="ctaInstall">📲 نصب روی گوشی / دسکتاپ</button>
+        <button type="button" class="btn btn-gold" onclick="openUsdtCheckoutModal('monthly')" data-i18n="ctaLicense">💎 خرید نسخه Pro (تتر)</button>
+      </div>
+      <div class="quick-links-bar">
+        <a href="./index.html?app=1&signup=1" data-i18n="linkSignup">📝 ساخت حساب کاربری جدید</a>
+        <span>•</span>
+        <a href="#pricing" data-i18n="linkPricing">💰 مشاهده تعرفه‌ها و مقایسه Free / Pro</a>
+        <span>•</span>
+        <button type="button" onclick="openInstallHelpModal()" data-i18n="linkInstallGuide">📱 راهنمای نصب آیفون و اندروید</button>
       </div>
       <div class="stats-row">
         <div class="stat-card"><div class="stat-val">98+</div><div class="stat-lbl" data-i18n="st1">قابلیت تخصصی انبار و مالی</div></div>
         <div class="stat-card"><div class="stat-val">100%</div><div class="stat-lbl" data-i18n="st2">اجرای آفلاین با IndexedDB</div></div>
         <div class="stat-card"><div class="stat-val">3x HD</div><div class="stat-lbl" data-i18n="st3">گزارش PNG و امضای لمسی</div></div>
-        <div class="stat-card"><div class="stat-val">15</div><div class="stat-lbl" data-i18n="st4">تم Liquid Glass (دارک/روشن)</div></div>
+        <div class="stat-card"><div class="stat-val">23</div><div class="stat-lbl" data-i18n="st4">تم Liquid Glass (دارک/روشن)</div></div>
       </div>
     </section>
 
     <section id="features">
       <div class="sec-head">
-        <span class="pill" data-i18n="featPill">امکانات نسخه ۸.۶.۸</span>
+        <span class="pill" data-i18n="featPill">امکانات نسخه ۸.۷.۰</span>
         <h2 data-i18n="featTitle">طراحی‌شده برای سرعت واقعی کف انبار و شفافیت مدیران</h2>
         <p data-i18n="featSub">هر ماژول بر اساس نیاز واقعی شرکت‌های پخش، مرغداری‌ها و عمده‌فروشان تخم‌مرغ ساخته شده است.</p>
       </div>
@@ -213,8 +299,8 @@
 
     <section id="pricing">
       <div class="sec-head">
-        <span class="pill" data-i18n="pricePill">مدل فریمیوم شفاف</span>
-        <h2 data-i18n="priceTitle">رایگان شروع کنید، هر زمان تیمی شدید به Pro ارتقا دهید</h2>
+        <span class="pill" data-i18n="pricePill">مدل فریمیوم شفاف + پرداخت آنلاین USDT</span>
+        <h2 data-i18n="priceTitle">رایگان شروع کنید، هر زمان تیمی شدید با تتر به Pro ارتقا دهید</h2>
         <p data-i18n="priceSub">بدون نیاز به سرور گران‌قیمت یا قراردادهای پیچیده — فعال‌سازی آنی برای ایران، ترکیه و بازار جهانی.</p>
       </div>
       <div class="pricing-grid">
@@ -222,13 +308,16 @@
           <span class="pill" style="align-self:flex-start;" data-i18n="freeTag">نسخه رایگان (Free)</span>
           <div class="price-val" data-i18n="freePrice">رایگان همیشگی</div>
           <ul class="price-list" id="free-list"></ul>
-          <a href="./index.html" class="btn btn-ghost" data-i18n="freeBtn">شروع رایگان همین حالا</a>
+          <a href="./index.html?app=1" class="btn btn-ghost" data-i18n="freeBtn">شروع رایگان همین حالا</a>
         </div>
         <div class="price-card pro">
           <span class="pill" style="align-self:flex-start;" data-i18n="proTag">نسخه حرفه‌ای (Pro)</span>
-          <div class="price-val" data-i18n="proPrice">$7 / ماه <span style="font-size:0.82rem;color:var(--muted);font-weight:700;">(یا اشتراک سالانه ویژه)</span></div>
+          <div class="price-val" id="card-pro-price">$9 / ماه <span style="font-size:0.82rem;color:var(--muted);font-weight:700;">(یا $79 سالانه)</span></div>
           <ul class="price-list" id="pro-list"></ul>
-          <a href="https://t.me/saeedaistudio" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="proBtn">فعال‌سازی Pro در تلگرام (@saeedaistudio)</a>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:auto;">
+            <button type="button" class="btn btn-gold btn-full" onclick="openUsdtCheckoutModal('monthly')" data-i18n="proBtn">💎 خرید آنی با تتر (USDT TRC20)</button>
+            <a href="https://t.me/saeedaistudio" target="_blank" rel="noopener" class="btn btn-ghost btn-sm btn-full" data-i18n="proTgBtn">💬 مشاوره و فعال‌سازی در تلگرام (@saeedaistudio)</a>
+          </div>
         </div>
       </div>
     </section>
@@ -236,9 +325,10 @@
     <section>
       <div class="cta-box">
         <h2 style="margin:0;" data-i18n="bottomTitle">آماده تحول در انبارداری خود هستید؟</h2>
-        <p style="margin:0;color:var(--muted);max-width:580px;" data-i18n="bottomSub">نسخه دمو را با یک کلیک تست کنید؛ تمام نمودارها، صف FIFO، امانی‌ها، سردخانه و گزارش‌های PNG بدون نیاز به ثبت‌نام قابل مشاهده هستند.</p>
+        <p style="margin:0;color:var(--muted);max-width:600px;" data-i18n="bottomSub">نسخه دمو را با یک کلیک تست کنید یا اپلیکیشن را مستقیم روی گوشی خود نصب کنید؛ تمام نمودارها، صف FIFO، امانی‌ها، سردخانه و گزارش‌های PNG بدون ثبت‌نام قابل مشاهده هستند.</p>
         <div class="hero-cta">
-          <a href="./index.html?demo=1" class="btn btn-primary" data-i18n="ctaDemo">🚀 اجرای نسخه دمو</a>
+          <a href="./index.html?demo=1" class="btn btn-primary" data-i18n="ctaDemo">🚀 اجرای دمو زنده</a>
+          <button type="button" class="btn btn-green" onclick="installAppFromLanding()" data-i18n="ctaInstall">📲 نصب روی گوشی / دسکتاپ</button>
           <a href="./privacy.html" class="btn btn-ghost" data-i18n="privacyBtn">حریم خصوصی</a>
         </div>
       </div>
@@ -246,30 +336,156 @@
   </main>
 
   <footer>
-    <div class="wrap">
-      <div>CoopStock v8.6.8 — Created &amp; Designed by <span class="sig">Saeed Malekzadeh</span></div>
-      <div style="margin-top:8px;display:flex;justify-content:center;gap:16px;flex-wrap:wrap;">
-        <a href="https://youtube.com/@saeedaialchemist" target="_blank" rel="noopener">YouTube</a>
+    <div class="wrap" style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+      <div>CoopStock v8.7.0 — Offline-First Egg Distribution &amp; Warehouse Management System</div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;">
+        <a href="./index.html?app=1">App</a>
+        <span>•</span>
+        <a href="./index.html?demo=1">Live Demo</a>
+        <span>•</span>
+        <a href="./privacy.html">Privacy Policy</a>
+        <span>•</span>
         <a href="https://t.me/saeedaistudio" target="_blank" rel="noopener">Telegram</a>
+        <span>•</span>
+        <a href="https://youtube.com/@saeedaialchemist" target="_blank" rel="noopener">YouTube</a>
+        <span>•</span>
         <a href="https://instagram.com/saeedaistudio" target="_blank" rel="noopener">Instagram</a>
-        <a href="mailto:deeas.hedazkelam@gmail.com">Email</a>
       </div>
+      <div style="margin-top:4px;">Created by <span class="sig">Saeed Malekzadeh</span></div>
     </div>
   </footer>
 
+  <!-- مودال ۱: درگاه خرید مستقیم اشتراک Pro با تتر (USDT TRC20) -->
+  <div id="usdt-checkout-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeUsdtCheckoutModal()">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <h3 data-i18n="ckTitle">💎 خرید اشتراک CoopStock Pro با تتر (USDT)</h3>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeUsdtCheckoutModal()" data-i18n="btnClose">بستن</button>
+      </div>
+
+      <div class="seg-row">
+        <button type="button" id="ck-plan-monthly" class="choice-btn active" onclick="selectCheckoutPlan('monthly')">
+          <div data-i18n="ckMoTitle">اشتراک ماهانه (۳۰ روز)</div>
+          <div id="ck-mo-price" class="ltr mono" style="font-size:1rem;margin-top:2px;">$9 USDT</div>
+        </button>
+        <button type="button" id="ck-plan-yearly" class="choice-btn" onclick="selectCheckoutPlan('yearly')">
+          <div data-i18n="ckYrTitle">اشتراک سالانه (ویژه 🔥)</div>
+          <div id="ck-yr-price" class="ltr mono" style="font-size:1rem;margin-top:2px;">$79 USDT</div>
+        </button>
+      </div>
+
+      <div class="wallet-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <strong style="font-size:0.78rem;color:var(--accent);" data-i18n="ckStep1">۱. واریز تتر روی شبکه TRON (TRC20)</strong>
+          <span class="pill">Network: TRC20</span>
+        </div>
+        <div class="qr-wrap">
+          <canvas id="usdt-qr-canvas" width="160" height="160"></canvas>
+          <div style="flex:1;min-width:190px;display:flex;flex-direction:column;gap:6px;">
+            <div style="font-size:0.74rem;color:var(--muted);" data-i18n="ckWalletHint">کد QR را اسکن کنید یا آدرس کیف پول زیر را کپی نمایید:</div>
+            <input id="ck-wallet-inp" class="inp ltr mono" type="text" readonly value="TPoH5von9EieKngbvifrU53N8HsrVAaYBG" style="font-size:0.72rem;" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="copyCheckoutWallet()" data-i18n="ckCopyBtn">📋 کپی آدرس کیف پول TRC20</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <strong style="font-size:0.78rem;color:var(--accent);" data-i18n="ckStep2">۲. اتصال به حساب کاربری و ثبت شناسه تراکنش (TX Hash)</strong>
+        <div class="seg-row" id="ck-auth-tabs">
+          <button type="button" id="ck-tab-signup" class="choice-btn active" onclick="switchCheckoutAuthMode('signup')" data-i18n="ckTabNew">کاربر جدید (ساخت حساب)</button>
+          <button type="button" id="ck-tab-login" class="choice-btn" onclick="switchCheckoutAuthMode('login')" data-i18n="ckTabExisting">حساب کاربری دارم</button>
+        </div>
+
+        <div id="ck-logged-badge" class="alert-box alert-ok hidden"></div>
+
+        <div id="ck-new-fields" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="seg-row">
+            <div class="field">
+              <label data-i18n="ckNameLbl">نام و نام خانوادگی</label>
+              <input id="ck-fullname" class="inp" type="text" placeholder="علی رضایی" />
+            </div>
+            <div class="field">
+              <label data-i18n="ckPhoneLbl">شماره موبایل / واتساپ</label>
+              <input id="ck-phone" class="inp ltr mono" type="tel" placeholder="+98912..." />
+            </div>
+          </div>
+        </div>
+
+        <div id="ck-cred-fields" class="seg-row">
+          <div class="field">
+            <label data-i18n="ckEmailLbl">ایمیل حساب کاربری</label>
+            <input id="ck-email" class="inp ltr" type="email" placeholder="user@gmail.com" />
+          </div>
+          <div class="field">
+            <label data-i18n="ckPassLbl">رمز عبور (حداقل ۶ رقم)</label>
+            <input id="ck-pass" class="inp ltr mono" type="password" placeholder="••••••" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label data-i18n="ckTxLbl">شناسه تراکنش تتر (TX Hash / Transaction ID)</label>
+          <input id="ck-txhash" class="inp ltr mono" type="text" placeholder="9f8a7b6c5d4e3f2a1b..." />
+        </div>
+
+        <div id="ck-alert" class="alert-box hidden"></div>
+
+        <button type="button" id="ck-submit-btn" class="btn btn-green btn-full" onclick="submitLandingUsdtOrder()" data-i18n="ckSubmitBtn">✅ ثبت تراکنش و فعال‌سازی اشتراک Pro</button>
+        <a id="ck-tg-fallback" href="https://t.me/saeedaistudio" target="_blank" rel="noopener" class="btn btn-ghost btn-sm btn-full" data-i18n="ckTgFallback">💬 ارسال مستقیم رسید در تلگرام (@saeedaistudio)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال ۲: راهنمای نصب اپلیکیشن روی موبایل و دسکتاپ -->
+  <div id="install-guide-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeInstallHelpModal()">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <h3 data-i18n="igTitle">📲 راهنمای نصب مستقیم CoopStock (PWA)</h3>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeInstallHelpModal()" data-i18n="btnClose">بستن</button>
+      </div>
+      <div id="ig-body" style="display:flex;flex-direction:column;gap:10px;font-size:0.84rem;color:var(--muted);"></div>
+      <a href="./index.html?app=1" class="btn btn-primary btn-full" data-i18n="navLaunch">ورود به برنامه</a>
+    </div>
+  </div>
+
+  <div id="landing-toast" class="toast-bar hidden"></div>
+
   <script>
+    const SB_URL = 'https://ohdrcyclrghgboirrpvn.supabase.co';
+    const SB_KEY = 'sb_publishable_iTGfEMtIdtNoEzaPI4kGDA_a-40GBri';
+    const DEFAULT_WALLET = 'TPoH5von9EieKngbvifrU53N8HsrVAaYBG';
+
+    const checkoutState = {
+      lang: 'fa',
+      plan: 'monthly',
+      authMode: 'signup',
+      wallet: DEFAULT_WALLET,
+      monthlyUsdt: 9,
+      yearlyUsdt: 79,
+      session: null
+    };
+
+    try {
+      const savedSess = JSON.parse(localStorage.getItem('coopstock_landing_session') || 'null');
+      if (savedSess && savedSess.access_token && savedSess.user_id) checkoutState.session = savedSess;
+    } catch (e) {}
+
     const COPY = {
       fa: {
         dir: 'rtl',
-        navLaunch: 'ورود به اپلیکیشن',
+        navInstall: '📲 نصب اپ',
+        navLaunch: 'ورود به برنامه',
         heroBadge: '۱۰۰٪ آفلاین • سه‌زبانه (FA / EN / TR) • PWA + Android',
         heroTitle: 'انبارداری هوشمند <span>تخم‌مرغ</span>، مالی، رانندگان و گزارش‌های Ultra-HD',
         heroSub: 'تمام عملیات روزمره پخش تخم‌مرغ — از صف خروج FIFO، برچسب QR آفلاین، امانی پالت و دمای سردخانه تا حواله حسابدار و صورت‌حساب امضادار کارگران — در یک اپلیکیشن فوق‌سریع و بدون نیاز به اینترنت.',
-        ctaDemo: '🚀 اجرای نسخه دمو',
-        ctaApp: '📦 ورود به برنامه',
-        ctaLicense: '💬 خرید نسخه Pro',
+        ctaApp: '📦 ورود به اپلیکیشن',
+        ctaDemo: '🚀 اجرای دمو زنده',
+        ctaInstall: '📲 نصب روی گوشی / دسکتاپ',
+        ctaLicense: '💎 خرید نسخه Pro (تتر)',
+        linkSignup: '📝 ساخت حساب کاربری جدید',
+        linkPricing: '💰 مشاهده تعرفه‌ها و مقایسه Free / Pro',
+        linkInstallGuide: '📱 راهنمای نصب آیفون و اندروید',
         st1: 'قابلیت تخصصی انبار و مالی', st2: 'اجرای آفلاین با IndexedDB', st3: 'گزارش PNG و امضای لمسی', st4: 'تم Liquid Glass (دارک/روشن)',
-        featPill: 'امکانات نسخه ۸.۶.۸',
+        featPill: 'امکانات نسخه ۸.۷.۰',
         featTitle: 'طراحی‌شده برای سرعت واقعی کف انبار و شفافیت مدیران',
         featSub: 'هر ماژول بر اساس نیاز واقعی شرکت‌های پخش، مرغداری‌ها و عمده‌فروشان تخم‌مرغ ساخته شده است.',
         features: [
@@ -280,28 +496,58 @@
           ['👷', 'کارگران FIFO، رسید امضادار و حواله حسابدار', 'تسویه خودکار علی‌الحساب کارگران (FIFO) با محرمانگی تجاری، رسید رسمی امضادار راننده با متن خودکار و حواله حسابدار.'],
           ['☁️', 'همگام‌سازی خودکار، Audit Log و سلامت حافظه', 'همگام‌سازی ابری Supabase، تاریخچه تغییرات تیم، بایگانی عکس‌های قدیمی و آموزش مصور ۱۲ فصلی داخل اپ.']
         ],
-        pricePill: 'مدل فریمیوم شفاف',
-        priceTitle: 'رایگان شروع کنید، هر زمان تیمی شدید به Pro ارتقا دهید',
+        pricePill: 'مدل فریمیوم شفاف + پرداخت آنلاین USDT',
+        priceTitle: 'رایگان شروع کنید، هر زمان تیمی شدید با تتر به Pro ارتقا دهید',
         priceSub: 'بدون نیاز به سرور گران‌قیمت یا قراردادهای پیچیده — فعال‌سازی آنی برای ایران، ترکیه و بازار جهانی.',
         freeTag: 'نسخه رایگان (Free)', freePrice: 'رایگان همیشگی', freeBtn: 'شروع رایگان همین حالا',
         freeItems: ['✓ ۱ انبار کامل ۱۰۰٪ آفلاین', '✓ ورود، خروج، جابه‌جایی داخلی و ضایعات', '✓ صف خروج FIFO، تاریخچه و سطل زباله ۷ روزه', '✓ الگوهای سریع، ماشین‌حساب و بکاپ JSON محلی'],
-        proTag: 'نسخه حرفه‌ای (Pro)', proPrice: '$7 / ماه <span style="font-size:0.82rem;color:var(--muted);font-weight:700;">(یا اشتراک سالانه ویژه)</span>', proBtn: 'فعال‌سازی Pro در تلگرام (@saeedaistudio)',
+        proTag: 'نسخه حرفه‌ای (Pro)', proBtn: '💎 خرید آنی با تتر (USDT TRC20)', proTgBtn: '💬 مشاوره و فعال‌سازی در تلگرام (@saeedaistudio)',
         proItems: ['✓ <strong>چندانباره نامحدود</strong> + حواله انتقالی بین انبارها', '✓ <strong>همگام‌سازی خودکار ابری</strong> (Supabase) + نقش‌های تیمی و Audit Log', '✓ <strong>گزارش‌های Ultra-HD 3x PNG</strong> + امضای لمسی + PDF با گالری عکس', '✓ <strong>حواله حسابدار، مطالبات خریداران، امانی‌ها، QR و Cold-Chain</strong>'],
         bottomTitle: 'آماده تحول در انبارداری خود هستید؟',
-        bottomSub: 'نسخه دمو را با یک کلیک تست کنید؛ تمام نمودارها، صف FIFO، امانی‌ها، سردخانه و گزارش‌های PNG بدون نیاز به ثبت‌نام قابل مشاهده هستند.',
-        privacyBtn: 'حریم خصوصی'
+        bottomSub: 'نسخه دمو را با یک کلیک تست کنید یا اپلیکیشن را مستقیم روی گوشی خود نصب کنید؛ تمام نمودارها، صف FIFO، امانی‌ها، سردخانه و گزارش‌های PNG بدون ثبت‌نام قابل مشاهده هستند.',
+        privacyBtn: 'حریم خصوصی',
+        btnClose: 'بستن',
+        ckTitle: '💎 خرید اشتراک CoopStock Pro با تتر (USDT)',
+        ckMoTitle: 'اشتراک ماهانه (۳۰ روز)',
+        ckYrTitle: 'اشتراک سالانه (ویژه 🔥)',
+        ckStep1: '۱. واریز تتر روی شبکه TRON (TRC20)',
+        ckWalletHint: 'کد QR را اسکن کنید یا آدرس کیف پول زیر را کپی نمایید:',
+        ckCopyBtn: '📋 کپی آدرس کیف پول TRC20',
+        ckStep2: '۲. اتصال به حساب کاربری و ثبت شناسه تراکنش (TX Hash)',
+        ckTabNew: 'کاربر جدید (ساخت حساب)',
+        ckTabExisting: 'حساب کاربری دارم',
+        ckNameLbl: 'نام و نام خانوادگی',
+        ckPhoneLbl: 'شماره موبایل / واتساپ',
+        ckEmailLbl: 'ایمیل حساب کاربری',
+        ckPassLbl: 'رمز عبور (حداقل ۶ رقم)',
+        ckTxLbl: 'شناسه تراکنش تتر (TX Hash / Transaction ID)',
+        ckSubmitBtn: '✅ ثبت تراکنش و فعال‌سازی اشتراک Pro',
+        ckTgFallback: '💬 ارسال مستقیم رسید در تلگرام (@saeedaistudio)',
+        igTitle: '📲 راهنمای نصب مستقیم CoopStock (PWA)',
+        igSteps: [
+          ['🤖 اندروید (Google Chrome)', 'منوی سه‌نقطه بالا سمت راست مرورگر را بزنید و گزینه <strong>Install App</strong> یا <strong>Add to Home screen (افزودن به صفحه اصلی)</strong> را انتخاب کنید.'],
+          ['🍎 آیفون و آیپد (Safari)', 'دکمه <strong>Share (مربع و فلش رو به بالا)</strong> را در پایین صفحه لمس کنید و گزینه <strong>Add to Home Screen</strong> را بزنید.'],
+          ['💻 ویندوز و مک (Chrome / Edge)', 'روی آیکون <strong>نصب (Install)</strong> در سمت راست نوار آدرس مرورگر کلیک کنید تا برنامه مثل یک نرم‌افزار مستقل نصب شود.']
+        ],
+        toastCopied: 'آدرس کیف پول USDT TRC20 کپی شد ✅',
+        toastInstalled: 'اپلیکیشن CoopStock هم‌اکنون نصب است ✅'
       },
       en: {
         dir: 'ltr',
+        navInstall: '📲 Install App',
         navLaunch: 'Launch App',
         heroBadge: '100% Offline • Trilingual (EN / TR / FA) • PWA + Android',
         heroTitle: 'Smart <span>Egg Warehouse</span>, Finance, Fleet & Ultra-HD Reports',
         heroSub: 'Run your entire egg distribution operation—FIFO aging queue, offline Batch QR stickers, returnable pallets, cold-chain temperature logs, driver payout slips & signed crew statements—in one ultra-fast offline app.',
-        ctaDemo: '🚀 Try Live Demo',
         ctaApp: '📦 Launch App',
-        ctaLicense: '💬 Get Pro License',
+        ctaDemo: '🚀 Try Live Demo',
+        ctaInstall: '📲 Install on Phone / Desktop',
+        ctaLicense: '💎 Buy Pro (USDT)',
+        linkSignup: '📝 Create New Account',
+        linkPricing: '💰 Compare Free vs Pro Plans',
+        linkInstallGuide: '📱 iOS & Android Install Guide',
         st1: 'Warehouse & Finance Modules', st2: 'Offline-First IndexedDB', st3: 'PNG Reports & Signatures', st4: 'Liquid Glass Themes',
-        featPill: 'What’s New in v8.6.8',
+        featPill: 'What’s New in v8.7.0',
         featTitle: 'Built for Real Warehouse Floor Speed & Owner Clarity',
         featSub: 'Every tool solves a real daily bottleneck for egg distributors, poultry farms, and wholesalers.',
         features: [
@@ -312,28 +558,58 @@
           ['👷', 'Crew FIFO, Signed Receipts & Payout Slips', 'Automatic FIFO partial crew settlements with commercial privacy, dual-signed driver handover receipts & accountant payout slips.'],
           ['☁️', 'Auto-Sync, Audit Log & Storage Health', 'Background Supabase sync, full team change history, safe old-photo archiving & built-in 12-chapter visual guide.']
         ],
-        pricePill: 'Transparent Freemium',
-        priceTitle: 'Start Free Offline, Upgrade to Pro as Your Team Grows',
+        pricePill: 'Transparent Freemium + Online USDT Checkout',
+        priceTitle: 'Start Free Offline, Upgrade to Pro Instantly with USDT',
         priceSub: 'Zero complex IT setup — instant activation for US, Turkey, and global distributors.',
         freeTag: 'Free Plan', freePrice: '$0 Forever', freeBtn: 'Start Free Now',
         freeItems: ['✓ 1 full offline warehouse', '✓ Inbound, outbound, internal moves & waste', '✓ FIFO queue, sticky history & 7-day Trash', '✓ Quick templates, inline calculator & local JSON backup'],
-        proTag: 'Pro Plan', proPrice: '$7 / mo <span style="font-size:0.82rem;color:var(--muted);font-weight:700;">(or discounted annual)</span>', proBtn: 'Activate Pro via Telegram (@saeedaistudio)',
+        proTag: 'Pro Plan', proBtn: '💎 Buy Instantly with USDT (TRC20)', proTgBtn: '💬 Support & Activation on Telegram (@saeedaistudio)',
         proItems: ['✓ <strong>Unlimited Warehouses</strong> + inter-warehouse transfers', '✓ <strong>Background Supabase Cloud Sync</strong> + Team Roles & Audit Log', '✓ <strong>Ultra-HD 3x PNG Reports</strong> + touch signatures + photo PDF', '✓ <strong>Driver Payout Slips, Buyer AR, Pallets, QR & Cold-Chain</strong>'],
         bottomTitle: 'Ready to Upgrade Your Egg Warehouse?',
-        bottomSub: 'Explore the live demo with sample data in one click—charts, FIFO, pallets, cold-chain, and Ultra-HD PNG reports with zero signup.',
-        privacyBtn: 'Privacy Policy'
+        bottomSub: 'Explore the live demo with sample data or install the app directly on your device—charts, FIFO, pallets, cold-chain, and Ultra-HD PNG reports with zero signup.',
+        privacyBtn: 'Privacy Policy',
+        btnClose: 'Close',
+        ckTitle: '💎 Upgrade to CoopStock Pro via USDT (TRC20)',
+        ckMoTitle: 'Monthly Plan (30 Days)',
+        ckYrTitle: 'Annual Plan (Best Value 🔥)',
+        ckStep1: '1. Send USDT on TRON Network (TRC20)',
+        ckWalletHint: 'Scan the QR code or copy the TRC20 wallet address below:',
+        ckCopyBtn: '📋 Copy TRC20 Wallet Address',
+        ckStep2: '2. Link Your Account & Submit Transaction Hash (TX Hash)',
+        ckTabNew: 'New User (Create Account)',
+        ckTabExisting: 'I Have an Account',
+        ckNameLbl: 'Full Name',
+        ckPhoneLbl: 'Phone / WhatsApp',
+        ckEmailLbl: 'Account Email',
+        ckPassLbl: 'Password (min 6 chars)',
+        ckTxLbl: 'USDT Transaction Hash (TX Hash)',
+        ckSubmitBtn: '✅ Submit Payment & Request Pro Activation',
+        ckTgFallback: '💬 Send Receipt Directly on Telegram (@saeedaistudio)',
+        igTitle: '📲 How to Install CoopStock (PWA)',
+        igSteps: [
+          ['🤖 Android (Google Chrome)', 'Tap the <strong>⋮ menu</strong> at top-right and choose <strong>Install App</strong> or <strong>Add to Home screen</strong>.'],
+          ['🍎 iPhone & iPad (Safari)', 'Tap the <strong>Share icon</strong> at the bottom bar and select <strong>Add to Home Screen</strong>.'],
+          ['💻 Windows & macOS (Chrome / Edge)', 'Click the <strong>Install icon</strong> in the right side of the address bar to install as a standalone app.']
+        ],
+        toastCopied: 'USDT TRC20 wallet address copied ✅',
+        toastInstalled: 'CoopStock is already installed ✅'
       },
       tr: {
         dir: 'ltr',
+        navInstall: '📲 Uygulamayı Kur',
         navLaunch: 'Uygulamayı Aç',
         heroBadge: '%100 Çevrimdışı • 3 Dilli (TR / EN / FA) • PWA + Android',
         heroTitle: 'Akıllı <span>Yumurta Deposu</span>, Finans, Şoför ve Ultra-HD Raporlar',
         heroSub: 'Yumurta dağıtım operasyonunuzun tamamı—FIFO sırası, çevrimdışı QR parti etiketleri, emanet palet/kasa, soğuk zincir sıcaklık takibi ve muhasebe ödeme emirleri—tek bir hızlı çevrimdışı uygulamada.',
-        ctaDemo: '🚀 Canlı Demo',
         ctaApp: '📦 Uygulamayı Aç',
-        ctaLicense: '💬 Pro Lisans Al',
+        ctaDemo: '🚀 Canlı Demo',
+        ctaInstall: '📲 Telefona / Bilgisayara Kur',
+        ctaLicense: '💎 Pro Satın Al (USDT)',
+        linkSignup: '📝 Yeni Hesap Oluştur',
+        linkPricing: '💰 Ücretsiz ve Pro Planları Karşılaştır',
+        linkInstallGuide: '📱 iOS ve Android Kurulum Rehberi',
         st1: 'Depo ve Finans Özelliği', st2: 'Çevrimdışı IndexedDB', st3: 'PNG Rapor ve İmza', st4: 'Liquid Glass Tema',
-        featPill: 'v8.6.8 Yenilikleri',
+        featPill: 'v8.7.0 Yenilikleri',
         featTitle: 'Gerçek Depo Hızı ve Şeffaf Yönetim İçin Tasarlandı',
         featSub: 'Her modül yumurta toptancıları, dağıtım firmaları ve çiftliklerin günlük ihtiyaçlarına göre geliştirildi.',
         features: [
@@ -344,24 +620,79 @@
           ['👷', 'Ekip FIFO, İmzalı Makbuz ve Ödeme Emri', 'Ticari gizlilikli otomatik FIFO ekip ödemeleri, çift imzalı şoför teslim makbuzu ve muhasebe ödeme emirleri.'],
           ['☁️', 'Otomatik Bulut Senkron, Audit Log ve Depolama', 'Supabase otomatik senkronizasyon, ekip işlem geçmişi, eski fotoğraf arşivi ve 12 bölümlü görsel rehber.']
         ],
-        pricePill: 'Şeffaf Freemium Model',
-        priceTitle: 'Ücretsiz Başlayın, Ekibiniz Büyüdükçe Pro’ya Geçin',
+        pricePill: 'Şeffaf Freemium + Online USDT Ödeme',
+        priceTitle: 'Ücretsiz Başlayın, Ekibiniz Büyüdükçe USDT ile Pro’ya Geçin',
         priceSub: 'Karmaşık kurulum yok — Türkiye ve global pazarlar için anında aktivasyon.',
         freeTag: 'Ücretsiz Plan (Free)', freePrice: 'Sonsuza Dek 0 ₺', freeBtn: 'Hemen Ücretsiz Başla',
         freeItems: ['✓ 1 tam özellikli çevrimdışı depo', '✓ Giriş, çıkış, iç taşıma ve fire kayıtları', '✓ FIFO sırası, geçmiş ve 7 günlük çöp kutusu', '✓ Hızlı şablonlar, hesap makinesi ve yerel JSON yedek'],
-        proTag: 'Profesyonel Plan (Pro)', proPrice: '$7 / ay <span style="font-size:0.82rem;color:var(--muted);font-weight:700;">(veya yıllık indirimli)</span>', proBtn: 'Telegram’dan Pro Aktive Et (@saeedaistudio)',
+        proTag: 'Profesyonel Plan (Pro)', proBtn: '💎 USDT (TRC20) ile Anında Satın Al', proTgBtn: '💬 Telegram Destek ve Aktivasyon (@saeedaistudio)',
         proItems: ['✓ <strong>Sınırsız Çoklu Depo</strong> + depolar arası transfer', '✓ <strong>Otomatik Bulut Senkronizasyonu</strong> + Ekip Rolleri ve Audit Log', '✓ <strong>Ultra-HD 3x PNG Raporlar</strong> + dokunmatik imza + fotoğraflı PDF', '✓ <strong>Muhasebe Fişi, Alıcı Alacakları, Emanet, QR ve Soğuk Zincir</strong>'],
         bottomTitle: 'Depo Yönetiminizi Bir Üst Seviyeye Taşıyın',
-        bottomSub: 'Kayıt olmadan tek tıkla demo verilerle tüm grafikleri, FIFO sırasını, emanetleri ve PNG raporları inceleyin.',
-        privacyBtn: 'Gizlilik Politikası'
+        bottomSub: 'Kayıt olmadan tek tıkla demo verilerle veya uygulamayı cihazınıza kurarak tüm grafikleri, FIFO sırasını ve PNG raporları inceleyin.',
+        privacyBtn: 'Gizlilik Politikası',
+        btnClose: 'Kapat',
+        ckTitle: '💎 USDT (TRC20) ile CoopStock Pro Satın Al',
+        ckMoTitle: 'Aylık Plan (30 Gün)',
+        ckYrTitle: 'Yıllık Plan (Avantajlı 🔥)',
+        ckStep1: '1. TRON (TRC20) Ağı Üzerinden USDT Gönderin',
+        ckWalletHint: 'QR kodu tarayın veya aşağıdaki TRC20 cüzdan adresini kopyalayın:',
+        ckCopyBtn: '📋 TRC20 Cüzdan Adresini Kopyala',
+        ckStep2: '2. Hesabınızı Bağlayın ve İşlem Hash (TX Hash) Girin',
+        ckTabNew: 'Yeni Kullanıcı (Hesap Aç)',
+        ckTabExisting: 'Hesabım Var',
+        ckNameLbl: 'Ad Soyad',
+        ckPhoneLbl: 'Telefon / WhatsApp',
+        ckEmailLbl: 'Hesap E-postası',
+        ckPassLbl: 'Şifre (en az 6 karakter)',
+        ckTxLbl: 'USDT İşlem Hash (TX Hash)',
+        ckSubmitBtn: '✅ Ödemeyi Gönder ve Pro Aktivasyonu İste',
+        ckTgFallback: '💬 Dekontu Doğrudan Telegram’dan Gönder (@saeedaistudio)',
+        igTitle: '📲 CoopStock Kurulum Rehberi (PWA)',
+        igSteps: [
+          ['🤖 Android (Google Chrome)', 'Sağ üstteki <strong>⋮ menüsüne</strong> dokunun ve <strong>Uygulamayı Yükle / Ana Ekrana Ekle</strong> seçeneğini seçin.'],
+          ['🍎 iPhone ve iPad (Safari)', 'Alt çubuktaki <strong>Paylaş (Share)</strong> simgesine dokunun ve <strong>Ana Ekrana Ekle</strong> seçeneğini seçin.'],
+          ['💻 Windows ve macOS (Chrome / Edge)', 'Adres çubuğunun sağındaki <strong>Yükle (Install)</strong> simgesine tıklayarak bağımsız uygulama olarak kurun.']
+        ],
+        toastCopied: 'USDT TRC20 cüzdan adresi kopyalandı ✅',
+        toastInstalled: 'CoopStock zaten yüklü ✅'
       }
     };
 
-    function setLang(l) {
-      const c = COPY[l] || COPY.fa;
-      document.documentElement.lang = l;
+    function showToast(msg) {
+      const el = document.getElementById('landing-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__ltTmr);
+      window.__ltTmr = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function updatePricingDOM() {
+      const l = checkoutState.lang || 'fa';
+      const mo = checkoutState.monthlyUsdt || 9;
+      const yr = checkoutState.yearlyUsdt || 79;
+      const cardEl = document.getElementById('card-pro-price');
+      if (cardEl) {
+        if (l === 'fa') cardEl.innerHTML = `$${mo} / ماه <span style="font-size:0.82rem;color:var(--muted);font-weight:700;">(یا $${yr} سالانه)</span>`;
+        else if (l === 'tr') cardEl.innerHTML = `$${mo} / ay <span style="font-size:0.82rem;color:var(--muted);font-weight:700;">(veya yıllık $${yr})</span>`;
+        else cardEl.innerHTML = `$${mo} / mo <span style="font-size:0.82rem;color:var(--muted);font-weight:700;">(or $${yr}/yr)</span>`;
+      }
+      const moEl = document.getElementById('ck-mo-price');
+      const yrEl = document.getElementById('ck-yr-price');
+      if (moEl) moEl.textContent = `$${mo} USDT`;
+      if (yrEl) yrEl.textContent = `$${yr} USDT`;
+      const wInp = document.getElementById('ck-wallet-inp');
+      if (wInp) wInp.value = checkoutState.wallet || DEFAULT_WALLET;
+      renderWalletQR(checkoutState.wallet || DEFAULT_WALLET);
+    }
+
+    function setLang(l, manual = false) {
+      const lang = COPY[l] ? l : 'fa';
+      checkoutState.lang = lang;
+      const c = COPY[lang];
+      document.documentElement.lang = lang;
       document.documentElement.dir = c.dir;
-      ['fa','en','tr'].forEach(k => document.getElementById('lb-' + k)?.classList.toggle('active', k === l));
+      ['fa', 'en', 'tr'].forEach(k => document.getElementById('lb-' + k)?.classList.toggle('active', k === lang));
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
         if (c[key]) el.innerHTML = c[key];
@@ -374,7 +705,24 @@
         </div>`).join('');
       document.getElementById('free-list').innerHTML = c.freeItems.map(x => `<li>${x}</li>`).join('');
       document.getElementById('pro-list').innerHTML = c.proItems.map(x => `<li>${x}</li>`).join('');
+      const igBody = document.getElementById('ig-body');
+      if (igBody && c.igSteps) {
+        igBody.innerHTML = c.igSteps.map(([stTitle, stDesc]) => `
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px;">
+            <strong style="color:var(--text);display:block;margin-bottom:4px;">${stTitle}</strong>
+            <div>${stDesc}</div>
+          </div>`).join('');
+      }
+      updatePricingDOM();
+      if (manual) {
+        try {
+          localStorage.setItem('coopstock_landing_lang_manual', lang);
+          localStorage.setItem('coopstock_lang', lang);
+          localStorage.setItem('coopstock_lang_manual', '1');
+        } catch (e) {}
+      }
     }
+
     function setThemeMode(mode, manual = false) {
       const next = mode === 'light' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
@@ -386,26 +734,426 @@
       const cur = document.documentElement.getAttribute('data-theme') || 'dark';
       setThemeMode(cur === 'dark' ? 'light' : 'dark', true);
     }
-    const _origSetLang = setLang;
-    setLang = function(l, manual = false) {
-      _origSetLang(l);
-      if (manual) { try { localStorage.setItem('coopstock_landing_lang_manual', l); } catch (e) {} }
-    };
-    document.querySelectorAll('.lang-sw button').forEach(btn => {
-      const id = btn.id || '';
-      if (id.startsWith('lb-')) {
-        const code = id.replace('lb-', '');
-        btn.setAttribute('onclick', `setLang('${code}', true)`);
-      }
+
+    /* --- PWA Install & Service Worker --- */
+    let _deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      _deferredInstallPrompt = e;
     });
-    (async function autoDetectLandingGeoAndTheme() {
+    window.addEventListener('appinstalled', () => {
+      _deferredInstallPrompt = null;
+      const c = COPY[checkoutState.lang] || COPY.fa;
+      showToast(c.toastInstalled);
+    });
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      });
+    }
+
+    async function installAppFromLanding() {
+      const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+      const c = COPY[checkoutState.lang] || COPY.fa;
+      if (isStandalone) {
+        showToast(c.toastInstalled);
+        return;
+      }
+      if (_deferredInstallPrompt) {
+        try {
+          _deferredInstallPrompt.prompt();
+          await _deferredInstallPrompt.userChoice;
+          _deferredInstallPrompt = null;
+          return;
+        } catch (e) {}
+      }
+      openInstallHelpModal();
+    }
+    function openInstallHelpModal() {
+      document.getElementById('install-guide-modal')?.classList.remove('hidden');
+    }
+    function closeInstallHelpModal() {
+      document.getElementById('install-guide-modal')?.classList.add('hidden');
+    }
+
+    /* --- Offline QR Generator for TRC20 Wallet --- */
+    const MiniQR = (() => {
+      const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 285; }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+      function gfMul(a, b) { return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]]; }
+      function rsGen(deg) {
+        let p = [1];
+        for (let i = 0; i < deg; i++) {
+          const np = new Array(p.length + 1).fill(0);
+          for (let j = 0; j < p.length; j++) { np[j] ^= p[j]; np[j + 1] ^= gfMul(p[j], EXP[i]); }
+          p = np;
+        }
+        return p;
+      }
+      function rsRem(data, ecLen) {
+        const gen = rsGen(ecLen);
+        const res = new Uint8Array(data.length + ecLen);
+        res.set(data);
+        for (let i = 0; i < data.length; i++) {
+          const f = res[i];
+          if (f !== 0) for (let j = 0; j < gen.length; j++) res[i + j] ^= gfMul(gen[j], f);
+        }
+        return res.slice(data.length);
+      }
+      const VERSIONS = [
+        null,
+        { size: 21, total: 26, ec: 7, data: 19, align: [] },
+        { size: 25, total: 44, ec: 10, data: 34, align: [18] },
+        { size: 29, total: 70, ec: 15, data: 55, align: [22] },
+        { size: 33, total: 100, ec: 20, data: 80, align: [26] }
+      ];
+      function encode(text) {
+        const bytes = Array.from(new TextEncoder().encode(String(text || ''))).slice(0, 76);
+        let ver = 1;
+        while (ver < 4 && (bytes.length + 2) > VERSIONS[ver].data) ver++;
+        const spec = VERSIONS[ver];
+        const bits = [];
+        const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+        pushBits(0b0100, 4);
+        pushBits(bytes.length, 8);
+        bytes.forEach(b => pushBits(b, 8));
+        const maxBits = spec.data * 8;
+        pushBits(0, Math.min(4, maxBits - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+        const padBytes = [0xEC, 0x11];
+        let pi = 0;
+        while (bits.length < maxBits) pushBits(padBytes[pi++ & 1], 8);
+        const dataCw = new Uint8Array(spec.data);
+        for (let i = 0; i < spec.data; i++) {
+          let b = 0; for (let k = 0; k < 8; k++) b = (b << 1) | bits[i * 8 + k];
+          dataCw[i] = b;
+        }
+        const ecCw = rsRem(dataCw, spec.ec);
+        const allCw = new Uint8Array(spec.total);
+        allCw.set(dataCw); allCw.set(ecCw, spec.data);
+        const N = spec.size;
+        const m = Array.from({ length: N }, () => new Int8Array(N));
+        const setMod = (r, c, dark) => { if (r >= 0 && r < N && c >= 0 && c < N) m[r][c] = dark ? 2 : 1; };
+        const finder = (r0, c0) => {
+          for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+            const dark = (r >= 0 && r <= 6 && c >= 0 && c <= 6) && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+            setMod(r0 + r, c0 + c, dark);
+          }
+        };
+        finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
+        for (let i = 8; i < N - 8; i++) { setMod(6, i, (i & 1) === 0); setMod(i, 6, (i & 1) === 0); }
+        spec.align.forEach(pos => {
+          for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) {
+            setMod(pos + r, pos + c, Math.max(Math.abs(r), Math.abs(c)) !== 1);
+          }
+        });
+        for (let i = 0; i < 9; i++) { if (m[8][i] === 0) m[8][i] = 1; if (m[i][8] === 0) m[i][8] = 1; }
+        for (let i = N - 8; i < N; i++) { m[8][i] = 1; m[i][8] = 1; }
+        setMod(4 * ver + 9, 8, true);
+        let bitIdx = 0;
+        const totalBits = allCw.length * 8;
+        for (let right = N - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          for (let vert = 0; vert < N; vert++) {
+            const up = (((right + 1) & 2) === 0);
+            const r = up ? (N - 1 - vert) : vert;
+            for (let j = 0; j < 2; j++) {
+              const c = right - j;
+              if (m[r][c] !== 0) continue;
+              let bit = 0;
+              if (bitIdx < totalBits) bit = (allCw[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+              bitIdx++;
+              const masked = ((r + c) % 2 === 0) ? (bit ^ 1) : bit;
+              m[r][c] = masked ? 2 : 1;
+            }
+          }
+        }
+        const fmt = 0x77C4;
+        for (let i = 0; i <= 5; i++) setMod(8, i, ((fmt >> (14 - i)) & 1) === 1);
+        setMod(8, 7, ((fmt >> 8) & 1) === 1); setMod(8, 8, ((fmt >> 7) & 1) === 1); setMod(7, 8, ((fmt >> 6) & 1) === 1);
+        for (let i = 9; i < 15; i++) setMod(14 - i, 8, ((fmt >> (14 - i)) & 1) === 1);
+        for (let i = 0; i < 8; i++) setMod(8, N - 1 - i, ((fmt >> i) & 1) === 1);
+        for (let i = 8; i < 15; i++) setMod(N - 15 + i, 8, ((fmt >> i) & 1) === 1);
+        return m.map(row => Array.from(row, v => v === 2));
+      }
+      return { encode };
+    })();
+
+    function renderWalletQR(addr) {
+      const canvas = document.getElementById('usdt-qr-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const qr = MiniQR.encode(addr || DEFAULT_WALLET);
+      const size = canvas.width;
+      const quiet = 2;
+      const mod = Math.floor(size / (qr.length + quiet * 2));
+      const real = mod * (qr.length + quiet * 2);
+      const off = Math.floor((size - real) / 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = '#090d16';
+      for (let r = 0; r < qr.length; r++) {
+        for (let c = 0; c < qr.length; c++) {
+          if (qr[r][c]) ctx.fillRect(off + (c + quiet) * mod, off + (r + quiet) * mod, mod, mod);
+        }
+      }
+    }
+
+    /* --- USDT Checkout Logic --- */
+    function showCkAlert(msg, type = 'info') {
+      const el = document.getElementById('ck-alert');
+      if (!el) return;
+      el.className = 'alert-box ' + (type === 'ok' ? 'alert-ok' : (type === 'err' ? 'alert-err' : 'alert-info'));
+      el.innerHTML = msg;
+      el.classList.remove('hidden');
+    }
+    function hideCkAlert() {
+      document.getElementById('ck-alert')?.classList.add('hidden');
+    }
+    function selectCheckoutPlan(plan) {
+      checkoutState.plan = plan === 'yearly' ? 'yearly' : 'monthly';
+      document.getElementById('ck-plan-monthly')?.classList.toggle('active', checkoutState.plan === 'monthly');
+      document.getElementById('ck-plan-yearly')?.classList.toggle('active', checkoutState.plan === 'yearly');
+      updateTgFallbackLink();
+    }
+    function switchCheckoutAuthMode(mode) {
+      checkoutState.authMode = mode === 'login' ? 'login' : 'signup';
+      document.getElementById('ck-tab-signup')?.classList.toggle('active', checkoutState.authMode === 'signup');
+      document.getElementById('ck-tab-login')?.classList.toggle('active', checkoutState.authMode === 'login');
+      document.getElementById('ck-new-fields')?.classList.toggle('hidden', checkoutState.authMode === 'login');
+      hideCkAlert();
+    }
+    function syncCheckoutSessionUI() {
+      const badge = document.getElementById('ck-logged-badge');
+      const tabs = document.getElementById('ck-auth-tabs');
+      const newF = document.getElementById('ck-new-fields');
+      const credF = document.getElementById('ck-cred-fields');
+      if (checkoutState.session && checkoutState.session.email) {
+        if (badge) {
+          const l = checkoutState.lang;
+          badge.innerHTML = (l === 'fa'
+            ? `✅ متصل به حساب: <strong class="ltr">${checkoutState.session.email}</strong> — فقط شناسه تراکنش را وارد کنید.`
+            : (l === 'tr'
+              ? `✅ Bağlı hesap: <strong class="ltr">${checkoutState.session.email}</strong> — Sadece TX Hash girin.`
+              : `✅ Signed in as <strong class="ltr">${checkoutState.session.email}</strong> — just enter TX Hash below.`));
+          badge.classList.remove('hidden');
+        }
+        tabs?.classList.add('hidden');
+        newF?.classList.add('hidden');
+        credF?.classList.add('hidden');
+      } else {
+        badge?.classList.add('hidden');
+        tabs?.classList.remove('hidden');
+        credF?.classList.remove('hidden');
+        switchCheckoutAuthMode(checkoutState.authMode);
+      }
+    }
+    function openUsdtCheckoutModal(plan = 'monthly') {
+      selectCheckoutPlan(plan);
+      updatePricingDOM();
+      syncCheckoutSessionUI();
+      hideCkAlert();
+      document.getElementById('usdt-checkout-modal')?.classList.remove('hidden');
+    }
+    function closeUsdtCheckoutModal() {
+      document.getElementById('usdt-checkout-modal')?.classList.add('hidden');
+    }
+    function copyCheckoutWallet() {
+      const addr = checkoutState.wallet || DEFAULT_WALLET;
+      const inp = document.getElementById('ck-wallet-inp');
+      try {
+        if (inp) inp.select();
+        navigator.clipboard?.writeText(addr);
+        document.execCommand('copy');
+      } catch (e) {}
+      const c = COPY[checkoutState.lang] || COPY.fa;
+      showToast(c.toastCopied);
+    }
+    function updateTgFallbackLink() {
+      const a = document.getElementById('ck-tg-fallback');
+      if (!a) return;
+      const amt = checkoutState.plan === 'yearly' ? checkoutState.yearlyUsdt : checkoutState.monthlyUsdt;
+      const em = (document.getElementById('ck-email')?.value || checkoutState.session?.email || '').trim();
+      const tx = (document.getElementById('ck-txhash')?.value || '').trim();
+      const txt = `CoopStock Pro (${checkoutState.plan} - ${amt} USDT TRC20)%0AEmail: ${encodeURIComponent(em)}%0ATX: ${encodeURIComponent(tx)}`;
+      a.href = `https://t.me/saeedaistudio?text=${txt}`;
+    }
+
+    async function sbReq(path, opts = {}) {
+      const token = opts.token || SB_KEY;
+      const headers = {
+        'apikey': SB_KEY,
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/json',
+        ...(opts.headers || {})
+      };
+      const res = await fetch(SB_URL + path, {
+        method: opts.method || 'GET',
+        headers,
+        body: opts.body ? JSON.stringify(opts.body) : undefined
+      });
+      const raw = await res.text();
+      let data = null;
+      try { data = raw ? JSON.parse(raw) : null; } catch (e) { data = raw; }
+      if (!res.ok) {
+        const msg = (data && (data.msg || data.message || data.error_description || data.error)) || ('HTTP ' + res.status);
+        throw new Error(msg);
+      }
+      return data;
+    }
+
+    async function submitLandingUsdtOrder() {
+      hideCkAlert();
+      updateTgFallbackLink();
+      const l = checkoutState.lang || 'fa';
+      const txHash = (document.getElementById('ck-txhash')?.value || '').trim();
+      if (txHash.length < 10) {
+        return showCkAlert(
+          l === 'fa' ? 'لطفاً شناسه تراکنش (TX Hash) معتبر وارد کنید.' : (l === 'tr' ? 'Lütfen geçerli bir İşlem Hash (TX Hash) girin.' : 'Please enter a valid Transaction Hash (TX Hash).'),
+          'err'
+        );
+      }
+
+      const btn = document.getElementById('ck-submit-btn');
+      const origTxt = btn ? btn.textContent : '';
+      try {
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = l === 'fa' ? 'در حال ثبت سفارش در سرور...' : (l === 'tr' ? 'Sipariş kaydediliyor...' : 'Submitting order...');
+        }
+
+        let sess = checkoutState.session;
+        if (!sess || !sess.access_token || !sess.user_id) {
+          const email = (document.getElementById('ck-email')?.value || '').trim().toLowerCase();
+          const password = (document.getElementById('ck-pass')?.value || '').trim();
+          if (!email || password.length < 6) {
+            throw new Error(l === 'fa' ? 'ایمیل معتبر و رمز عبور حداقل ۶ کاراکتری وارد کنید.' : (l === 'tr' ? 'Geçerli e-posta ve en az 6 karakterli şifre girin.' : 'Enter a valid email and at least 6-character password.'));
+          }
+
+          if (checkoutState.authMode === 'signup') {
+            const fullName = (document.getElementById('ck-fullname')?.value || '').trim();
+            const phone = (document.getElementById('ck-phone')?.value || '').trim();
+            if (!fullName) {
+              throw new Error(l === 'fa' ? 'لطفاً نام و نام خانوادگی خود را وارد کنید.' : (l === 'tr' ? 'Lütfen adınızı ve soyadınızı girin.' : 'Please enter your full name.'));
+            }
+            try {
+              const up = await sbReq('/auth/v1/signup', {
+                method: 'POST',
+                body: { email, password, data: { full_name: fullName, phone } }
+              });
+              const uObj = up?.user || up;
+              const tok = up?.access_token;
+              if (uObj && uObj.id) {
+                try {
+                  await sbReq('/rest/v1/app_users', {
+                    method: 'POST',
+                    token: tok || SB_KEY,
+                    headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+                    body: { id: uObj.id, email, full_name: fullName, phone, role: 'user', is_active: false }
+                  });
+                } catch (e) {}
+              }
+              if (tok && uObj?.id) {
+                sess = { access_token: tok, user_id: uObj.id, email };
+              }
+            } catch (signupErr) {
+              if (!String(signupErr.message || '').toLowerCase().includes('already')) throw signupErr;
+            }
+          }
+
+          if (!sess || !sess.access_token) {
+            const lg = await sbReq('/auth/v1/token?grant_type=password', {
+              method: 'POST',
+              body: { email, password }
+            });
+            sess = { access_token: lg.access_token, user_id: lg.user?.id || '', email: lg.user?.email || email };
+          }
+          checkoutState.session = sess;
+          try { localStorage.setItem('coopstock_landing_session', JSON.stringify(sess)); } catch (e) {}
+          syncCheckoutSessionUI();
+        }
+
+        const amount = checkoutState.plan === 'yearly' ? checkoutState.yearlyUsdt : checkoutState.monthlyUsdt;
+        const wallet = checkoutState.wallet || DEFAULT_WALLET;
+        await sbReq('/rest/v1/usdt_orders', {
+          method: 'POST',
+          token: sess.access_token,
+          headers: { 'Prefer': 'return=minimal' },
+          body: {
+            user_id: sess.user_id,
+            plan_period: checkoutState.plan,
+            amount_usdt: amount,
+            network: 'TRC20',
+            receiver_wallet: wallet,
+            tx_hash: txHash
+          }
+        });
+
+        document.getElementById('ck-txhash').value = '';
+        showCkAlert(
+          l === 'fa'
+            ? '✅ تراکنش تتر با موفقیت ثبت شد! سفارش شما در پنل مدیریت کل قرار گرفت و پس از تأیید تراکنش، حساب Pro شما فعال می‌شود. اکنون می‌توانید از دکمه «ورود به اپلیکیشن» استفاده کنید.'
+            : (l === 'tr'
+              ? '✅ USDT işleminiz kaydedildi! Süper Yönetici onayından sonra Pro hesabınız aktif olacaktır.'
+              : '✅ USDT payment submitted! Your order is now in the SuperAdmin queue and Pro will activate once verified.'),
+          'ok'
+        );
+      } catch (err) {
+        showCkAlert((l === 'fa' ? 'خطا: ' : 'Error: ') + (err.message || ''), 'err');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+      }
+    }
+
+    async function syncLivePricingAndTelemetry(lang) {
+      try {
+        const rows = await sbReq('/rest/v1/app_settings?select=key,value', {});
+        if (Array.isArray(rows)) {
+          rows.forEach(r => {
+            if (r.key === 'usdt_trc20_wallet' && typeof r.value === 'string' && r.value.trim() && r.value.indexOf('YOUR_USDT') === -1) {
+              checkoutState.wallet = r.value.trim();
+            } else if (r.key === 'pro_pricing' && r.value && typeof r.value === 'object') {
+              if (r.value.monthly_usdt) checkoutState.monthlyUsdt = Number(r.value.monthly_usdt);
+              if (r.value.yearly_usdt) checkoutState.yearlyUsdt = Number(r.value.yearly_usdt);
+            }
+          });
+          updatePricingDOM();
+        }
+      } catch (e) {}
+
+      // Log landing page visit into app_visits
+      try {
+        let vid = localStorage.getItem('coopstock_visitor_id');
+        if (!vid) {
+          vid = 'v_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+          localStorage.setItem('coopstock_visitor_id', vid);
+        }
+        await sbReq('/rest/v1/app_visits', {
+          method: 'POST',
+          headers: { 'Prefer': 'return=minimal' },
+          body: {
+            visitor_id: vid,
+            user_id: checkoutState.session?.user_id || null,
+            user_email: checkoutState.session?.email || '',
+            page_path: '/landing.html',
+            lang: lang || 'fa',
+            platform: navigator.platform || 'Web',
+            is_pwa: Boolean((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone),
+            referrer: (document.referrer || '').slice(0, 240)
+          }
+        });
+      } catch (e) {}
+    }
+
+    (async function initLanding() {
       let manualLang = null, manualTheme = null;
       try {
         manualLang = localStorage.getItem('coopstock_landing_lang_manual');
         manualTheme = localStorage.getItem('coopstock_landing_theme_manual');
       } catch (e) {}
 
-      // تشخیص فوری از منطقه زمانی و ساعت گوشی
       let tz = '';
       try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
       const navL = (navigator.language || '').toLowerCase();
@@ -417,11 +1165,20 @@
       const osDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       const guessTheme = ((hr >= 6 && hr < 19) && !(osDark && (hr < 7 || hr >= 18))) ? 'light' : 'dark';
 
-      setLang(manualLang || guessLang, false);
+      const activeLang = manualLang || guessLang;
+      setLang(activeLang, false);
       setThemeMode(manualTheme || guessTheme, false);
 
-      // پالایش دقیق با IP در پس‌زمینه
-      if (!manualLang || !manualTheme) {
+      try {
+        const sp = new URLSearchParams(window.location.search || '');
+        if (sp.get('buy') === 'pro' || window.location.hash === '#pro') {
+          openUsdtCheckoutModal(sp.get('plan') === 'yearly' ? 'yearly' : 'monthly');
+        }
+      } catch (e) {}
+
+      syncLivePricingAndTelemetry(activeLang);
+
+      if (!manualLang) {
         try {
           const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
           const tmr = ctrl ? setTimeout(() => ctrl.abort(), 2200) : null;
@@ -430,12 +1187,7 @@
           if (res.ok) {
             const d = await res.json();
             const cc = String(d.country_code || '').toUpperCase();
-            if (!manualLang) {
-              setLang(cc === 'IR' ? 'fa' : (cc === 'TR' ? 'tr' : 'en'), false);
-            }
-            if (!manualTheme) {
-              setThemeMode(guessTheme, false);
-            }
+            setLang(cc === 'IR' ? 'fa' : (cc === 'TR' ? 'tr' : 'en'), false);
           }
         } catch (e) {}
       }

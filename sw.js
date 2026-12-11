@@ -1,4 +1,4 @@
-const CACHE_NAME = 'coopstock-pwa-v8.6.8';
+const CACHE_NAME = 'coopstock-pwa-v8.7.0';
 const APP_SHELL = [
   './',
   './index.html',
@@ -78,18 +78,21 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navigation (HTML): Network-First so new versions load immediately, fallback to cache offline
+  // Navigation (HTML): Network-First with separate cache keys for landing.html vs index.html
   if (req.mode === 'navigate') {
+    const navKey = url.pathname.endsWith('landing.html')
+      ? './landing.html'
+      : (url.pathname.endsWith('privacy.html') ? './privacy.html' : './index.html');
     event.respondWith(
       fetch(req, { cache: 'no-cache' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy));
+            caches.open(CACHE_NAME).then((c) => c.put(navKey, copy));
           }
           return res;
         })
-        .catch(() => caches.match('./index.html', { ignoreSearch: true }).then((c) => c || caches.match('./', { ignoreSearch: true })))
+        .catch(() => caches.match(navKey, { ignoreSearch: true }).then((c) => c || caches.match('./index.html', { ignoreSearch: true })))
     );
     return;
   }
