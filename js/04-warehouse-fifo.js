@@ -554,7 +554,7 @@
         return { k, lines, h: Math.max(58, lines.length * 34 + 26) };
       });
       const rowsTotalH = wrappedRows.reduce((a, b) => a + b.h + 12, 0);
-      const H = 36 + 170 + 24 + Math.max(120, rowsTotalH) + (locUrl ? 72 : 0) + 74;
+      const H = 36 + 170 + 24 + Math.max(120, rowsTotalH) + (locUrl ? 72 : 0) + 118;
 
       const { canvas, ctx } = createHiDPICanvas(W, H, 3);
 
@@ -605,9 +605,13 @@
         ctx.fillText('لینک لوکیشن دقیق در متن همراه این تصویر قرار دارد', W / 2, y + 32);
       }
 
-      ctx.textAlign = 'right';
-      ctx.fillStyle = C.muted; ctx.font = `700 19px ${fontBase}`;
-      ctx.fillText('CoopStock • کارت مشخصات رسمی (نسخه ۸.۸.۰)', W - pad, H - 30);
+      if (typeof drawCoopStockViralQrFooter === 'function') {
+        drawCoopStockViralQrFooter(ctx, W, H, pad, C, fontBase, 'کارت مشخصات رسمی انبار', w.name || '');
+      } else {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = C.muted; ctx.font = `700 19px ${fontBase}`;
+        ctx.fillText('CoopStock • کارت مشخصات رسمی (نسخه ۸.۹.۵)', W - pad, H - 30);
+      }
 
       const dataUrl = canvas.toDataURL('image/png');
       state.shareCard.dataUrl = dataUrl;
@@ -719,7 +723,7 @@
         }
       }
 
-      // بدهی‌های دستی، پاداش و کسر خسارت (نسخه ۸.۸.۰)
+      // بدهی‌های دستی، پاداش و کسر خسارت (نسخه ۸.۹.۵)
       let manualWorker = 0, manualDriver = 0;
       for (const d of scopedMds) {
         if (!d) continue;
@@ -1008,7 +1012,7 @@
 
 
     /* =========================================================================
-       نوار قیمت لحظه‌ای ۳ ارز (دلار، یورو، لیر ترکیه) با کش آفلاین — نسخه ۸.۸.۰
+       نوار قیمت لحظه‌ای ۳ ارز (دلار، یورو، لیر ترکیه) با کش آفلاین — نسخه ۸.۹.۵
        ========================================================================= */
     function isAppOnline() {
       if (window._coopNetVerifiedOnline === true) return true;

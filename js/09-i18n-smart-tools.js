@@ -1,5 +1,5 @@
     /* =========================================================================
-       ۲۰. موتور امکانات بروزرسانی‌شده (۵۴ قابلیت) و آموزش تصویری ۶ فصلی مصور (FA/EN/TR) — نسخه ۸.۸.۰
+       ۲۰. موتور امکانات بروزرسانی‌شده (۵۴ قابلیت) و آموزش تصویری ۶ فصلی مصور (FA/EN/TR) — نسخه ۸.۹.۵
        ========================================================================= */
     let _activeGuideChapter = 0;
 
@@ -617,7 +617,7 @@
 
 
     /* =========================================================================
-       ۱۸. موتور جامع دوزبانه (فارسی / انگلیسی آمریکایی — فاز ۱، نسخه ۸.۸.۰)
+       ۱۸. موتور جامع دوزبانه (فارسی / انگلیسی آمریکایی — فاز ۱، نسخه ۸.۹.۵)
        ========================================================================= */
     const CoopI18n = (() => {
       const EXACT = {
@@ -694,10 +694,10 @@
         'حواله اجاره انبار': 'Warehouse Rent Payout',
         'سرویس‌ها و بارهای کارگران': 'Crew Trips & Loads',
         'گزارش لیست سرویس‌های کارگران': 'Crew Trips List Report',
-        'CoopStock — نسخه ۸.۸.۰': 'CoopStock — v8.8.0',
-        'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۸.۰)': 'CoopStock — Smart Egg Warehouse & Finance (v8.8.0)',
-        'نسخه ۸.۸.۰': 'v8.8.0',
-        '۸.۸.۰': '8.8.0',
+        'CoopStock — نسخه ۸.۹.۵': 'CoopStock — v8.9.5',
+        'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۹.۵)': 'CoopStock — Smart Egg Warehouse & Finance (v8.9.5)',
+        'نسخه ۸.۹.۵': 'v8.9.5',
+        '۸.۹.۵': '8.9.5',
         'تشخیص خودکار (IP / موقعیت)': 'Auto-Detect (IP / Location)',
         '🌐 تشخیص خودکار (IP / موقعیت)': 'Auto-Detect (IP / Location)',
         'تشخیص خودکار کشور، زبان و تم روز/شب': 'Auto-Detect Country, Language & Day/Night Theme',
@@ -763,7 +763,7 @@
         'تصویر گزارش انتخابی ذخیره شد': 'Selected report image saved',
         'متن گزارش انتخابی کپی شد': 'Selected report text copied',
         // Brand & Header
-        'CoopStock — نسخه ۸.۸.۰': 'CoopStock — v8.8.0',
+        'CoopStock — نسخه ۸.۹.۵': 'CoopStock — v8.9.5',
         'نمای گرافیکی ظرفیت و سلامت بار': 'Capacity & Freshness Visual Gauges',
         'سطح انیمیشن و جلوه‌های بصری': 'Animation & Visual Motion Level',
         'استاندارد': 'Standard',
@@ -777,11 +777,11 @@
         'تراز حجم انبار': 'Stock Volume Index',
         'شاخص تازگی (FIFO)': 'FIFO Freshness',
         'بدون بار مانده': 'No aged stock',
-        'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۸.۰)': 'CoopStock — Smart Egg Warehouse & Finance (v8.8.0)',
+        'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۹.۵)': 'CoopStock — Smart Egg Warehouse & Finance (v8.9.5)',
         'مدیریت هوشمند انبار تخم‌مرغ، مالی و رانندگان': 'Smart Egg Warehouse, Finance & Driver Management',
         'ساخته‌شده توسط': 'Created by',
-        'نسخه ۸.۸.۰': 'v8.8.0',
-        '۸.۸.۰': '8.8.0',
+        'نسخه ۸.۹.۵': 'v8.9.5',
+        '۸.۹.۵': '8.9.5',
         'آفلاین': 'Offline',
         'امروز: --': 'Today: --',
         'انبار فعال': 'Active Warehouse',
@@ -1545,7 +1545,7 @@
         "خطا در برش تصویر": "Error cropping image",
         "خطا در خواندن CSV": "Error reading CSV",
         "خطا در خواندن تصویر": "Error reading image",
-        "خوش آمدید به CoopStock نسخه ۸.۸.۰": "Welcome to CoopStock v8.8.0",
+        "خوش آمدید به CoopStock نسخه ۸.۹.۵": "Welcome to CoopStock v8.9.5",
         "بکاپ کامل CoopStock": "CoopStock Full Backup",
         "صورت‌حساب کارگران CoopStock": "CoopStock Crew Statement",
         "مستندات بار CoopStock": "CoopStock Load Photos",
@@ -1964,7 +1964,7 @@
         'مثلاً انبارگردانی پایان هفته': 'e.g. Weekend stocktake',
         'مثلاً: کل بار فردا صبح بارگیری می‌شود...': 'e.g. Remaining stock ships tomorrow morning...',
       
-        // --- Simplified UI Copy (v8.8.0) ---
+        // --- Simplified UI Copy (v8.9.5) ---
         'پیمانکار پیش‌فرض انبار': 'Default Contractor',
         'نام کاربری': 'Username',
         'ایمیل حساب کاربری': 'Account Email',
@@ -2806,10 +2806,10 @@
         try {
           walkAndApply(document.body, isLtr());
           document.title = isTr()
-            ? 'CoopStock — Akıllı Yumurta Deposu ve Finans (v8.8.0)'
+            ? 'CoopStock — Akıllı Yumurta Deposu ve Finans (v8.9.5)'
             : (isEn()
-              ? 'CoopStock — Smart Egg Warehouse & Finance (v8.8.0)'
-              : 'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۸.۰)');
+              ? 'CoopStock — Smart Egg Warehouse & Finance (v8.9.5)'
+              : 'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۹.۵)');
         } finally {
           isTranslating = false;
         }
@@ -2835,7 +2835,7 @@
 
     /* =========================================================================
        ۱۹. فاز ۱، ۲ و ۳ جامع: مطالبات خریداران، سطل زباله، دمو، پلاک بین‌المللی،
-           همگام‌سازی ابری Supabase، نقش‌های کاربری، پلن Pro و زبان ترکی (TR) — نسخه ۸.۸.۰
+           همگام‌سازی ابری Supabase، نقش‌های کاربری، پلن Pro و زبان ترکی (TR) — نسخه ۸.۹.۵
        ========================================================================= */
 
     /* --- ۱. سطل زباله هوشمند ۷ روزه (Smart Trash & Restore) --- */
@@ -3153,7 +3153,7 @@
 
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
-      ctx.fillText(`CoopStock v8.8.0 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
+      ctx.fillText(`CoopStock v8.9.5 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
 
       const dataUrl = canvas.toDataURL('image/png');
       state.buyersRep.dataUrl = dataUrl;
@@ -3279,7 +3279,7 @@
       setPh('df-bank-iban', 'IR...', 'IBAN / Routing #', 'TR00 ...');
     }
 
-    /* --- موتور حواله رسمی پرداخت کرایه راننده برای حسابدار (نسخه ۸.۸.۰) --- */
+    /* --- موتور حواله رسمی پرداخت کرایه راننده برای حسابدار (نسخه ۸.۹.۵) --- */
     function openDriverPayoutModal(driverName, recordId = '') {
       const name = String(driverName || '').trim();
       if (!name) return showToast(t('نام راننده مشخص نیست', 'Driver name is missing', 'Şoför adı eksik'));
@@ -3471,7 +3471,7 @@
 
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
-      ctx.fillText(`CoopStock v8.8.0 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
+      ctx.fillText(`CoopStock v8.9.5 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
 
       const dataUrl = canvas.toDataURL('image/png');
       state.driverPayout.dataUrl = dataUrl;
@@ -3756,10 +3756,10 @@
         'حواله اجاره انبار': 'Depo Kira Ödeme Talimatı',
         'سرویس‌ها و بارهای کارگران': 'Ekip Seferleri ve Yükleri',
         'گزارش لیست سرویس‌های کارگران': 'Ekip Sefer Listesi Raporu',
-        'CoopStock — نسخه ۸.۸.۰': 'CoopStock — v8.8.0',
-        'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۸.۰)': 'CoopStock — Akıllı Yumurta Deposu ve Finans (v8.8.0)',
-        'نسخه ۸.۸.۰': 'v8.8.0',
-        '۸.۸.۰': '8.8.0',
+        'CoopStock — نسخه ۸.۹.۵': 'CoopStock — v8.9.5',
+        'CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۹.۵)': 'CoopStock — Akıllı Yumurta Deposu ve Finans (v8.9.5)',
+        'نسخه ۸.۹.۵': 'v8.9.5',
+        '۸.۹.۵': '8.9.5',
         'تشخیص خودکار (IP / موقعیت)': 'Otomatik Algıla (IP / Konum)',
         'خودکار (IP + موقعیت)': 'Otomatik (IP + Konum)',
         'در حال تشخیص موقعیت و ساعت محلی...': 'Yerel konum ve saat algılanıyor...',
@@ -3961,12 +3961,12 @@
         'نرخ ارز': 'Döviz Kuru',
         'وانت': 'Kamyonet',
         'یادداشت': 'Not',
-      "CoopStock — نسخه ۸.۸.۰": "CoopStock — v8.8.0",
-      "CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۸.۰)": "CoopStock — Akıllı Yumurta Deposu ve Finans (v8.8.0)",
+      "CoopStock — نسخه ۸.۹.۵": "CoopStock — v8.9.5",
+      "CoopStock — مدیریت هوشمند انبار تخم‌مرغ (نسخه ۸.۹.۵)": "CoopStock — Akıllı Yumurta Deposu ve Finans (v8.9.5)",
       "مدیریت هوشمند انبار تخم‌مرغ، مالی و رانندگان": "Akıllı Yumurta Deposu, Finans ve Şoför Yönetimi",
       "ساخته‌شده توسط": "Geliştiren:",
-      "نسخه ۸.۸.۰": "v8.8.0",
-      "۸.۸.۰": "8.8.0",
+      "نسخه ۸.۹.۵": "v8.9.5",
+      "۸.۹.۵": "8.9.5",
       "آفلاین": "Çevrimdışı",
       "امروز: --": "Bugün: --",
       "انبار فعال": "Aktif Depo",
@@ -4868,7 +4868,7 @@
       "نرخ‌های ارز ذخیره شد": "Döviz kurları kaydedildi",
       "امضای لمسی روی رسید ثبت شد": "Dokunmatik imza makbuza eklendi",
       "امضای لمسی روی صورت‌حساب ثبت شد": "Dokunmatik imza ekstreye eklendi",
-      "خوش آمدید به CoopStock نسخه ۸.۸.۰": "CoopStock v8.8.0 sürümüne hoş geldiniz",
+      "خوش آمدید به CoopStock نسخه ۸.۹.۵": "CoopStock v8.9.5 sürümüne hoş geldiniz",
       "تفاوت: ۰ کارتن": "Fark: 0 Koli",
       "معادل کل: ۰ کارتن": "Toplam Eşdeğer: 0 Koli",
       "نرخ: ۰٪": "Oran: %0",
@@ -4878,7 +4878,7 @@
       "سال قبل": "Önceki Yıl",
       "سال بعد": "Sonraki Yıl",
     
-        // --- Simplified UI Copy (v8.8.0) ---
+        // --- Simplified UI Copy (v8.9.5) ---
         'پیمانکار پیش‌فرض انبار': 'Varsayılan Taşeron',
         'نام کاربری': 'Kullanıcı Adı',
         'ایمیل حساب کاربری': 'Hesap E-postası',
@@ -5611,7 +5611,7 @@
 
 
     /* =========================================================================
-       ۲۱. موتور جامع نسخه ۸.۸.۰: الگوهای سریع، امانی/پالت، سردخانه، پیش‌بینی موجودی،
+       ۲۱. موتور جامع نسخه ۸.۹.۵: الگوهای سریع، امانی/پالت، سردخانه، پیش‌بینی موجودی،
            ماشین‌حساب داخل فیلد، سلامت حافظه، Auto-Sync، Audit Log و QR آفلاین واقعی
        ========================================================================= */
 
@@ -6577,7 +6577,7 @@
     }
 
     /* =========================================================================
-       موتور تشخیص هوشمند کشور، زبان، واحدها و تم روز/شب (IP + موقعیت گوشی) — نسخه ۸.۸.۰
+       موتور تشخیص هوشمند کشور، زبان، واحدها و تم روز/شب (IP + موقعیت گوشی) — نسخه ۸.۹.۵
        ========================================================================= */
     const CoopGeoSmart = {
       cacheKey: 'coopstock_geo_cache',
@@ -6866,6 +6866,121 @@
       }
     });
 
+
+    /* =========================================================================
+       تور راهنمای تعاملی ۶۰ ثانیه‌ای در حالت دمو (?demo=1)
+       ========================================================================= */
+    let _demoTourTimer = null;
+    let _demoTourStep = 1;
+    let _demoTourLeftSec = 60;
+
+    function closeDemoTour60s(markDismissed = true) {
+      if (_demoTourTimer) { clearInterval(_demoTourTimer); _demoTourTimer = null; }
+      const el = document.getElementById('coop-demo-tour-card');
+      if (el) el.remove();
+      if (markDismissed) {
+        try { sessionStorage.setItem('coopstock_demo_tour_done', '1'); } catch (e) {}
+      }
+    }
+
+    function runDemoTourStepAction(step) {
+      if (step === 1) {
+        if (typeof openFifoModal === 'function') openFifoModal();
+        _demoTourStep = 2;
+        renderDemoTour60sCard();
+      } else if (step === 2) {
+        try { const fm = document.getElementById('fifo-modal'); if (fm) fm.classList.add('hidden'); } catch (e) {}
+        if (typeof goQuickEntry === 'function') goQuickEntry('out');
+        setTimeout(() => {
+          const bEl = document.getElementById('f-buyer');
+          const qEl = document.getElementById('f-qty');
+          if (bEl && !bEl.value) bEl.value = t('پخش نمونه آفتاب', 'Sample Sun Distribution', 'Örnek Güneş Dağıtım');
+          if (qEl && !qEl.value) { qEl.value = toFaDigits('25'); qEl.dispatchEvent(new Event('input', { bubbles: true })); }
+        }, 120);
+        _demoTourStep = 3;
+        renderDemoTour60sCard();
+      } else if (step === 3) {
+        const targetRec = (state.records || []).find(r => r && (r.op === 'out' || r.op === 'in')) || (state.records || [])[0];
+        if (targetRec && typeof openReceiptModal === 'function') {
+          openReceiptModal(targetRec.id);
+        }
+        closeDemoTour60s(true);
+        showToast(t('🎉 تور ۶۰ ثانیه‌ای تکمیل شد! حالا می‌توانید آزادانه تمام بخش‌ها را تست کنید.', '🎉 60s Tour completed! Explore freely.', '🎉 60sn Tur tamamlandı!'));
+      }
+    }
+
+    function renderDemoTour60sCard() {
+      let card = document.getElementById('coop-demo-tour-card');
+      if (!card) {
+        card = document.createElement('div');
+        card.id = 'coop-demo-tour-card';
+        card.className = 'demo-tour-card no-print';
+        document.body.appendChild(card);
+      }
+      const steps = [
+        {
+          n: 1,
+          title: t('مرحله ۱ از ۳: کنترل موجودی و صف FIFO', 'Step 1 of 3: Live Stock & FIFO Queue', 'Adım 1/3: Canlı Stok ve FIFO Sırası'),
+          desc: t('مشاهده موجودی لحظه‌ای انبار و قدیمی‌ترین بارهایی که باید زودتر خارج شوند.', 'Inspect live stock levels and oldest batches prioritized for outbound dispatch.', 'Anlık depo stoğunu ve önce çıkması gereken en eski partileri görün.'),
+          btn: t('📦 مشاهده صف FIFO', '📦 Inspect FIFO Queue', '📦 FIFO Sırasını Gör')
+        },
+        {
+          n: 2,
+          title: t('مرحله ۲ از ۳: ثبت حواله خروج سریع', 'Step 2 of 3: Log Sample Outbound Dispatch', 'Adım 2/3: Hızlı Çıkış İrsaliyesi Kaydı'),
+          desc: t('ثبت حواله خروج بار با کسر خودکار از قدیمی‌ترین پارت FIFO و محاسبه وزن و کرایه.', 'Log an outbound dispatch with automatic FIFO deduction, weight & freight calc.', 'Otomatik FIFO düşümü, ağırlık ve navlun hesabıyla çıkış kaydı oluşturun.'),
+          btn: t('🚚 باز کردن فرم خروج', '🚚 Open Outbound Form', '🚚 Çıkış Formunu Aç')
+        },
+        {
+          n: 3,
+          title: t('مرحله ۳ از ۳: رسید رسمی امضادار + QR', 'Step 3 of 3: Signed Receipt + QR Code', 'Adım 3/3: İmzalı Resmi Makbuz + QR'),
+          desc: t('تولید خروجی Ultra-HD 3x با امضای دیجیتال انباردار و راننده و نشان QR اشتراک‌گذاری.', 'Generate a 3x Ultra-HD delivery receipt with touch signatures & QR verification.', 'Dokunmatik imzalı ve QR kodlu 3x Ultra-HD teslimat makbuzu oluşturun.'),
+          btn: t('🧾 مشاهده رسید امضادار', '🧾 View Signed Receipt', '🧾 İmzalı Makbuzu Gör')
+        }
+      ];
+      const cur = steps[_demoTourStep - 1] || steps[0];
+      const pct = Math.max(0, Math.min(100, Math.round((_demoTourLeftSec / 60) * 100)));
+      card.innerHTML = `
+        <div class="demo-tour-head">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="demo-tour-badge">🎯 ${t('تور ۶۰ ثانیه‌ای دمو', '60s Guided Demo', '60sn Demo Turu')}</span>
+            <span class="mono" style="font-size:0.72rem;color:var(--accent);font-weight:800;">${fmtNum(_demoTourLeftSec)}s</span>
+          </div>
+          <button type="button" class="btn btn-xs btn-secondary" style="padding:2px 8px;min-height:24px;" onclick="closeDemoTour60s(true)">✕</button>
+        </div>
+        <div class="demo-tour-progress"><div class="demo-tour-progress-fill" style="width:${pct}%;"></div></div>
+        <div class="demo-tour-steps">
+          ${steps.map(st => `<span class="demo-step-pill ${st.n === _demoTourStep ? 'active' : (st.n < _demoTourStep ? 'done' : '')}">${fmtNum(st.n)}</span>`).join('')}
+        </div>
+        <div class="demo-tour-title">${cur.title}</div>
+        <div class="demo-tour-desc">${cur.desc}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;">
+          ${_demoTourStep > 1 ? `<button type="button" class="btn btn-xs btn-secondary" onclick="_demoTourStep=${_demoTourStep - 1};renderDemoTour60sCard();">${t('قبلی', 'Back', 'Geri')}</button>` : '<span></span>'}
+          <button type="button" class="btn btn-xs btn-primary" onclick="runDemoTourStepAction(${cur.n})">${cur.btn}</button>
+        </div>
+      `;
+    }
+
+    function startDemoTour60s(forceRestart = false) {
+      if (!forceRestart) {
+        try { if (sessionStorage.getItem('coopstock_demo_tour_done') === '1') return; } catch (e) {}
+      }
+      _demoTourStep = 1;
+      _demoTourLeftSec = 60;
+      renderDemoTour60sCard();
+      if (_demoTourTimer) clearInterval(_demoTourTimer);
+      _demoTourTimer = setInterval(() => {
+        _demoTourLeftSec--;
+        if (_demoTourLeftSec <= 0) {
+          closeDemoTour60s(true);
+          return;
+        }
+        const fill = document.querySelector('#coop-demo-tour-card .demo-tour-progress-fill');
+        const secEl = document.querySelector('#coop-demo-tour-card .demo-tour-head .mono');
+        if (fill) fill.style.width = `${Math.max(0, Math.round((_demoTourLeftSec / 60) * 100))}%`;
+        if (secEl) secEl.textContent = `${fmtNum(_demoTourLeftSec)}s`;
+      }, 1000);
+    }
+
     async function bootApp() {
       let nextStage = 'app';
       try {
@@ -6995,20 +7110,25 @@
         if (isGuestDemo && !hasApprovedCache) {
           state.settings.plan = 'pro';
           nextStage = 'app';
+          if (!Array.isArray(state.records) || state.records.length === 0) {
+            await loadDemoData();
+          }
           if (!document.getElementById('guest-demo-bar')) {
             const bar = document.createElement('div');
             bar.id = 'guest-demo-bar';
             bar.className = 'no-print';
-            bar.style.cssText = 'position:fixed;bottom:74px;left:12px;right:12px;z-index:9200;max-width:680px;margin:0 auto;padding:9px 12px;border-radius:16px;background:rgba(15,23,42,0.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1.5px solid var(--accent);color:#f1f5f9;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;box-shadow:0 12px 32px rgba(0,0,0,0.45);font-size:0.75rem;';
+            bar.style.cssText = 'position:fixed;bottom:74px;left:12px;right:12px;z-index:9200;max-width:740px;margin:0 auto;padding:9px 12px;border-radius:16px;background:rgba(15,23,42,0.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1.5px solid var(--accent);color:#f1f5f9;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;box-shadow:0 12px 32px rgba(0,0,0,0.45);font-size:0.75rem;';
             bar.innerHTML = `
               <span>🚀 <strong>${t('حالت دمو مهمان (Pro)', 'Guest Demo Mode (Pro)', 'Misafir Demo Modu (Pro)')}</strong></span>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-xs btn-secondary" onclick="startDemoTour60s(true)">${t('🎯 راهنمای ۶۰ ثانیه‌ای', '🎯 60s Tour', '🎯 60sn Tur')}</button>
                 <a href="./landing.html" class="btn btn-xs btn-secondary" style="text-decoration:none;">${t('🌐 صفحه معرفی', '🌐 Website', '🌐 Tanıtım')}</a>
                 <a href="./landing.html?buy=pro" class="btn btn-xs btn-in" style="text-decoration:none;">${t('💎 خرید Pro', '💎 Buy Pro', '💎 Pro Satın Al')}</a>
                 <a href="./index.html?app=1" class="btn btn-xs btn-primary" style="text-decoration:none;">${t('🔐 ورود / ثبت‌نام', '🔐 Sign In', '🔐 Giriş Yap')}</a>
               </div>`;
             document.body.appendChild(bar);
           }
+          setTimeout(() => startDemoTour60s(false), 750);
         } else if (cloudCfg.enabled) {
           const hasApprovedCache = Boolean(
             state.cloud.session &&

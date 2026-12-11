@@ -529,6 +529,209 @@
       return paras;
     }
 
+
+    /* =========================================================================
+       موتور تولید QR کد استاندارد ISO/IEC 18004 (نسخه 2-L، ۱۰۰٪ آفلاین) و فوتر وایرال
+       ========================================================================= */
+    const _qrMatrixCache = {};
+    function generateCoopStockQrMatrix(text) {
+      const payload = String(text || 'https://coopstock.xyz');
+      if (_qrMatrixCache[payload]) return _qrMatrixCache[payload];
+      // Encode UTF-8 bytes
+      const bytes = [];
+      for (let i = 0; i < payload.length; i++) {
+        const c = payload.charCodeAt(i);
+        if (c < 0x80) bytes.push(c);
+        else if (c < 0x800) { bytes.push(0xC0 | (c >> 6), 0x80 | (c & 0x3F)); }
+        else { bytes.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 0x3F), 0x80 | (c & 0x3F)); }
+      }
+      // QR Version 2-L (25x25): 34 data codewords, 10 EC codewords
+      const SIZE = 25, DATA_CW = 34, EC_CW = 10;
+      const msgBytes = bytes.slice(0, 32);
+      const bits = [];
+      const pushBits = (val, len) => { for (let b = len - 1; b >= 0; b--) bits.push((val >> b) & 1); };
+      pushBits(0b0100, 4); // Byte mode
+      pushBits(msgBytes.length, 8);
+      for (const b of msgBytes) pushBits(b, 8);
+      pushBits(0, Math.min(4, DATA_CW * 8 - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
+      const dataCw = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let v = 0;
+        for (let b = 0; b < 8; b++) v = (v << 1) | (bits[i + b] || 0);
+        dataCw.push(v);
+      }
+      const padBytes = [0xEC, 0x11];
+      let pIdx = 0;
+      while (dataCw.length < DATA_CW) { dataCw.push(padBytes[pIdx % 2]); pIdx++; }
+
+      // GF(256) Reed-Solomon (primitive poly 0x11D)
+      const gfExp = new Uint8Array(512), gfLog = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        gfExp[i] = x; gfLog[x] = i;
+        x <<= 1; if (x & 0x100) x ^= 0x11D;
+      }
+      for (let i = 255; i < 512; i++) gfExp[i] = gfExp[i - 255];
+      const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : gfExp[gfLog[a] + gfLog[b]];
+      // Generator polynomial for degree 10
+      let gen = [1];
+      for (let i = 0; i < EC_CW; i++) {
+        const next = new Array(gen.length + 1).fill(0);
+        const factor = gfExp[i];
+        for (let j = 0; j < gen.length; j++) {
+          next[j] ^= gen[j];
+          next[j + 1] ^= gfMul(gen[j], factor);
+        }
+        gen = next;
+      }
+      const rem = dataCw.concat(new Array(EC_CW).fill(0));
+      for (let i = 0; i < DATA_CW; i++) {
+        const coef = rem[i];
+        if (coef !== 0) {
+          for (let j = 0; j < gen.length; j++) rem[i + j] ^= gfMul(gen[j], coef);
+        }
+      }
+      const allCw = dataCw.concat(rem.slice(DATA_CW));
+      const allBits = [];
+      for (const cw of allCw) for (let b = 7; b >= 0; b--) allBits.push((cw >> b) & 1);
+
+      const grid = Array.from({ length: SIZE }, () => new Int8Array(SIZE));
+      const isFunc = Array.from({ length: SIZE }, () => new Uint8Array(SIZE));
+      const setMod = (r, c, v) => {
+        if (r >= 0 && r < SIZE && c >= 0 && c < SIZE) { grid[r][c] = v ? 1 : 0; isFunc[r][c] = 1; }
+      };
+      const drawFinder = (r0, c0) => {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const rr = r0 + dr, cc = c0 + dc;
+            if (rr < 0 || rr >= SIZE || cc < 0 || cc >= SIZE) continue;
+            const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+            const onBorder = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+            const inInner = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+            setMod(rr, cc, inOuter && (onBorder || inInner) ? 1 : 0);
+          }
+        }
+      };
+      drawFinder(0, 0);
+      drawFinder(0, SIZE - 7);
+      drawFinder(SIZE - 7, 0);
+      // Alignment pattern at (18, 18) for Version 2
+      for (let dr = -2; dr <= 2; dr++) {
+        for (let dc = -2; dc <= 2; dc++) {
+          const v = (Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0)) ? 1 : 0;
+          setMod(18 + dr, 18 + dc, v);
+        }
+      }
+      // Timing patterns
+      for (let i = 8; i < SIZE - 8; i++) {
+        if (!isFunc[6][i]) setMod(6, i, i % 2 === 0 ? 1 : 0);
+        if (!isFunc[i][6]) setMod(i, 6, i % 2 === 0 ? 1 : 0);
+      }
+      // Dark module + reserve format info
+      setMod(SIZE - 8, 8, 1);
+      for (let i = 0; i < 9; i++) {
+        if (!isFunc[8][i]) isFunc[8][i] = 1;
+        if (!isFunc[i][8]) isFunc[i][8] = 1;
+      }
+      for (let i = 0; i < 8; i++) {
+        if (!isFunc[8][SIZE - 1 - i]) isFunc[8][SIZE - 1 - i] = 1;
+        if (!isFunc[SIZE - 1 - i][8]) isFunc[SIZE - 1 - i][8] = 1;
+      }
+      // Zigzag data placement + Mask 0 ((r + c) % 2 === 0)
+      let bitIdx = 0, dirUp = true;
+      for (let col = SIZE - 1; col > 0; col -= 2) {
+        if (col === 6) col--;
+        for (let step = 0; step < SIZE; step++) {
+          const r = dirUp ? (SIZE - 1 - step) : step;
+          for (let dx = 0; dx < 2; dx++) {
+            const c = col - dx;
+            if (!isFunc[r][c]) {
+              const bit = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+              const mask = ((r + c) % 2 === 0) ? 1 : 0;
+              grid[r][c] = bit ^ mask;
+            }
+          }
+        }
+        dirUp = !dirUp;
+      }
+      // Format info for Level L + Mask 0 = 0x77C4 (15 bits MSB to LSB)
+      const fmt = 0x77C4;
+      for (let i = 0; i < 15; i++) {
+        const b = (fmt >> (14 - i)) & 1;
+        if (i < 6) grid[8][i] = b;
+        else if (i === 6) grid[8][7] = b;
+        else if (i === 7) grid[8][8] = b;
+        else if (i === 8) grid[7][8] = b;
+        else grid[14 - i][8] = b;
+
+        if (i < 8) grid[SIZE - 1 - i][8] = b;
+        else grid[8][SIZE - 15 + i] = b;
+      }
+      _qrMatrixCache[payload] = grid;
+      return grid;
+    }
+
+    function drawCoopStockViralQrFooter(ctx, W, H, pad, C, fontBase, labelText, subText) {
+      const qrBoxSize = 68;
+      const qrPad = 6;
+      const qrX = pad;
+      const qrY = H - qrBoxSize - 16;
+      const lineY = qrY - 10;
+
+      ctx.save();
+      ctx.strokeStyle = C.border || 'rgba(148,163,184,0.28)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(pad, lineY);
+      ctx.lineTo(W - pad, lineY);
+      ctx.stroke();
+
+      // White quiet-zone badge for scannable QR code
+      drawRoundRect(ctx, qrX, qrY, qrBoxSize, qrBoxSize, 10);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = C.accent || '#e5b887';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      const matrix = generateCoopStockQrMatrix('https://coopstock.xyz');
+      const n = matrix.length;
+      const cell = (qrBoxSize - qrPad * 2) / n;
+      ctx.fillStyle = '#090d16';
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (matrix[r][c]) {
+            ctx.fillRect(
+              qrX + qrPad + c * cell,
+              qrY + qrPad + r * cell,
+              Math.ceil(cell * 100) / 100,
+              Math.ceil(cell * 100) / 100
+            );
+          }
+        }
+      }
+
+      const verStr = typeof APP_VERSION !== 'undefined' ? APP_VERSION : '8.9.5';
+      const rightX = W - pad;
+      ctx.textAlign = 'right';
+      ctx.fillStyle = C.text || '#f1f5f9';
+      ctx.font = `800 18px ${fontBase}`;
+      ctx.fillText(`CoopStock v${verStr}  •  ${labelText || 'گزارش هوشمند انبارداری'}`, rightX, qrY + 26);
+
+      ctx.fillStyle = C.accent || '#e5b887';
+      ctx.font = `700 15px ${fontBase}`;
+      const rightSub = subText ? `${subText}  •  coopstock.xyz` : 'مدیریت هوشمند انبار و پخش تخم‌مرغ  •  coopstock.xyz';
+      ctx.fillText(rightSub, rightX, qrY + 52);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = C.muted || '#94a3b8';
+      ctx.font = `700 13px Inter, ${fontBase}`;
+      ctx.fillText('Scan QR', qrX + qrBoxSize + 12, qrY + 30);
+      ctx.fillText('coopstock.xyz', qrX + qrBoxSize + 12, qrY + 50);
+      ctx.restore();
+    }
+
     async function renderEodCanvas(d, dateFa, timeFa, note, selDateEn, seq) {
       const cs = getComputedStyle(document.documentElement);
       const C = {
@@ -947,23 +1150,8 @@
         });
       }
 
-      // ۷. فوتر رسمی و مینیمال
-      ctx.strokeStyle = C.border;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(pad, H - 58);
-      ctx.lineTo(W - pad, H - 58);
-      ctx.stroke();
-
-      ctx.textAlign = 'right';
-      ctx.fillStyle = C.muted;
-      ctx.font = `700 20px ${fontBase}`;
-      ctx.fillText('CoopStock  •  گزارش هوشمند انبارداری (نسخه ۸.۸.۰)', W - pad, H - 30);
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = C.muted;
-      ctx.font = `600 19px ${fontBase}`;
-      ctx.fillText(`تاریخ گزارش عملیات: ${dateFa}`, pad, H - 30);
+      // ۷. فوتر رسمی و وایرال همراه با QR کد
+      drawCoopStockViralQrFooter(ctx, W, H, pad, C, fontBase, 'گزارش هوشمند پایان روز انبار', `تاریخ گزارش عملیات: ${dateFa}`);
 
       const dataUrl = canvas.toDataURL('image/png');
       state.eod.dataUrl = dataUrl;
@@ -1577,6 +1765,24 @@
       const box = document.getElementById('dash-smart-alerts');
       if (!box) return;
       const alerts = [];
+      const fifoData = (typeof calcFIFO === 'function') ? calcFIFO() : { activeLots: [], oldest: null };
+      const fifoRedMax = Number(state.settings.fifoRedDays) || 7;
+      const agedLots = (fifoData.activeLots || []).filter(l => (Number(l.ageDays) || 0) >= fifoRedMax);
+      if (agedLots.length > 0) {
+        const agedCartons = agedLots.reduce((acc, l) => acc + (Number(l.rem) || 0), 0);
+        const maxAge = Math.max(...agedLots.map(l => Number(l.ageDays) || 0));
+        const unitCtnFifo = t('کارتن', 'cartons', 'koli');
+        alerts.push({
+          cls: '',
+          msg: t(
+            `هشدار ماندگاری بار (ریسک افت کیفیت FIFO): ${fmtNum(agedLots.length)} پارت (${fmtQty(agedCartons)} ${unitCtnFifo}) بیش از ${fmtNum(fifoRedMax)} روز در انبار مانده‌اند (قدیمی‌ترین: ${fmtNum(maxAge)} روزه)!`,
+            `FIFO Aging Alert (Quality Risk): ${fmtNum(agedLots.length)} batch(es) (${fmtQty(agedCartons)} ${unitCtnFifo}) exceeded ${fmtNum(fifoRedMax)} days in stock (oldest: ${fmtNum(maxAge)}d)!`,
+            `FIFO Bekleme Uyarısı (Kalite Riski): ${fmtNum(agedLots.length)} parti (${fmtQty(agedCartons)} ${unitCtnFifo}) ${fmtNum(fifoRedMax)} günü aştı (en eski: ${fmtNum(maxAge)} gün)!`
+          ),
+          act: "openFifoModal()",
+          actTxt: t('بررسی صف FIFO', 'Inspect FIFO Queue', 'FIFO Sırasını Gör')
+        });
+      }
       const lowTh = Number(state.settings.lowStockThreshold) || 0;
       const debtTh = Number(state.settings.maxDebtThreshold) || 0;
       const unitCtn = t('کارتن', 'cartons', 'koli');
@@ -2202,9 +2408,7 @@
         y += photoBlockH + 18;
       }
 
-      ctx.textAlign = 'right';
-      ctx.fillStyle = C.muted; ctx.font = `700 17px ${fontBase}`;
-      ctx.fillText('CoopStock • رسید رسمی دیجیتال امضادار (نسخه ۸.۸.۰)', W - pad, H - 22);
+      drawCoopStockViralQrFooter(ctx, W, H, pad, C, fontBase, 'رسید رسمی دیجیتال امضادار', toFaDigits(r.date || ''));
 
       const dataUrl = canvas.toDataURL('image/png');
       state.receiptCard.dataUrl = dataUrl;
@@ -2504,7 +2708,7 @@
     }
 
     // =========================================================================
-    // مدیریت اجاره، رهن/پول پیش و هزینه‌های ثابت انبار (نسخه ۸.۸.۰)
+    // مدیریت اجاره، رهن/پول پیش و هزینه‌های ثابت انبار (نسخه ۸.۹.۵)
     // =========================================================================
     const FIXED_COST_CATS = ['اجاره ماهانه', 'برق سردخانه', 'نگهبانی', 'آب/گاز/شارژ', 'تعمیرات', 'سایر'];
     const _fcModal = { warehouseId: '', category: 'اجاره ماهانه', method: 'کارت‌به‌کارت', photo: '' };
@@ -2754,7 +2958,7 @@
         inC: cs.getPropertyValue('--in').trim() || '#34d399'
       };
       const fontBase = isLtr() ? 'Inter, system-ui, sans-serif' : 'Vazirmatn, Tahoma, sans-serif';
-      const W = 900, H = 560, pad = 38;
+      const W = 900, H = 610, pad = 38;
       const { canvas, ctx } = createHiDPICanvas(W, H, 3);
       ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = C.inC; ctx.fillRect(0, 0, W, 8);
@@ -2786,8 +2990,7 @@
       if (ls.iban) { ctx.fillText(`IBAN: ${ls.iban}`, x, y); y += 38; }
       if (note) { ctx.fillStyle = C.muted; ctx.fillText(note, x, y); }
 
-      ctx.textAlign = 'center'; ctx.fillStyle = C.muted; ctx.font = `700 16px ${fontBase}`;
-      ctx.fillText(`CoopStock v${APP_VERSION}  •  ${todayTxt}`, W / 2, H - 54);
+      drawCoopStockViralQrFooter(ctx, W, H - 24, pad + 20, C, fontBase, t('حواله پرداخت اجاره انبار', 'Warehouse Rent Payout Slip', 'Depo Kira Ödeme Emri'), todayTxt);
 
       _rpoState.dataUrl = canvas.toDataURL('image/png');
       _rpoState.filename = buildExportFileName('Rent-Payout', 'png');
@@ -2823,7 +3026,7 @@
     }
 
     // =========================================================================
-    // گزارش دوره‌ای اختصاصی خریدار و مرغداری (روز، ساعت، ماشین، وزن، ورود/خروج + PNG + PDF + CSV — نسخه ۸.۸.۰)
+    // گزارش دوره‌ای اختصاصی خریدار و مرغداری (روز، ساعت، ماشین، وزن، ورود/خروج + PNG + PDF + CSV — نسخه ۸.۹.۵)
     // =========================================================================
     const _eprState = { kind: 'buyer', name: '', period: 'week', dataUrl: '', blob: null, filename: 'party-report.png', renderSeq: 0, lastData: null };
 
@@ -3135,8 +3338,7 @@
         ctx.fillText(`+ ${fmtNum(d.recs.length - 28)} سرویس دیگر (برای لیست کامل از PDF یا CSV استفاده کنید)`, W / 2, y + 26);
       }
 
-      ctx.textAlign = 'center'; ctx.fillStyle = C.muted; ctx.font = `700 16px ${fontBase}`;
-      ctx.fillText(`CoopStock v8.8.0  •  ${periodLbl}`, W / 2, H - 26);
+      drawCoopStockViralQrFooter(ctx, W, H, pad, C, fontBase, t('صورت‌حساب دوره‌ای', 'Period Statement', 'Dönem Ekstresi'), periodLbl);
 
       _eprState.dataUrl = canvas.toDataURL('image/png');
       _eprState.filename = buildExportFileName('Statement', 'png');
@@ -3488,7 +3690,7 @@
       const fontBase = 'Vazirmatn, Tahoma, sans-serif';
       const W = 1000, pad = 44, innerW = W - pad * 2;
       const avImg = await loadCanvasImage(bp.logo || '');
-      const H = 36 + 150 + 24 + rows.length * 70 + 66;
+      const H = 36 + 150 + 24 + rows.length * 70 + 114;
       const { canvas, ctx } = createHiDPICanvas(W, H, 3);
       ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = C.accent; ctx.fillRect(0, 0, W, 8);
@@ -3517,9 +3719,7 @@
         ctx.fillText(String(v).slice(0, 56), W - pad - 245, y + 29);
         y += 70;
       });
-      ctx.textAlign = 'right';
-      ctx.fillStyle = C.muted; ctx.font = `700 18px ${fontBase}`;
-      ctx.fillText('CoopStock • صورت‌حساب رسمی (نسخه ۸.۸.۰)', W - pad, H - 26);
+      drawCoopStockViralQrFooter(ctx, W, H, pad, C, fontBase, 'صورت‌حساب رسمی طرف حساب', partyName);
 
       const dataUrl = canvas.toDataURL('image/png');
       state.shareCard.dataUrl = dataUrl;
@@ -3666,5 +3866,5 @@
       try { input.value = ''; } catch (e) {}
     }
 
-    /* تصویر سازنده در نسخه ۸.۸.۰ به‌صورت ثابت و غیرقابل‌تغییر قفل شده است */
+    /* تصویر سازنده در نسخه ۸.۹.۵ به‌صورت ثابت و غیرقابل‌تغییر قفل شده است */
 

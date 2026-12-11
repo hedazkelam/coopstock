@@ -1030,7 +1030,7 @@
       if (!document.getElementById('worker-report-modal').classList.contains('hidden')) renderWorkerReportModal();
       showToast('واریزی ذخیره شد');
     }
-    // موتور تسویه خودکار علی‌الحساب کارگران به ترتیب قدیمی‌ترین‌ها (FIFO — نسخه ۸.۸.۰)
+    // موتور تسویه خودکار علی‌الحساب کارگران به ترتیب قدیمی‌ترین‌ها (FIFO — نسخه ۸.۹.۵)
     function computeWorkerFifoAllocation(workerId = 'all', whId = state.activeWarehouseId) {
       const activePayIds = new Set((state.payments || []).map(p => p && p.id).filter(Boolean));
       const recs = getScopedRecords(state.records, whId).filter(r =>
@@ -1384,7 +1384,85 @@
       syncEntryDriverCrmBtn();
     }
 
+    function findLastFarmInboundRecord(farmVal) {
+      if (!Array.isArray(state.records)) return null;
+      const trimmed = (farmVal || '').trim();
+      if (trimmed) {
+        const fKey = normalizeFaText(trimmed);
+        return state.records.find(r => r && r.op === 'in' && normalizeFaText(r.farm || '') === fKey) || null;
+      }
+      return state.records.find(r => r && r.op === 'in' && (r.farm || '').trim()) || null;
+    }
+
+    function refreshFarmRepeatHint() {
+      const wrap = document.getElementById('f-farm-repeat-wrap');
+      const btn = document.getElementById('f-farm-repeat-btn');
+      if (!wrap || !btn) return;
+      if (state.form?.op !== 'in') {
+        wrap.classList.add('hidden');
+        return;
+      }
+      const farmVal = (document.getElementById('f-farm')?.value || '').trim();
+      const rec = findLastFarmInboundRecord(farmVal);
+      if (!rec) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      const meta = [rec.qty ? `${fmtQty(rec.qty)} ${t('کارتن', 'ctn', 'koli')}` : '', rec.cargo || ''].filter(Boolean).join(' • ');
+      if (farmVal) {
+        btn.textContent = `⚡ ${t('تکرار آخرین بار این مرغداری', 'Repeat Last Load from This Farm', 'Bu Çiftliğin Son Yükünü Tekrarla')}${meta ? ' (' + meta + ')' : ''}`;
+      } else {
+        btn.textContent = `⚡ ${t('تکرار آخرین بار:', 'Repeat Last Farm:', 'Son Çiftlik:')} ${rec.farm}${meta ? ' (' + meta + ')' : ''}`;
+      }
+      wrap.classList.remove('hidden');
+    }
+
+    function repeatLastFarmLoad() {
+      const farmEl = document.getElementById('f-farm');
+      const farmVal = (farmEl?.value || '').trim();
+      const rec = findLastFarmInboundRecord(farmVal);
+      if (!rec) {
+        return showToast(t('سابقه باری برای این مرغداری یافت نشد', 'No previous load found for this farm', 'Bu çiftlik için önceki kayıt bulunamadı'));
+      }
+      if (farmEl && !farmVal && rec.farm) {
+        farmEl.value = rec.farm;
+      }
+      const qtyEl = document.getElementById('f-qty');
+      if (qtyEl && Number(rec.qty) > 0) {
+        qtyEl.value = toFaDigits(String(rec.qty));
+        qtyEl.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      const wEl = document.getElementById('f-weight');
+      if (wEl && parseNum(rec.weight) > 0) {
+        wEl.value = toFaDigits(String(rec.weight));
+        wEl.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      const cargoEl = document.getElementById('f-cargo');
+      if (cargoEl && rec.cargo) {
+        cargoEl.value = rec.cargo;
+        cargoEl.dispatchEvent(new Event('change', { bubbles: true }));
+        if (typeof syncCustomSelectTrigger === 'function') syncCustomSelectTrigger(cargoEl);
+      }
+      const sellerEl = document.getElementById('f-seller');
+      if (sellerEl && rec.seller) {
+        sellerEl.value = rec.seller;
+      }
+      const priceEl = document.getElementById('f-unit-price');
+      if (priceEl && Number(rec.unitPrice) > 0) {
+        priceEl.value = fmtNum(rec.unitPrice);
+        priceEl.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      if (typeof updateLiveWeightBar === 'function') updateLiveWeightBar('form');
+      refreshFarmRepeatHint();
+      showToast(t(
+        `⚡ اطلاعات آخرین بار «${rec.farm || farmVal}» جایگذاری شد`,
+        `⚡ Loaded last delivery template from "${rec.farm || farmVal}"`,
+        `⚡ "${rec.farm || farmVal}" son yük şablonu dolduruldu`
+      ));
+    }
+
     function autoFillFarmDefaults() {
+      refreshFarmRepeatHint();
       const farmVal = (document.getElementById('f-farm')?.value || '').trim();
       if (!farmVal || !Array.isArray(state.records)) return;
       const fKey = normalizeFaText(farmVal);
@@ -1794,7 +1872,7 @@
     }
 
     /* =========================================================================
-       گزارش تفکیک‌شده رانندگان تسویه‌شده و تسویه‌نشده (PNG Ultra-HD + متن — نسخه ۸.۸.۰)
+       گزارش تفکیک‌شده رانندگان تسویه‌شده و تسویه‌نشده (PNG Ultra-HD + متن — نسخه ۸.۹.۵)
        ========================================================================= */
     function openDriversSettlementReportModal(modeOverride) {
       const cur = modeOverride || (state.driverPayFilter === 'settled' ? 'settled' : (state.driverPayFilter === 'unpaid' ? 'unpaid' : 'unpaid'));
@@ -2034,7 +2112,7 @@
 
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
-      ctx.fillText(`CoopStock v8.8.0 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
+      ctx.fillText(`CoopStock v8.9.5 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
 
       const dataUrl = canvas.toDataURL('image/png');
       state.driversRep.dataUrl = dataUrl;
