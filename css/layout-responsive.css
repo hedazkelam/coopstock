@@ -1409,7 +1409,7 @@
 
 
     /* =========================================================================
-       تراز دو ستون مستقل تاریخچه و آخرین ثبت‌ها در دسکتاپ بدون ایجاد فاصله خالی (نسخه ۸.۷.۰)
+       تراز دو ستون مستقل تاریخچه و آخرین ثبت‌ها در دسکتاپ بدون ایجاد فاصله خالی (نسخه ۸.۷.۱)
        ========================================================================= */
     .rep-pane-stack {
       display: flex;
@@ -1481,7 +1481,7 @@
     }
 
 
-/* ==================== اصلاحات نسخه ۸.۷.۰ ==================== */
+/* ==================== اصلاحات نسخه ۸.۷.۱ ==================== */
 
 /* رفع شیفت کارت‌های تاریخچه و آخرین ثبت‌ها و مهار کامل خط رنگی کناری داخل کادر کارت */
 #dash-recent-list,
@@ -1589,4 +1589,95 @@
 #tab-reports .table-wrap,
 #tab-reports canvas {
   max-width: 100% !important;
+}
+
+
+/* ==================== اصلاحات نسخه ۸.۷.۱ ==================== */
+
+/* ۱. حذف فاصله اضافی زیر هدر شناور در حالت دسکتاپ و هماهنگی دقیق با نوار تک‌ردیفه هدر */
+@media (min-width: 660px) {
+  #app-shell {
+    padding-top: var(--app-top-pad, 68px) !important;
+  }
+  .main-content {
+    padding-top: 0 !important;
+  }
+  .history-fixed-bar {
+    top: var(--sticky-bar-top, 70px) !important;
+  }
+}
+@media (min-width: 860px) {
+  #app-shell {
+    padding-top: var(--app-top-pad, 72px) !important;
+  }
+  .history-fixed-bar {
+    top: var(--sticky-bar-top, 74px) !important;
+  }
+}
+@media (min-width: 1100px) {
+  #app-shell {
+    padding-top: var(--app-top-pad, 76px) !important;
+  }
+  .history-fixed-bar {
+    top: var(--sticky-bar-top, 78px) !important;
+  }
+}
+
+/* ۲. استقلال کامل ارتفاع کارت‌ها در چیدمان دو ستونه دسکتاپ (داشبورد، تاریخچه، ثبت، گزارش‌ها، تنظیمات و سوپرادمین) */
+@media (min-width: 660px) {
+  #history-list,
+  #dash-recent-list,
+  .dash-bento-grid,
+  .dash-fin-row,
+  .entry-desktop-grid,
+  .settings-bento-grid,
+  #drivers-crm-list,
+  #buyers-crm-list,
+  #farms-crm-list,
+  #workers-crm-list {
+    align-items: start !important;
+  }
+
+  #history-list > *,
+  #dash-recent-list > *,
+  .dash-bento-grid > *,
+  .dash-fin-row > *,
+  .entry-desktop-grid > *,
+  .settings-bento-grid > *,
+  #drivers-crm-list > *,
+  #buyers-crm-list > *,
+  #farms-crm-list > *,
+  #workers-crm-list > *,
+  #rep-pane-summary > *,
+  #rep-pane-finance > *,
+  #rep-pane-workers > *,
+  #rep-pane-waste > *,
+  .sa-master-grid > * {
+    align-self: start !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+}
+
+@media (min-width: 980px) {
+  .sa-master-grid {
+    align-items: start !important;
+  }
+  #sa-users-list,
+  #sa-devices-list,
+  #sa-orders-list,
+  #sa-visits-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    align-items: start !important;
+  }
+  #sa-users-list > *,
+  #sa-devices-list > *,
+  #sa-orders-list > *,
+  #sa-visits-list > * {
+    align-self: start !important;
+    height: auto !important;
+    min-width: 0;
+  }
 }
