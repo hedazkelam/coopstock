@@ -1,5 +1,5 @@
     /* =========================================================================
-       ۱۵.۵. سیستم احراز هویت ابری واقعی (Supabase) و پنل مدیریت کاربران (v8.8.0)
+       ۱۵.۵. سیستم احراز هویت ابری واقعی (Supabase) و پنل مدیریت کاربران (v8.9.0)
        ========================================================================= */
     function getCloudCfg() {
       const url = (HARDCODED_CLOUD.sbUrl || state.settings.sbUrl || '').trim().replace(/\/+$/, '');
@@ -357,7 +357,7 @@
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
           }
-          showToast(t('خوش آمدید به CoopStock نسخه ۸.۸.۰', 'Welcome to CoopStock v8.8.0', 'CoopStock v8.8.0 sürümüne hoş geldiniz'));
+          showToast(t('خوش آمدید به CoopStock نسخه ۸.۸.۰', 'Welcome to CoopStock v8.9.0', 'CoopStock v8.9.0 sürümüne hoş geldiniz'));
         } else {
           showAuthGateAlert(t('نام کاربری یا رمز عبور اشتباه است.', 'Invalid username or password.', 'Kullanıcı adı veya şifre hatalı.'), 'err');
         }
@@ -703,7 +703,7 @@
       if (!ta) return;
       if (isCloudAdmin()) {
         ta.value = `-- ============================================================================
--- CoopStock v8.8.0 — Master Cloud Auth, Device License Lock, USDT Pro, Visits & Sync
+-- CoopStock v8.9.0 — Master Cloud Auth, Device License Lock, USDT Pro, Visits & Sync
 -- ============================================================================
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
@@ -793,7 +793,7 @@ CREATE POLICY "Anyone insert app_visits" ON public.app_visits FOR INSERT TO anon
 DROP POLICY IF EXISTS "Admin read app_visits" ON public.app_visits;
 CREATE POLICY "Admin read app_visits" ON public.app_visits FOR SELECT TO authenticated USING (public.is_super_admin());`;
       } else {
-        ta.value = `-- CoopStock v8.8.0 — Personal Cloud Backup & Sync Table
+        ta.value = `-- CoopStock v8.9.0 — Personal Cloud Backup & Sync Table
 CREATE TABLE IF NOT EXISTS public.coopstock_sync (
     owner_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
     payload JSONB NOT NULL DEFAULT '{}'::jsonb,
@@ -953,31 +953,145 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       }
     }
 
+    const USDT_NETWORK_META = {
+      TRC20: {
+        label: 'TRC20 (TRON)',
+        explorerTx: (tx) => `https://tronscan.org/#/transaction/${encodeURIComponent(tx)}`,
+        explorerName: 'Tronscan',
+        regex: /^T[1-9A-HJ-NP-Za-km-z]{33}$/
+      },
+      BEP20: {
+        label: 'BEP20 (BNB Chain)',
+        explorerTx: (tx) => `https://bscscan.com/tx/${encodeURIComponent(tx)}`,
+        explorerName: 'BscScan',
+        regex: /^0x[a-fA-F0-9]{40}$/
+      },
+      TON: {
+        label: 'TON (Open Network)',
+        explorerTx: (tx) => `https://tonviewer.com/transaction/${encodeURIComponent(tx)}`,
+        explorerName: 'Tonviewer',
+        regex: /^(UQ|EQ|kQ|0Q)[A-Za-z0-9_-]{46}$/
+      }
+    };
+
     state.proCheckout = {
       period: 'monthly',
+      network: 'TRC20',
+      wallets: { TRC20: DEFAULT_USDT_TRC20_WALLET, BEP20: '', TON: '' },
       wallet: DEFAULT_USDT_TRC20_WALLET,
       monthlyUsdt: 9,
       yearlyUsdt: 79,
+      coupons: { WELCOME20: { type: 'percent', value: 20, active: true } },
+      appliedCoupon: null,
       orders: []
     };
+
+    function extractCleanTxHash(rawInput) {
+      let s = String(rawInput || '').trim();
+      if (!s) return '';
+      const urlMatch = s.match(/(?:transaction|tx)\/([a-zA-Z0-9_-]{20,100})/i);
+      if (urlMatch && urlMatch[1]) s = urlMatch[1];
+      return s.replace(/[^a-zA-Z0-9_-]/g, '');
+    }
+
+    function getEffectiveUsdtAmount() {
+      const base = state.proCheckout.period === 'yearly'
+        ? Number(state.proCheckout.yearlyUsdt || 79)
+        : Number(state.proCheckout.monthlyUsdt || 9);
+      const cp = state.proCheckout.appliedCoupon;
+      if (!cp || !cp.active) return { base, final: base, discount: 0 };
+      const disc = cp.type === 'percent'
+        ? Math.round((base * Number(cp.value || 0)) / 100 * 100) / 100
+        : Math.min(base - 1, Number(cp.value || 0));
+      const final = Math.max(1, Math.round((base - disc) * 100) / 100);
+      return { base, final, discount: Math.max(0, Math.round((base - final) * 100) / 100) };
+    }
+
+    function updateProCheckoutPriceUI() {
+      const { base, final, discount } = getEffectiveUsdtAmount();
+      const moLbl = document.getElementById('pro-price-mo-lbl');
+      const yrLbl = document.getElementById('pro-price-yr-lbl');
+      const finalLbl = document.getElementById('pro-final-usdt-lbl');
+      if (moLbl) moLbl.textContent = '$' + state.proCheckout.monthlyUsdt;
+      if (yrLbl) yrLbl.textContent = '$' + state.proCheckout.yearlyUsdt;
+      if (finalLbl) {
+        finalLbl.innerHTML = discount > 0
+          ? `<span style="text-decoration:line-through;opacity:0.6;margin-inline-end:6px;">$${base}</span> <strong>$${final} USDT</strong>`
+          : `<strong>$${final} USDT</strong>`;
+      }
+    }
 
     function selectProUsdtPeriod(period) {
       state.proCheckout.period = period === 'yearly' ? 'yearly' : 'monthly';
       document.getElementById('pro-period-monthly')?.classList.toggle('active', state.proCheckout.period === 'monthly');
       document.getElementById('pro-period-yearly')?.classList.toggle('active', state.proCheckout.period === 'yearly');
+      updateProCheckoutPriceUI();
+    }
+
+    function selectProUsdtNetwork(net) {
+      const key = USDT_NETWORK_META[net] ? net : 'TRC20';
+      state.proCheckout.network = key;
+      const w = (state.proCheckout.wallets && state.proCheckout.wallets[key]) || DEFAULT_USDT_TRC20_WALLET;
+      state.proCheckout.wallet = w;
+      const wInp = document.getElementById('pro-usdt-wallet-inp');
+      if (wInp) wInp.value = w;
+      const netBadge = document.getElementById('pro-usdt-net-badge');
+      if (netBadge) netBadge.textContent = USDT_NETWORK_META[key].label;
+      ['TRC20', 'BEP20', 'TON'].forEach(n => {
+        const btn = document.getElementById('pro-net-' + n);
+        if (btn) btn.classList.toggle('active', n === key);
+      });
+    }
+
+    function applyProUsdtCoupon() {
+      const code = (document.getElementById('pro-usdt-coupon-inp')?.value || '').trim().toUpperCase();
+      if (!code) {
+        state.proCheckout.appliedCoupon = null;
+        updateProCheckoutPriceUI();
+        return;
+      }
+      const found = state.proCheckout.coupons && state.proCheckout.coupons[code];
+      if (!found || !found.active) {
+        state.proCheckout.appliedCoupon = null;
+        updateProCheckoutPriceUI();
+        return showToast(t('کد تخفیف معتبر نیست یا منقضی شده است', 'Invalid or expired promo code', 'Geçersiz veya süresi dolmuş promosyon kodu'));
+      }
+      state.proCheckout.appliedCoupon = Object.assign({ code }, found);
+      updateProCheckoutPriceUI();
+      showToast(t(`کد تخفیف ${code} اعمال شد ✅`, `Promo code ${code} applied ✅`, `${code} promosyon kodu uygulandı ✅`));
+    }
+
+    function copyProUsdtAmount() {
+      const { final } = getEffectiveUsdtAmount();
+      try { navigator.clipboard?.writeText(String(final)); } catch (e) {}
+      showToast(t(`مبلغ ${final} USDT کپی شد`, `Amount ${final} USDT copied`, `${final} USDT tutarı kopyalandı`));
+    }
+
+    async function pasteProTxHashFromClipboard() {
+      try {
+        const txt = await navigator.clipboard.readText();
+        const clean = extractCleanTxHash(txt);
+        const inp = document.getElementById('pro-usdt-txhash-inp');
+        if (inp && clean) {
+          inp.value = clean;
+          showToast(t('شناسه تراکنش استخراج و جای‌گذاری شد', 'TX Hash extracted & pasted', 'İşlem Hash çıkarıldı ve yapıştırıldı'));
+        }
+      } catch (e) {
+        showToast(t('دسترسی به کلیپ‌بورد مسدود است؛ دستی Paste کنید', 'Clipboard blocked; please paste manually', 'Pano engellendi; manuel yapıştırın'));
+      }
     }
 
     function copyProUsdtWallet() {
       const inp = document.getElementById('pro-usdt-wallet-inp');
       const val = (inp && inp.value && inp.value.indexOf('YOUR_USDT') === -1 && inp.value.indexOf('در حال') === -1)
         ? inp.value
-        : DEFAULT_USDT_TRC20_WALLET;
+        : (state.proCheckout.wallet || DEFAULT_USDT_TRC20_WALLET);
       if (inp && inp.value !== val) inp.value = val;
       try {
         if (inp) inp.select();
         navigator.clipboard?.writeText(val);
         document.execCommand('copy');
-        showToast(t('آدرس کیف پول USDT TRC20 کپی شد', 'USDT TRC20 wallet address copied', 'USDT TRC20 cüzdan adresi kopyalandı'));
+        showToast(t(`آدرس کیف پول USDT (${state.proCheckout.network}) کپی شد`, `USDT (${state.proCheckout.network}) wallet copied`, `USDT (${state.proCheckout.network}) cüzdanı kopyalandı`));
       } catch (e) {}
     }
 
@@ -986,40 +1100,46 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       const box = document.getElementById('pro-usdt-checkout-box');
       if (!box) return;
       state.proCheckout.wallet = state.proCheckout.wallet || DEFAULT_USDT_TRC20_WALLET;
-      const wInp = document.getElementById('pro-usdt-wallet-inp');
-      if (wInp && (!wInp.value || wInp.value.indexOf('در حال') !== -1 || wInp.value.indexOf('YOUR_USDT') !== -1)) {
-        wInp.value = state.proCheckout.wallet;
-      }
-      if (!cfg.enabled || !state.cloud.session) {
-        box.classList.remove('hidden');
-        return;
-      }
       box.classList.remove('hidden');
-      try {
-        const settingsRows = await sbFetch('/rest/v1/app_settings?select=key,value', {});
-        if (Array.isArray(settingsRows)) {
-          settingsRows.forEach(r => {
-            if (r.key === 'usdt_trc20_wallet' && typeof r.value === 'string' && r.value.trim() && r.value.indexOf('YOUR_USDT') === -1) {
-              state.proCheckout.wallet = r.value.trim();
-            } else if (r.key === 'pro_pricing' && r.value && typeof r.value === 'object') {
-              if (r.value.monthly_usdt) state.proCheckout.monthlyUsdt = Number(r.value.monthly_usdt);
-              if (r.value.yearly_usdt) state.proCheckout.yearlyUsdt = Number(r.value.yearly_usdt);
-            }
-          });
-        }
-      } catch (e) {}
-      if (wInp) wInp.value = state.proCheckout.wallet || DEFAULT_USDT_TRC20_WALLET;
+
+      if (cfg.enabled && state.cloud.session) {
+        try {
+          const settingsRows = await sbFetch('/rest/v1/app_settings?select=key,value', {});
+          if (Array.isArray(settingsRows)) {
+            settingsRows.forEach(r => {
+              if (r.key === 'usdt_trc20_wallet' && typeof r.value === 'string' && r.value.trim()) {
+                state.proCheckout.wallets.TRC20 = r.value.trim();
+                state.proCheckout.wallet = r.value.trim();
+              } else if (r.key === 'usdt_wallets' && r.value && typeof r.value === 'object') {
+                if (r.value.trc20) state.proCheckout.wallets.TRC20 = r.value.trc20.trim();
+                if (r.value.bep20) state.proCheckout.wallets.BEP20 = r.value.bep20.trim();
+                if (r.value.ton) state.proCheckout.wallets.TON = r.value.ton.trim();
+              } else if (r.key === 'pro_pricing' && r.value && typeof r.value === 'object') {
+                if (r.value.monthly_usdt) state.proCheckout.monthlyUsdt = Number(r.value.monthly_usdt);
+                if (r.value.yearly_usdt) state.proCheckout.yearlyUsdt = Number(r.value.yearly_usdt);
+              } else if (r.key === 'usdt_coupons' && r.value && typeof r.value === 'object') {
+                state.proCheckout.coupons = r.value;
+              }
+            });
+          }
+        } catch (e) {}
+      }
+
+      ['BEP20', 'TON'].forEach(net => {
+        const btn = document.getElementById('pro-net-' + net);
+        if (btn) btn.classList.toggle('hidden', !(state.proCheckout.wallets && state.proCheckout.wallets[net]));
+      });
+      selectProUsdtNetwork(state.proCheckout.network || 'TRC20');
+      updateProCheckoutPriceUI();
+
       const admWalletInp = document.getElementById('adm-usdt-wallet-inp');
-      if (admWalletInp && !admWalletInp.value) admWalletInp.value = state.proCheckout.wallet || DEFAULT_USDT_TRC20_WALLET;
+      if (admWalletInp && !admWalletInp.value) admWalletInp.value = state.proCheckout.wallets.TRC20 || DEFAULT_USDT_TRC20_WALLET;
       const admMoInp = document.getElementById('adm-pro-mo-inp');
       const admYrInp = document.getElementById('adm-pro-yr-inp');
       if (admMoInp) admMoInp.value = String(state.proCheckout.monthlyUsdt);
       if (admYrInp) admYrInp.value = String(state.proCheckout.yearlyUsdt);
 
-      const moLbl = document.getElementById('pro-price-mo-lbl');
-      const yrLbl = document.getElementById('pro-price-yr-lbl');
-      if (moLbl) moLbl.textContent = '$' + state.proCheckout.monthlyUsdt;
-      if (yrLbl) yrLbl.textContent = '$' + state.proCheckout.yearlyUsdt;
+      if (!cfg.enabled || !state.cloud.session) return;
 
       try {
         const orders = await sbFetch(`/rest/v1/usdt_orders?user_id=eq.${encodeURIComponent(state.cloud.session.user_id)}&select=*&order=created_at.desc&limit=5`, {});
@@ -1029,14 +1149,19 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       const listEl = document.getElementById('pro-usdt-orders-list');
       if (listEl) {
         listEl.innerHTML = state.proCheckout.orders.map(o => {
-          const stLbl = o.status === 'verified'
-            ? t('تأیید شده ✅', 'Verified ✅', 'Onaylandı ✅')
-            : (o.status === 'rejected'
-              ? t('رد شده ❌', 'Rejected ❌', 'Reddedildi ❌')
-              : t('در انتظار بررسی ⏳', 'Pending Review ⏳', 'İnceleme Bekliyor ⏳'));
-          return `<div style="display:flex;justify-content:space-between;align-items:center;font-size:0.6562rem;padding:4px 7px;border-radius:8px;background:var(--surface-1);border:1px solid var(--border);">
-            <span class="ltr mono">${escapeHtml((o.tx_hash || '').slice(0, 14))}... (${o.amount_usdt} USDT)</span>
-            <strong>${stLbl}</strong>
+          const isOk = o.status === 'verified';
+          const isRej = o.status === 'rejected';
+          const stLbl = isOk
+            ? t('۱.ثبت ✓ ← ۲.تأیید شبکه ✓ ← ۳.فعال 🚀', '1.Sent ✓ → 2.Verified ✓ → 3.Active 🚀', '1.Gönderildi ✓ → 2.Onaylı ✓ → 3.Aktif 🚀')
+            : (isRej
+              ? t('رد شده ❌ (شناسه تراکنش نامعتبر)', 'Rejected ❌ (Invalid TX)', 'Reddedildi ❌ (Geçersiz İşlem)')
+              : t('۱.ثبت ✓ ← ۲.در صف بررسی ⏳ ← ۳.فعال‌سازی', '1.Sent ✓ → 2.Reviewing ⏳ → 3.Activate', '1.Gönderildi ✓ → 2.İnceleniyor ⏳ → 3.Aktif'));
+          const net = escapeHtml(o.network || 'TRC20');
+          return `<div style="display:flex;flex-direction:column;gap:3px;font-size:0.6562rem;padding:6px 8px;border-radius:9px;background:var(--surface-1);border:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="ltr mono">${escapeHtml((o.tx_hash || '').slice(0, 14))}... (${o.amount_usdt} USDT • ${net})</span>
+            </div>
+            <strong style="color:${isOk ? 'var(--in)' : (isRej ? 'var(--out)' : 'var(--waste)')};">${stLbl}</strong>
           </div>`;
         }).join('');
       }
@@ -1045,10 +1170,13 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
     async function submitProUsdtOrder() {
       const cfg = getCloudCfg();
       if (!cfg.enabled || !state.cloud.session) return showToast(t('ابتدا به حساب ابری وارد شوید', 'Please sign in to your cloud account first', 'Önce bulut hesabınıza giriş yapın'));
-      const txHash = (document.getElementById('pro-usdt-txhash-inp')?.value || '').trim();
-      if (txHash.length < 10) return showToast(t('لطفاً شناسه تراکنش (TX Hash) معتبر وارد کنید', 'Please enter a valid Transaction Hash (TX Hash)', 'Lütfen geçerli bir İşlem Hash (TX Hash) girin'));
-      const wallet = state.proCheckout.wallet || DEFAULT_USDT_TRC20_WALLET;
-      const amount = state.proCheckout.period === 'yearly' ? state.proCheckout.yearlyUsdt : state.proCheckout.monthlyUsdt;
+      const rawTx = document.getElementById('pro-usdt-txhash-inp')?.value || '';
+      const txHash = extractCleanTxHash(rawTx);
+      if (txHash.length < 16) return showToast(t('لطفاً شناسه تراکنش (TX Hash) معتبر وارد کنید', 'Please enter a valid Transaction Hash (TX Hash)', 'Lütfen geçerli bir İşlem Hash (TX Hash) girin'));
+      const net = state.proCheckout.network || 'TRC20';
+      const wallet = (state.proCheckout.wallets && state.proCheckout.wallets[net]) || state.proCheckout.wallet || DEFAULT_USDT_TRC20_WALLET;
+      const { final, discount } = getEffectiveUsdtAmount();
+      const couponCode = state.proCheckout.appliedCoupon?.code || '';
       const btn = document.getElementById('pro-usdt-submit-btn');
       try {
         if (btn) { btn.disabled = true; btn.textContent = t('در حال ثبت تراکنش...', 'Submitting transaction...', 'İşlem gönderiliyor...'); }
@@ -1057,15 +1185,20 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
           headers: { 'Prefer': 'return=minimal' },
           body: {
             user_id: state.cloud.session.user_id,
+            user_email: state.cloud.session.email || '',
+            plan_type: state.proCheckout.period,
             plan_period: state.proCheckout.period,
-            amount_usdt: amount,
-            network: 'TRC20',
+            amount_usdt: final,
+            network: net,
+            wallet_address: wallet,
             receiver_wallet: wallet,
-            tx_hash: txHash
+            tx_hash: txHash,
+            coupon_code: couponCode,
+            discount_usdt: discount
           }
         });
         document.getElementById('pro-usdt-txhash-inp').value = '';
-        showToast(t('تراکنش ثبت شد! پس از بررسی مدیر کل، پلن Pro فعال می‌شود', 'Transaction submitted! Pro plan will activate once verified by SuperAdmin', 'İşlem gönderildi! Süper Yönetici onayladıktan sonra Pro plan etkinleşecektir'));
+        showToast(t('تراکنش ثبت شد! پس از تأیید مدیر کل، اشتراک Pro شما فعال می‌شود ✅', 'Transaction submitted! Pro activates once verified by SuperAdmin ✅', 'İşlem gönderildi! Süper Yönetici onayladıktan sonra Pro etkinleşir ✅'));
         await loadProUsdtMetadata();
       } catch (err) {
         showToast(t('خطا در ثبت تراکنش: ', 'Error submitting transaction: ', 'İşlem gönderilirken hata: ') + (err.message || ''));
@@ -1170,7 +1303,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
             </div>
             <div style="font-size:0.7188rem;color:var(--text-muted);display:flex;flex-direction:column;gap:3px;">
               <div>${t('پلن:', 'Plan:', 'Plan:')} <strong style="color:var(--text);">${periodLbl}</strong> — ${t('مبلغ:', 'Amount:', 'Tutar:')} <strong class="ltr mono" style="color:var(--accent);">${o.amount_usdt} USDT (TRC20)</strong></div>
-              <div>${t('شناسه تراکنش:', 'TX Hash:', 'İşlem Hash:')} <a href="https://tronscan.org/#/transaction/${encodeURIComponent(tx)}" target="_blank" rel="noopener noreferrer" class="ltr mono" style="color:var(--accent);text-decoration:underline;word-break:break-all;">${escapeHtml(tx)}</a></div>
+              <div>${t('شناسه تراکنش:', 'TX Hash:', 'İşlem Hash:')} <a href="${(USDT_NETWORK_META[o.network || 'TRC20'] || USDT_NETWORK_META.TRC20).explorerTx(tx)}" target="_blank" rel="noopener noreferrer" class="ltr mono" style="color:var(--accent);text-decoration:underline;word-break:break-all;">${escapeHtml(tx)}</a></div>
               <div>${t('زمان ثبت:', 'Submitted:', 'Gönderim:')} <span class="ltr mono">${fmtIsoToShamsi(o.created_at)}</span></div>
             </div>
             ${isPending ? `<div class="grid-2" style="border-top:1px solid var(--border);padding-top:7px;">
@@ -1344,7 +1477,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
     }
 
     /* =========================================================================
-       ۱۵.۸. مرکز فرماندهی، داشبورد آماری و ردیاب هوشمند بازدیدهای سوپرادمین (v8.8.0)
+       ۱۵.۸. مرکز فرماندهی، داشبورد آماری و ردیاب هوشمند بازدیدهای سوپرادمین (v8.9.0)
        ========================================================================= */
     state.cloud.visits = state.cloud.visits || [];
     state.cloud.visitsTableMissing = false;
@@ -1933,7 +2066,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
             </div>
             <div style="font-size:0.7188rem;color:var(--text-muted);display:flex;flex-direction:column;gap:3px;">
               <div>${t('پلن:', 'Plan:', 'Plan:')} <strong style="color:var(--text);">${periodLbl}</strong> — ${t('مبلغ:', 'Amount:', 'Tutar:')} <strong class="ltr mono" style="color:var(--accent);">${o.amount_usdt} USDT (TRC20)</strong></div>
-              <div>${t('هش تراکنش:', 'TX Hash:', 'İşlem Hash:')} <a href="https://tronscan.org/#/transaction/${encodeURIComponent(tx)}" target="_blank" rel="noopener noreferrer" class="ltr mono" style="color:var(--accent);text-decoration:underline;word-break:break-all;">${escapeHtml(tx)}</a></div>
+              <div>${t('هش تراکنش:', 'TX Hash:', 'İşlem Hash:')} <a href="${(USDT_NETWORK_META[o.network || 'TRC20'] || USDT_NETWORK_META.TRC20).explorerTx(tx)}" target="_blank" rel="noopener noreferrer" class="ltr mono" style="color:var(--accent);text-decoration:underline;word-break:break-all;">${escapeHtml(tx)}</a></div>
               <div>${t('زمان ثبت:', 'Submitted:', 'Gönderim:')} <span class="ltr mono">${fmtIsoToShamsi(o.created_at)}</span></div>
             </div>
             ${isPending ? `<div class="grid-2" style="border-top:1px solid var(--border);padding-top:7px;">
