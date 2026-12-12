@@ -162,10 +162,18 @@ coopstock-v8.10.10/
 <a name="-support-independent-development"></a>
 ## 💎 Support Independent Development (100% Bootstrapped & Ad-Free)
 
+<div align="center">
+  <img src="./usdt-trc20-qr.svg" alt="USDT TRC-20 TRON Donation QR Code — TPoH5von9EieKngbvifrU53N8HsrVAaYBG" width="240" />
+  <p>
+    <strong>Tether (<code>USDT</code> — <code>TRC-20</code> / TRON Network)</strong><br/>
+    <code>TPoH5von9EieKngbvifrU53N8HsrVAaYBG</code>
+  </p>
+</div>
+
 > **🇺🇸 English — Fuel Independent Innovation:**
 > **CoopStock** is **100% independently architected and bootstrapped** by **Saeed Malekzadeh**—with **zero venture capital, zero corporate sponsors, and zero intrusive ads**—so that warehouse operators, poultry farmers, and agricultural cooperatives worldwide can access a fast, reliable, offline-first financial & inventory system for free.
 >
-> If CoopStock has saved you time, prevented inventory shrinkage, or brought precision to your daily operations, please consider supporting our server infrastructure and future feature roadmap with a voluntary contribution:
+> If CoopStock has saved you time, prevented inventory shrinkage, or brought precision to your daily operations, scan the QR code above or copy the TRON address below to support our server infrastructure and future feature roadmap:
 >
 > * **Tether (`USDT` — `TRC-20` / TRON Network):**
 >   ```text
@@ -178,7 +186,7 @@ coopstock-v8.10.10/
 > **🇮🇷 فارسی — حمایت از توسعه مستقل CoopStock (بدون سرمایه‌گذار و بدون تبلیغ):**
 > پروژه **CoopStock** به‌صورت **کاملاً مستقل (Bootstrapped)** و بدون وابستگی به هیچ شرکت یا سرمایه‌گذار تجاری، توسط **سعید ملک‌زاده (Saeed Malekzadeh)** طراحی و توسعه داده شده است تا تمام انبارداران، مرغداران و فعالان صنعت پخش در ایران و جهان به یک ابزار مالی و انبارداری حرفه‌ای، سریع و ۱۰۰٪ آفلاین دسترسی رایگان و بدون تبلیغ داشته باشند.
 >
-> اگر این نرم‌افزار باعث نظم، سرعت یا جلوگیری از خطا و ضرر در کسب‌وکار شما شده است، می‌توانید با **حمایت مالی داوطلبانه** در تأمین هزینه‌های زیرساخت و ساخت قابلیت‌های بعدی سهیم شوید:
+> اگر این نرم‌افزار باعث نظم، سرعت یا جلوگیری از خطا و ضرر در کسب‌وکار شما شده است، می‌توانید با اسکن QR کد بالا یا کپی کردن آدرس تتر، در تأمین هزینه‌های زیرساخت و ساخت قابلیت‌های بعدی سهیم شوید:
 >
 > * **آدرس تتر (`USDT` — شبکه ترون `TRC-20`):**
 >   ```text
@@ -191,7 +199,7 @@ coopstock-v8.10.10/
 > **🇹🇷 Türkçe — Bağımsız Geliştirmeyi Destekleyin (%100 Bağımsız ve Reklamsız):**
 > **CoopStock**, dünyadaki tüm depo yöneticilerinin, kanatlı üreticilerinin ve kooperatiflerin hızlı, güvenilir ve %100 çevrimdışı bir ERP sistemine ücretsiz erişebilmesi için **Saeed Malekzadeh** tarafından **hiçbir kurumsal sponsor veya reklam olmadan, tamamen bağımsız olarak** geliştirilmiştir.
 >
-> CoopStock iş süreçlerinize hız ve düzen kattıysa, sunucu maliyetlerimize ve yeni özellik geliştirmelerimize gönüllü katkıda bulunabilirsiniz:
+> CoopStock iş süreçlerinize hız ve düzen kattıysa, yukarıdaki QR kodu okutarak veya aşağıdaki TRON adresini kopyalayarak sunucu maliyetlerimize ve yeni özellik geliştirmelerimize gönüllü katkıda bulunabilirsiniz:
 >
 > * **Tether (`USDT` — `TRC-20` / TRON Ağı):**
 >   ```text
@@ -204,7 +212,7 @@ coopstock-v8.10.10/
 > **🇸🇦 العربية — ادعم التطوير المستقل (مستقل 100% وبدون إعلانات):**
 > تم تصميم وتطوير مشروع **CoopStock** بشكل **مستقل تماماً** دون أي رعاة تجاريين أو إعلانات مزعجة بواسطة **سعيد ملك زاده (Saeed Malekzadeh)**، لتمكين أصحاب المستودعات ومزارع الدواجن والجمعيات التعاونية من استخدام نظام مالي ومخزني احترافي وسريع يعمل بدون إنترنت مجاناً.
 >
-> إذا ساعدك هذا النظام في تنظيم عملك أو تقليل الهدر وزيادة الكفاءة، يمكنك المساهمة في تغطية تكاليف الخوادم وتطوير الميزات القادمة عبر تبرع طوعي:
+> إذا ساعدك هذا النظام في تنظيم عملك أو تقليل الهدر وزيادة الكفاءة، يمكنك مسح رمز QR أعلاه أو نسخ عنوان المحفظة أدناه للمساهمة في تغطية تكاليف الخوادم وتطوير الميزات القادمة:
 >
 > * **عنوان تيثر (`USDT` — شبكة ترون `TRC-20`):**
 >   ```text
