@@ -1,1 +1,0 @@
-<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/></head><body><a href="https://share.gemini.google/SLxLee5LfMe2">https://share.gemini.google/SLxLee5LfMe2</a></body></html>
