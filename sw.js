@@ -1,10 +1,12 @@
-const CACHE_NAME = 'coopstock-pwa-v8.9.5';
+const CACHE_NAME = 'coopstock-pwa-v8.10.9';
 const APP_SHELL = [
   './',
   './index.html',
   './landing.html',
   './privacy.html',
   './manifest.json',
+  './robots.txt',
+  './sitemap.xml',
   './css/themes.css',
   './css/base.css',
   './css/layout-responsive.css',
@@ -99,7 +101,7 @@ self.addEventListener('fetch', (event) => {
 
   // Same-origin JS/CSS/JSON/HTML: Network-First to prevent mixed-version script errors (e.g. renderSettings)
   if (url.origin === self.location.origin) {
-    const isCodeOrDoc = /\.(html|js|css|json)(\?.*)?$/i.test(url.pathname) || url.pathname.endsWith('/');
+    const isCodeOrDoc = /\.(html|js|css|json|xml|txt)(\?.*)?$/i.test(url.pathname) || url.pathname.endsWith('/');
     if (isCodeOrDoc) {
       event.respondWith(
         fetch(req, { cache: 'no-cache' })
