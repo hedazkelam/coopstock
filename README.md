@@ -1,166 +1,173 @@
 <div align="center">
 
-  <img src="./logo.svg" alt="CoopStock Logo - Smart Warehouse, Cooperative & Supply Chain Management PWA" width="120" height="120" />
+  <a href="https://coopstock.xyz/landing.html">
+    <img src="./logo.svg" alt="CoopStock Logo — Smart Egg & Poultry Inventory, FIFO Warehouse & Cooperative ERP PWA" width="128" height="128" />
+  </a>
 
-  <h1>CoopStock (کوپ‌استاک | كوب ستوك)</h1>
-  
+  <h1>CoopStock (کوپ‌استاک) — v8.10.10</h1>
+
   <p>
-    <strong>Next-Gen Offline-First ERP, Smart Warehouse (FIFO), Cooperative & Workforce Management PWA</strong><br/>
-    <em>سامانه هوشمند و آفلاین مدیریت انبار، تعاونی‌ها، باسکول، بارنامه و پیمانکاری (نسخه ۸.۱۰.۱۰)</em><br/>
-    <em>نظام إدارة المستودعات الذكي (FIFO) والتعاونيات وسلاسل الإمداد والقوى العاملة بدون إنترنت</em><br/>
-    <em>Yeni Nesil Çevrimdışı Öncelikli Akıllı Depo (FIFO), Kooperatif, Kantar ve İşgücü Yönetim Sistemi</em>
+    <strong>Offline-First Smart Warehouse (FIFO), Egg & Poultry Inventory, Dispatch, Workforce & Cooperative ERP PWA</strong><br/>
+    <em>نرم‌افزار جامع و کاملاً آفلاین مدیریت انبار هوشمند (FIFO)، پخش تخم‌مرغ و طیور، باسکول، بارنامه و پیمانکاری</em><br/>
+    <em>Çevrimdışı Öncelikli Akıllı Depo (FIFO), Yumurta ve Kanatlı Envanter, Sevkiyat, İşgücü ve Kooperatif ERP Sistemi</em>
   </p>
 
-  <!-- Badges -->
+  <!-- Primary Action & Conversion Links -->
   <p>
-    <img src="https://img.shields.io/badge/Version-v8.10.10-2563eb?style=for-the-badge&logo=semanticrelease&logoColor=white" alt="Version 8.10.10" />
-    <img src="https://img.shields.io/badge/Architecture-Offline--First_PWA-10b981?style=for-the-badge&logo=pwa&logoColor=white" alt="PWA Ready" />
-    <img src="https://img.shields.io/badge/Languages-FA_%7C_EN_%7C_AR_%7C_TR-f59e0b?style=for-the-badge&logo=googletranslate&logoColor=white" alt="4-Language Support" />
-    <img src="https://img.shields.io/badge/Zero_Dependencies-Vanilla_JS_&_IndexedDB-8b5cf6?style=for-the-badge&logo=javascript&logoColor=white" alt="Zero Dependencies" />
+    <a href="https://coopstock.xyz/?demo=1"><strong>🚀 Launch 60-Second Interactive Demo (No Sign-Up)</strong></a> •
+    <a href="https://coopstock.xyz/landing.html"><strong>🌐 Product Landing Page</strong></a> •
+    <a href="https://coopstock.xyz/"><strong>📲 Open Live App</strong></a> •
+    <a href="https://coopstock.xyz/privacy.html"><strong>🔒 Privacy Policy</strong></a>
   </p>
 
+  <!-- Technical & SEO Badges -->
   <p>
-    <a href="#-english-documentation">🇺🇸 English</a> •
-    <a href="#-مستندات-فارسی">🇮🇷 فارسی</a> •
-    <a href="#-التوثيق-العربي">🇸🇦 العربية</a> •
-    <a href="#-türkçe-dokümantasyon">🇹🇷 Türkçe</a> •
-    <a href="#-modular-architecture-v81010">🏗️ Architecture</a>
+    <img src="https://img.shields.io/badge/Release-v8.10.10-2563eb?style=for-the-badge&logo=semanticrelease&logoColor=white" alt="CoopStock Release v8.10.10" />
+    <img src="https://img.shields.io/badge/Architecture-Offline--First_PWA-10b981?style=for-the-badge&logo=pwa&logoColor=white" alt="Offline-First PWA" />
+    <img src="https://img.shields.io/badge/Languages-English_%7C_فارسی_%7C_Türkçe-f59e0b?style=for-the-badge&logo=googletranslate&logoColor=white" alt="Trilingual Support: English, Persian, Turkish" />
+    <img src="https://img.shields.io/badge/Build-Zero--Build_31_Files-8b5cf6?style=for-the-badge&logo=javascript&logoColor=white" alt="Zero-Build 31-File Modular Architecture" />
+    <img src="https://img.shields.io/badge/Author-Saeed_Malekzadeh-0f172a?style=for-the-badge&logo=github&logoColor=white" alt="Created by Saeed Malekzadeh" />
+  </p>
+
+  <!-- Quick Language Navigation -->
+  <p>
+    <a href="#-english-overview--features">🇺🇸 English</a> &nbsp;|&nbsp;
+    <a href="#-معرفی-و-امکانات-فارسی">🇮🇷 فارسی</a> &nbsp;|&nbsp;
+    <a href="#-türkçe-tanıtım-ve-özellikler">🇹🇷 Türkçe</a> &nbsp;|&nbsp;
+    <a href="#-architecture--file-structure-v81010">🏗️ Architecture</a> &nbsp;|&nbsp;
+    <a href="#-about-the-creator--official-channels">👨‍💻 Creator & Support</a>
   </p>
 
 </div>
 
 ---
 
-<a name="-english-documentation"></a>
-## 🇺🇸 English Documentation
+<a name="-english-overview--features"></a>
+## 🇺🇸 English — Overview & Enterprise Capabilities
 
-### 🚀 What is CoopStock?
-**CoopStock (v8.10.10)** is an ultra-fast, zero-dependency, **Offline-First Progressive Web App (PWA)** designed for **Agricultural Cooperatives, Warehouses, Cold Storages, Logistics Hubs, and Agro-Industrial Complexes**. Built with a modular 31-file architecture, CoopStock eliminates internet dependency in remote fields and warehouses while delivering enterprise-grade **FIFO inventory tracking, automated accounting vouchers, driver/freight CRM, contractor & worker payroll, and Ultra-HD QR-verified visual reports**.
+### Why CoopStock?
+**CoopStock (`v8.10.10`)** is a field-tested, **Offline-First Progressive Web App (PWA)** engineered specifically for **egg & poultry farms, cold storages, agricultural cooperatives, wholesale distributors, and multi-warehouse logistics hubs**. Built with a **zero-dependency, 31-file modular architecture**, CoopStock delivers zero-latency performance inside remote farms, basements, and rural warehouses with unstable or zero internet connectivity.
 
-### ✨ Key Features & Capabilities
-* **📦 Smart FIFO Warehouse & Inventory Engine (`04-warehouse-fifo.js`):** Real-time stock valuation, automated First-In-First-Out (FIFO) batch deduction, spoilage/wastage tracking, and multi-warehouse transfers.
-* **🚛 Weighing Scale, Waybill & Driver CRM (`03-entry-media.js`, `05-history-crm.js`):** Instant gross/tare/net weight calculation, media/photo attachment for cargo verification, driver debt/credit ledgers, and instant freight statements.
-* **👷 Workforce, Attendance & Contractor Payroll (`07-workers-module.js`):** Daily shift tracking, piece-rate and hourly wage calculation, transport/service rosters, and automated contractor settlement invoices.
-* **🖨️ Ultra-HD Visual Reports & QR Branding (`06-reports-canvas.js`, `10-multiselect-pwa.js`):** Generate crisp, high-resolution PNG receipts, accountant vouchers, driver ledgers, and multi-select batch summaries embedded with verifiable **CoopStock QR Footers** for instant sharing via WhatsApp/Telegram.
-* **☁️ Hybrid Local-First & Cloud Sync (`01-core-db.js`, `08-cloud-auth-pro.js`):** Lightning-fast local storage powered by IndexedDB with seamless cloud backup, role-based access control, and encrypted JSON snapshots.
-* **🌍 Native Multilingual & RTL/LTR Engine (`09-i18n-smart-tools.js`):** Instant language switching with automatic Jalali (Shamsi) / Gregorian calendar conversion and dynamic RTL/LTR layout adaptation.
+Whether you operate under **US standards (360-egg / 30-dozen cases & USD)**, **Iranian standards (180-egg cartons, Jalali/Shamsi calendar & Toman/Rial)**, or **Turkish standards (Turkish license plates & TRY)**, CoopStock adapts natively to your regional workflow.
 
-### 🔥 What's New in `v8.10.10`?
-1. **Unified `v8.10.10` Core & Cache Shell:** Synchronized Service Worker (`coopstock-pwa-v8.10.10`), `manifest.json`, and all 31 core assets for instant zero-latency offline loading.
-2. **Viral QR Branding Footers Across All Canvases:** Integrated `drawCoopStockViralQrFooter` across Driver Status Reports, Worker Attendance & Transport Rosters, Contractor Invoices, and Multi-Select Accountant Vouchers.
-3. **SEO & Discoverability Ready:** Includes dedicated `landing.html`, `privacy.html`, `robots.txt`, and `sitemap.xml` alongside maskable and monochrome PWA icons.
+### Core Modules & Competitive Advantages
+* **📦 Intelligent FIFO Warehouse & Lot Tracking (`04-warehouse-fifo.js`):** Automated First-In-First-Out (FIFO) dispatch queue, real-time lot valuation, carton/tray/weight conversion, spoilage/breakage logging, and multi-warehouse transfers.
+* **🔗 Smart Outbound-to-Inbound Lot Linking (`03-entry-media.js`, `04-warehouse-fifo.js`):** Link every outgoing dispatch or inter-warehouse transfer directly to its source inbound cargo lot for complete farm-to-buyer traceability and exact lot profitability.
+* **🚛 Weighbridge, Waybill & Driver CRM (`03-entry-media.js`, `05-history-crm.js`):** Instant gross/tare/net weight calculation, camera/photo attachments for cargo verification, driver freight advances, and automated customer/supplier debt-credit ledgers.
+* **👷 Workforce, Transport & Commercial Privacy (`07-workers-module.js`):** Daily shift attendance, piece-rate and hourly payroll, worker transport/service rosters, and contractor billing—**with strict commercial privacy that hides purchase/sale prices and profit margins from worker views**.
+* **🖨️ Signed 3x Ultra-HD Receipts & Viral QR Footers (`06-reports-canvas.js`, `10-multiselect-pwa.js`):** Generate crisp, 3x Ultra-HD PNG invoices, accountant vouchers, driver ledgers, worker attendance sheets, and multi-select batch cards complete with digital signatures and verifiable **CoopStock QR Footers** ready for one-tap sharing on WhatsApp and Telegram.
+* **☁️ Local-First IndexedDB + Optional Cloud Sync & Pro Licensing (`01-core-db.js`, `08-cloud-auth-pro.js`):** Instant offline persistence via IndexedDB, encrypted JSON backup/restore, optional **Supabase cloud synchronization**, and automated Pro/Enterprise licensing via **USDT (Tether) & Voucher Codes**.
+
+### What's New in `v8.10.10`?
+1. **Unified `v8.10.10` Offline Core (`coopstock-pwa-v8.10.10`):** Synchronized Service Worker, `manifest.json`, and all 31 modular files for seamless offline execution and instant PWA updates.
+2. **Universal QR Branding Footers Across All Canvases:** Standardized `drawCoopStockViralQrFooter` across Driver Status Reports, Worker Attendance & Transport Rosters, Contractor Invoices, and Multi-Select Accountant Vouchers.
+3. **Full Search Engine & PWA Optimization:** Shipped with dedicated `landing.html`, `privacy.html`, `robots.txt`, `sitemap.xml` (`hreflang` for `en`, `fa`, `tr`), and maskable/monochrome vector icons.
 
 ---
 
-<a name="-مستندات-فارسی"></a>
-## 🇮🇷 مستندات فارسی
+<a name="-معرفی-و-امکانات-فارسی"></a>
+## 🇮🇷 فارسی — معرفی سامانه و امکانات کلیدی
 
 <div dir="rtl">
 
-### 🚀 کوپ‌استاک (CoopStock) چیست؟
-**کوپ‌استاک (نسخه ۸.۱۰.۱۰)** یک سامانه جامع، فوق‌سریع و **کاملاً آفلاین (Offline-First PWA)** برای مدیریت هوشمند **انبارها، سردخانه‌ها، تعاونی‌های کشاورزی، باسکول، حمل‌ونقل و پیمانکاری نیروی انسانی** است. این نرم‌افزار بدون نیاز به اینترنت پرسرعت (مناسب محیط‌های صنعتی، مزارع و انبارهای خارج از شهر) و بدون هیچ‌گونه وابستگی به کتابخانه‌های سنگین خارجی، تمامی فرآیندهای ورود و خروج کالا، حسابداری انبار (FIFO)، مدیریت رانندگان و تسویه حساب کارگران و پیمانکاران را در یک پلتفرم یکپارچه انجام می‌دهد.
+### چرا کوپ‌استاک (CoopStock)؟
+**کوپ‌استاک (`v8.10.10`)** یک نرم‌افزار جامع، فوق‌سریع و **کاملاً آفلاین (Offline-First PWA)** است که دقیقاً بر اساس نیازهای واقعی **مرغداری‌ها، انبارهای پخش تخم‌مرغ و طیور، سردخانه‌ها، تعاونی‌های کشاورزی و بنکداران** طراحی شده است. این سامانه با معماری ماژولار ۳۱ فایلی و بدون وابستگی به سرورهای سنگین، در محیط‌های بدون آنتن، سوله‌های صنعتی و جاده‌ها با سرعت آنی کار می‌کند.
 
-### ✨ امکانات کلیدی و متمایز کوپ‌استاک
-* **📦 موتور هوشمند انبارداری FIFO (`04-warehouse-fifo.js`):** محاسبه دقیق موجودی لحظه‌ای، خروج خودکار کالا بر اساس اولویت ورود (FIFO)، مدیریت ضایعات، افت بار و کاردکس ریالی و تعدادی کالاها.
-* **🚛 باسکول دیجیتال، بارنامه و CRM رانندگان (`03-entry-media.js`, `05-history-crm.js`):** ثبت وزن پر، خالی و خالص، پیوست تصویر باسکول و بارنامه، مدیریت کرایه حمل، پیش‌کرایه و صورت‌وضعیت لحظه‌ای رانندگان و خریداران.
-* **👷 مدیریت کارگران، سرویس ایاب‌وذهاب و پیمانکاران (`07-workers-module.js`):** ثبت کارکرد روزانه، محاسبه دستمزد ساعتی و کنتراتی، لیست سرویس کارگران و صدور خودکار صورت‌حساب پیمانکاران.
-* **🖨️ خروجی تصویر Ultra-HD با QR کد اختصاصی (`06-reports-canvas.js`, `10-multiselect-pwa.js`):** تولید فاکتورها، حواله‌های حسابداری، گزارش وضعیت رانندگان و لیست‌های انتخاب چندتایی با کیفیت بسیار بالا و فوتر اختصاصی دارای **QR کد برندینگ** جهت ارسال سریع در واتساپ و تلگرام.
-* **☁️ معماری آفلاین‌محور با همگام‌سازی ابری (`01-core-db.js`, `08-cloud-auth-pro.js`):** ذخیره‌سازی آنی در دیتابیس داخلی مرورگر (IndexedDB) به همراه پشتیبان‌گیری ابری، سطوح دسترسی و خروجی بکاپ رمزنگاری‌شده.
-* **🌍 پشتیبانی بومی از زبان‌های منطقه و تقویم شمسی/میلادی (`09-i18n-smart-tools.js`):** تغییر آنی بین زبان‌های **فارسی، عربی، انگلیسی و ترکی** با پشتیبانی کامل از تقویم هجری شمسی و میلادی و چیدمان راست‌به‌چپ (RTL) و چپ‌به‌راست (LTR).
+کوپ‌استاک به صورت بومی با استانداردهای **ایران (کارتن ۱۸۰ عددی، تقویم هجری شمسی و واحد تومان/ریال)**، **آمریکا (کارتن ۳۶۰ عددی / ۳۰ دوجین و دلار)** و **ترکیه (پلاک ترکیه و لیر)** سازگار است.
 
-### 🔥 تحولات و به‌روزرسانی‌های نسخه `v8.10.10`
-* **یکپارچه‌سازی کامل هسته و کش آفلاین:** همگام‌سازی کامل `sw.js` (`coopstock-pwa-v8.10.10`) و تمامی ۳۱ فایل پروژه برای اجرای بدون خطا و آنی در حالت آفلاین.
-* **افزودن فوتر QR کد به تمامی گزارش‌های تصویری:** استانداردسازی و درج فوتر اختصاصی `drawCoopStockViralQrFooter` در گزارش رانندگان، لیست کارکرد و سرویس کارگران، صورت‌حساب پیمانکار و حواله حسابدار.
-* **بهینه‌سازی کامل برای موتورهای جستجو (SEO):** اضافه شدن صفحات اختصاصی `landing.html`، `privacy.html` و فایل‌های `sitemap.xml` و `robots.txt`.
+### ماژول‌ها و مزیت‌های رقابتی کوپ‌استاک
+* **📦 انبارداری هوشمند FIFO و مدیریت پارت‌ها (`04-warehouse-fifo.js`):** صف خروج خودکار بر اساس اولویت ورود (FIFO)، محاسبه لحظه‌ای موجودی و ارزش ریالی انبار، تبدیل خودکار کارتن/شانه/وزن، ثبت شکستگی و ضایعات و انتقال بین انبارها.
+* **🔗 اتصال هوشمند بار خروجی و انتقال به بار ورودی مرجع (`03-entry-media.js`, `04-warehouse-fifo.js`):** امکان متصل کردن هر حواله خروج یا انتقال بین انباری به پارت ورودی مشخص، برای ردیابی دقیق مبدا تا مقصد و محاسبه سود خالص هر بار.
+* **🚛 باسکول دیجیتال، بارنامه و CRM رانندگان (`03-entry-media.js`, `05-history-crm.js`):** ثبت وزن پر، خالی و خالص، پیوست عکس باسکول و بارنامه، مدیریت کرایه و پیش‌کرایه رانندگان و دفتر معین لحظه‌ای مشتریان و تامین‌کنندگان.
+* **👷 مدیریت کارگران و پیمانکاران با حفظ حریم خصوصی تجاری (`07-workers-module.js`):** ثبت کارکرد روزانه، دستمزد ساعتی و کنتراتی، لیست سرویس ایاب‌وذهاب و صورت‌حساب پیمانکار—**همراه با مخفی‌سازی کامل قیمت‌های خرید، فروش و حاشیه سود در بخش کارگران** برای حفظ محرمانگی اطلاعات تجاری.
+* **🖨️ فاکتورهای امضادار 3x Ultra-HD با فوتر QR کد اختصاصی (`06-reports-canvas.js`, `10-multiselect-pwa.js`):** صدور تصویر رسید، حواله حسابدار، گزارش وضعیت رانندگان، لیست کارکرد و سرویس کارگران و کارت انتخاب چندتایی با کیفیت بسیار بالا (3x Ultra-HD)، امضای دیجیتال و **QR کد برندینگ** آماده ارسال در واتساپ و تلگرام.
+* **☁️ دیتابیس آفلاین IndexedDB + همگام‌سازی ابری و لایسنس حرفه‌ای (`01-core-db.js`, `08-cloud-auth-pro.js`):** ذخیره‌سازی فوق‌سریع روی دستگاه، بکاپ‌گیری رمزنگاری‌شده، همگام‌سازی ابری اختیاری با **Supabase** و فعال‌سازی نسخه‌های Pro/Enterprise از طریق **تتر (USDT) و کد ووچر**.
 
-</div>
-
----
-
-<a name="-التوثيق-العربي"></a>
-## 🇸🇦 التوثيق العربي
-
-<div dir="rtl">
-
-### 🚀 ما هو نظام كوب ستوك (CoopStock)؟
-**كوب ستوك (الإصدار v8.10.10)** هو تطبيق ويب تقدمي متكامل وفائق السرعة يعمل **بدون الحاجة إلى اتصال بالإنترنت (Offline-First PWA)**، صُمم خصيصاً لإدارة **المستودعات، المخازن المبردة، الجمعيات التعاونية الزراعية، موازين الشاحنات، النقل، وإدارة القوى العاملة والمقاولين**. بفضل بنيته المعيارية المتطورة (31 ملفاً متكاملاً)، يضمن النظام استمرارية العمل في المواقع النائية والمستودعات مع تقديم تقارير مالية ومخزنية فورية عالية الدقة.
-
-### ✨ المميزات الرئيسية للنظام
-* **📦 نظام إدارة المستودعات الذكي FIFO (`04-warehouse-fifo.js`):** تتبع دقيق للمخزون الفوري، الصرف التلقائي حسب مبدأ الوارد أولاً يُصرف أولاً (FIFO)، وإدارة الهالك والتالف.
-* **🚛 الميزان، بوليصة الشحن وإدارة السائقين (`03-entry-media.js`, `05-history-crm.js`):** حساب الوزن القائم والفارغ والصافي، إرفاق صور الشحنات، وإدارة حسابات السائقين والعملاء والموردين.
-* **👷 إدارة العمال، النقل وحسابات المقاولين (`07-workers-module.js`):** تسجيل الحضور اليومي، حساب الأجور باليومية أو الإنتاج، قوائم نقل العمال، وإصدار فواتير المقاولين تلقائياً.
-* **🖨️ تقارير مرئية فائقة الدقة Ultra-HD مع رمز QR (`06-reports-canvas.js`, `10-multiselect-pwa.js`):** تصدير فواتير وسندات محاسبية وكشوف حسابات السائقين والعمال كصور عالية الجودة مزودة بتذييل **QR Code** للمشاركة الفورية عبر واتساب وتليجرام.
-* **☁️ تخزين محلي فائق السرعة ومزامنة سحابية (`01-core-db.js`, `08-cloud-auth-pro.js`):** حفظ فوري للبيانات عبر IndexedDB مع إمكانية النسخ الاحتياطي السحابي وتصدير البيانات.
-* **🌍 دعم أصيل للغات والتقويمين الهجري الشمسي والميلادي (`09-i18n-smart-tools.js`):** واجهة ذكية تدعم **العربية، الفارسية، الإنجليزية، والتركية** مع تبديل تلقائي لاتجاه الصفحة (RTL/LTR).
+### تحولات نسخه `v8.10.10`
+* **یکپارچه‌سازی کامل هسته آفلاین (`coopstock-pwa-v8.10.10`):** همگام‌سازی کامل Service Worker و تمامی ۳۱ فایل پروژه برای اجرای بدون خطا و نصب سریع روی موبایل و دسکتاپ.
+* **درج فوتر QR کد در تمامی خروجی‌های تصویری:** افزودن `drawCoopStockViralQrFooter` به گزارش رانندگان، لیست کارکرد و سرویس کارگران، صورت‌حساب پیمانکار و حواله حسابدار.
+* **سئوی کامل سه‌زبانه:** بهینه‌سازی ساختار فایل‌ها با `landing.html`، `privacy.html`، `robots.txt` و `sitemap.xml` برای ایندکس سریع در گوگل.
 
 </div>
 
 ---
 
-<a name="-türkçe-dokümantasyon"></a>
-## 🇹🇷 Türkçe Dokümantasyon
+<a name="-türkçe-tanıtım-ve-özellikler"></a>
+## 🇹🇷 Türkçe — Genel Bakış ve Kurumsal Özellikler
 
-### 🚀 CoopStock Nedir?
-**CoopStock (v8.10.10)**; **Tarım Kooperatifleri, Depolar, Soğuk Hava Depoları, Kantar Operasyonları, Lojistik Merkezleri ve İşgücü/Taşeron Yönetimi** için özel olarak geliştirilmiş, sıfır bağımlılığa sahip, ultra hızlı ve **tamamen çevrimdışı çalışabilen (Offline-First PWA)** yeni nesil bir ERP platformudur. Modüler 31 dosyalı mimarisi sayesinde internet erişiminin kısıtlı olduğu tarla, saha ve depolarda kesintisiz çalışırken kurumsal düzeyde **FIFO stok takibi, otomatik muhasebe fişleri, şoför/nakliye cari hesapları, işçi/taşeron hakedişleri ve Ultra-HD QR kodlu görsel raporlar** sunar.
+### Neden CoopStock?
+**CoopStock (`v8.10.10`)**; **yumurta ve kanatlı çiftlikleri, soğuk hava depoları, tarım kooperatifleri, toptan dağıtıcılar ve çok depolu lojistik merkezleri** için sahada test edilmiş, **tamamen çevrimdışı çalışabilen (Offline-First PWA)** yeni nesil bir ERP platformudur. **Sıfır bağımlılığa sahip 31 dosyalı modüler mimarisi** sayesinde internet bağlantısının zayıf olduğu veya hiç olmadığı kırsal depolarda ve çiftliklerde sıfır gecikmeyle çalışır.
 
-### ✨ Öne Çıkan Özellikler ve Yetenekler
-* **📦 Akıllı FIFO Depo ve Stok Motoru (`04-warehouse-fifo.js`):** Anlık stok değerlemesi, İlk Giren İlk Çıkar (FIFO) prensibine göre otomatik parti düşümü, fire/zayiat takibi ve depolar arası transfer yönetimi.
-* **🚛 Dijital Kantar, İrsaliye ve Şoför CRM (`03-entry-media.js`, `05-history-crm.js`):** Brüt, dara ve net ağırlık hesaplama, yük doğrulama için fotoğraf/belge ekleme, şoför avans/navlun cari defterleri ve anlık hesap ekstreleri.
-* **👷 İşgücü, Servis ve Taşeron Hakediş Yönetimi (`07-workers-module.js`):** Günlük puantaj takibi, yevmiye veya parça başı ücret hesaplama, personel servis listeleri ve otomatik taşeron faturalandırma.
-* **🖨️ QR Doğrulamalı Ultra-HD Görsel Raporlar (`06-reports-canvas.js`, `10-multiselect-pwa.js`):** WhatsApp ve Telegram üzerinden anında paylaşılmaya hazır, altında doğrulanabilir **CoopStock QR Altbilgisi** bulunan yüksek çözünürlüklü PNG fişler, muhasebe makbuzları, şoför ekstreleri ve çoklu seçim özetleri.
-* **☁️ Hibrit Yerel-Öncelikli Depolama ve Bulut Senkronizasyonu (`01-core-db.js`, `08-cloud-auth-pro.js`):** IndexedDB tabanlı yıldırım hızında yerel veri kaydı, bulut yedekleme, rol tabanlı erişim kontrolü ve şifreli JSON yedekleme.
-* **🌍 Çok Dilli Yapı ve Dinamik RTL/LTR Desteği (`09-i18n-smart-tools.js`):** **Türkçe, İngilizce, Farsça ve Arapça** arasında anında geçiş, Miladi/Şemsi takvim uyumluluğu ve otomatik yön (LTR/RTL) adaptasyonu.
+CoopStock; **Türkiye standartları (Türk araç plakaları ve TRY para birimi)**, **ABD standartları (360'lı / 30 düzine koli ve USD)** ve **İran standartları (180'li koli ve Şemsi takvim)** ile tam uyumlu çalışır.
 
-### 🔥 `v8.10.10` Sürümündeki Yenilikler
-1. **Birleştirilmiş `v8.10.10` Çekirdek ve Çevrimdışı Önbellek:** Sıfır gecikmeli çevrimdışı açılış için Service Worker (`coopstock-pwa-v8.10.10`), `manifest.json` ve 31 temel dosyanın tamamı senkronize edildi.
-2. **Tüm Görsel Raporlarda QR Markalama Altbilgisi:** Şoför Durum Raporları, İşçi Puantaj ve Servis Listeleri, Taşeron Faturaları ve Çoklu Seçim Muhasebe Fişlerine `drawCoopStockViralQrFooter` entegre edildi.
-3. **Tam SEO ve Keşfedilebilirlik Uyumluluğu:** Maskelenebilir/monokrom PWA ikonlarının yanı sıra özel `landing.html`, `privacy.html`, `robots.txt` ve `sitemap.xml` dosyaları eklendi.
+### Temel Modüller ve Rekabet Avantajları
+* **📦 Akıllı FIFO Depo ve Parti Takibi (`04-warehouse-fifo.js`):** İlk Giren İlk Çıkar (FIFO) prensibine dayalı otomatik sevkiyat kuyruğu, anlık stok değerlemesi, koli/viyol/ağırlık dönüşümü, kırık/fire kaydı ve depolar arası transfer yönetimi.
+* **🔗 Akıllı Çıkış-Giriş Parti Bağlantısı (`03-entry-media.js`, `04-warehouse-fifo.js`):** Çiftlikten alıcıya tam izlenebilirlik ve parti bazlı net kârlılık analizi için her sevkiyatı veya depo transferini doğrudan kaynak giriş partisine bağlayın.
+* **🚛 Dijital Kantar, İrsaliye ve Şoför CRM (`03-entry-media.js`, `05-history-crm.js`):** Brüt, dara ve net ağırlık hesaplama, yük doğrulaması için kamera/fotoğraf ekleme, şoför navlun avansları ve otomatik müşteri/tedarikçi cari hesap defterleri.
+* **👷 Ticari Gizlilik Korumalı İşgücü ve Taşeron Yönetimi (`07-workers-module.js`):** Günlük puantaj takibi, parça başı ve saatlik ücret hesaplama, personel servis listeleri ve taşeron hakediş faturaları—**işçi ekranlarında alış/satış fiyatlarını ve kâr marjlarını gizleyen ticari gizlilik korumasıyla birlikte**.
+* **🖨️ İmzalı 3x Ultra-HD Fişler ve QR Markalama Altbilgisi (`06-reports-canvas.js`, `10-multiselect-pwa.js`):** WhatsApp ve Telegram üzerinden tek dokunuşla paylaşılmaya hazır, dijital imzalı ve doğrulanabilir **CoopStock QR Altbilgili** yüksek çözünürlüklü PNG faturalar, muhasebe fişleri, şoför ekstreleri ve çoklu seçim kartları.
+* **☁️ Yerel-Öncelikli IndexedDB + İsteğe Bağlı Bulut Senkronizasyonu (`01-core-db.js`, `08-cloud-auth-pro.js`):** IndexedDB ile anlık çevrimdışı kayıt, şifreli JSON yedekleme, isteğe bağlı **Supabase bulut senkronizasyonu** ve **USDT (Tether) & Kupon Kodu** ile Pro/Enterprise lisans aktivasyonu.
+
+### `v8.10.10` Sürümündeki Yenilikler
+1. **Birleştirilmiş `v8.10.10` Çevrimdışı Çekirdek (`coopstock-pwa-v8.10.10`):** Kesintisiz çevrimdışı çalışma ve anında PWA güncellemeleri için Service Worker, `manifest.json` ve 31 modüler dosyanın tamamı senkronize edildi.
+2. **Tüm Görsel Raporlarda Evrensel QR Altbilgisi:** Şoför Durum Raporları, İşçi Puantaj ve Servis Listeleri, Taşeron Faturaları ve Çoklu Seçim Muhasebe Fişlerine `drawCoopStockViralQrFooter` entegre edildi.
+3. **Tam SEO ve PWA Optimizasyonu:** Özel `landing.html`, `privacy.html`, `robots.txt`, `sitemap.xml` (`en`, `fa`, `tr` için `hreflang`) ve maskelenebilir/monokrom vektör ikonlar eklendi.
 
 ---
 
-<a name="-modular-architecture-v81010"></a>
-## 🏗️ Modular Architecture (`31 Files` | `2.5 MB` Uncompressed)
+<a name="-architecture--file-structure-v81010"></a>
+## 🏗️ Zero-Build Modular Architecture (`31 Files` | `2.5 MB`)
 
-CoopStock is engineered with strict separation of concerns and zero third-party runtime bloat:
+CoopStock requires **no Node.js build step, bundler, or external CDN runtime**, making it effortless to audit, customize, and deploy directly on **GitHub Pages, Cloudflare Pages, Vercel, Netlify, or any static HTTPS server**:
 
 ```text
 coopstock-v8.10.10/
-├── index.html                  # Main SPA Application Shell
-├── landing.html                # High-Conversion SEO Product Landing Page
-├── privacy.html                # Privacy Policy & Data Sovereignty Disclosure
-├── manifest.json               # PWA Web App Manifest (Maskable & Monochrome Icons)
-├── sw.js                       # Service Worker (coopstock-pwa-v8.10.10 Offline Cache)
-├── robots.txt & sitemap.xml    # Search Engine Indexing & SEO Directives
+├── index.html                    # Main Offline-First SPA Application Shell
+├── landing.html                  # High-Conversion Multilingual SEO Product Landing Page
+├── privacy.html                  # Data Sovereignty & Privacy Policy Page
+├── manifest.json                 # PWA Web App Manifest (Maskable & Monochrome Icons)
+├── sw.js                         # Service Worker (coopstock-pwa-v8.10.10 Offline Cache)
+├── robots.txt & sitemap.xml      # Search Engine Indexing & Trilingual hreflang Sitemap
 ├── css/
-│   ├── base.css                # Core Design Tokens, Typography & Reset
-│   ├── layout-responsive.css   # Adaptive Mobile/Tablet/Desktop Grid & RTL/LTR Rules
-│   ├── modules.css             # Component Styles (Modals, Ledgers, Cards, Tables)
-│   └── themes.css              # Light, Dark & High-Contrast Industrial Themes
+│   ├── base.css                  # Design Tokens, Typography & Core Reset
+│   ├── layout-responsive.css     # Mobile-First Grid & Dynamic RTL/LTR Layout Rules
+│   ├── modules.css               # Ledgers, Modals, Cards, Tables & Interactive UI
+│   └── themes.css                # Light, Dark & High-Contrast Warehouse Themes
 ├── js/
-│   ├── 01-core-db.js           # IndexedDB Engine, State Management & Backup/Restore
-│   ├── 02-ui-boot.js           # App Bootstrapper, Navigation & Toast Notifications
-│   ├── 03-entry-media.js       # Weighbridge Entry, Camera Capture & Media Compression
-│   ├── 04-warehouse-fifo.js    # FIFO Inventory Valuation, Batches & Stock Ledgers
-│   ├── 05-history-crm.js       # Transaction History, Driver & Customer CRM
-│   ├── 06-reports-canvas.js    # Ultra-HD HTML5 Canvas Receipt & Report Generator
-│   ├── 07-workers-module.js    # Workforce Attendance, Transport & Contractor Billing
-│   ├── 08-cloud-auth-pro.js    # Cloud Sync, Auth & Pro Subscription Management
-│   ├── 09-i18n-smart-tools.js  # Multilingual Dictionaries, Jalali Calendar & Smart Tools
-│   └── 10-multiselect-pwa.js   # Batch Selection, Accountant Vouchers & PWA Install Prompts
-└── assets/                     # Vector Logos (SVG) & Multi-Resolution PWA Icons (192/512px)
+│   ├── 01-core-db.js             # IndexedDB Engine, State Store & Encrypted Backup/Restore
+│   ├── 02-ui-boot.js             # App Bootstrapper, Routing & Demo Mode Initializer
+│   ├── 03-entry-media.js         # Weighbridge Entry, Camera Capture & Smart Lot Linking
+│   ├── 04-warehouse-fifo.js      # FIFO Dispatch Queue, Valuation & Multi-Warehouse Transfers
+│   ├── 05-history-crm.js         # Transaction History, Driver Freight & Customer/Supplier CRM
+│   ├── 06-reports-canvas.js      # 3x Ultra-HD Canvas Receipt, Signature & QR Footer Engine
+│   ├── 07-workers-module.js      # Workforce Attendance, Service Rosters & Contractor Billing
+│   ├── 08-cloud-auth-pro.js      # Optional Supabase Cloud Sync, Auth & USDT/Voucher Licensing
+│   ├── 09-i18n-smart-tools.js    # EN/FA/TR Dictionaries, Jalali Calendar & Regional Converters
+│   └── 10-multiselect-pwa.js     # Multi-Select Batch Cards, Accountant Vouchers & PWA Prompts
+└── icons & logos/                # SVG Vector Logos + 192px/512px Standard, Maskable & Monochrome Icons
 ```
 
 ---
 
-## ⚡ Quick Deployment (Static Hosting / Edge / CDN)
+<a name="-about-the-creator--official-channels"></a>
+## 👨‍💻 About the Creator & Official Support Channels
 
-Because **CoopStock** is 100% client-side with zero backend build steps required:
-1. Extract `coopstock-v8.10.10.zip`.
-2. Upload all 31 files to any static host (**GitHub Pages, Cloudflare Pages, Vercel, Netlify, or Nginx/Apache**).
-3. Ensure **HTTPS** is enabled so the Service Worker (`sw.js`) and PWA installation prompt activate automatically.
+**CoopStock** is architected, engineered, and maintained by **Saeed Malekzadeh** — Software Architect, Full-Stack PWA Developer, and AI Solutions Builder focused on digitizing real-world agricultural supply chains, cold storage logistics, and cooperative accounting.
+
+Designed directly from hands-on operational workflows in egg and poultry distribution centers, CoopStock bridges the gap between rugged offline reliability and modern enterprise financial precision.
+
+### 📬 Direct Contact, Community & Official Links
+* **Founder & Lead Developer:** Saeed Malekzadeh
+* **Live Application:** [https://coopstock.xyz/](https://coopstock.xyz/)
+* **60-Second Interactive Demo:** [https://coopstock.xyz/?demo=1](https://coopstock.xyz/?demo=1)
+* **Product Overview & Pricing:** [https://coopstock.xyz/landing.html](https://coopstock.xyz/landing.html)
+* **Direct Support & Licensing (Telegram):** [@saeedaistudio](https://t.me/saeedaistudio)
+* **Instagram:** [@saeedaistudio](https://www.instagram.com/saeedaistudio)
+* **YouTube Tutorials & Updates:** [@saeedaialchemist](https://www.youtube.com/@saeedaialchemist)
+* **Official Email:** [deeas.hedazkelam@gmail.com](mailto:deeas.hedazkelam@gmail.com)
 
 ---
 
 <div align="center">
-  <sub>Built with ❤️ for Cooperatives, Warehouses, and Supply Chain Operators Worldwide. • <strong>CoopStock v8.10.10</strong></sub>
+  <sub>© 2026 <strong>CoopStock</strong> by <strong>Saeed Malekzadeh</strong> • All Rights Reserved • Release <code>v8.10.10</code></sub>
 </div>
