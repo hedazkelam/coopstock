@@ -72,7 +72,7 @@
       }
     })();
 
-    /* رفع قطعی باگ بالا ماندن مودال‌ها و گپ زیر کیبورد در موبایل و PWA — نسخه ۸.۱۰.۹ */
+    /* رفع قطعی باگ بالا ماندن مودال‌ها و گپ زیر کیبورد در موبایل و PWA — نسخه ۸.۱۰.۱۰ */
     (function setupViewportKeyboardFix() {
       var root = document.documentElement;
       function syncVV() {
@@ -114,7 +114,7 @@
     })();
 
     /* =========================================================================
-       موتور سراسری انتخاب چندتایی و گزارش‌ساز دوحالته (اطلاع‌رسانی / حواله حسابدار) — نسخه ۸.۱۰.۹
+       موتور سراسری انتخاب چندتایی و گزارش‌ساز دوحالته (اطلاع‌رسانی / حواله حسابدار) — نسخه ۸.۱۰.۱۰
        ========================================================================= */
     const MS_SCOPES = {
       history:     { listId: 'history-list',             btnId: 'ms-btn-history',     fa: 'ثبت‌های تاریخچه',      en: 'History Records',       tr: 'Geçmiş Kayıtlar' },
@@ -613,7 +613,7 @@
       });
       const totalRowsH = rowHeights.reduce((a, b) => a + b + 12, 0);
       const noteH = customNote ? 56 : 0;
-      const H = 36 + 136 + 18 + (noteH ? noteH + 14 : 0) + totalRowsH + 16 + 84 + 52;
+      const H = 36 + 136 + 18 + (noteH ? noteH + 14 : 0) + totalRowsH + 16 + 84 + 112;
 
       const avImg = await loadCanvasImage(bp.logo || '');
       if (seq !== _msState.renderSeq) return;
@@ -720,9 +720,13 @@
       ctx.fillStyle = primaryCol; ctx.font = `800 26px ${fontBase}`;
       ctx.fillText(fmtMoney(totalAmt), endX, y + 42);
 
-      ctx.textAlign = 'center';
-      ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
-      ctx.fillText(`CoopStock v8.10.9 • ${title}`, W / 2, H - 22);
+      if (typeof drawCoopStockViralQrFooter === 'function') {
+        drawCoopStockViralQrFooter(ctx, W, H, pad, C, fontBase, title, bp.name || '');
+      } else {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
+        ctx.fillText(`CoopStock v8.10.10 • ${title}`, W / 2, H - 22);
+      }
 
       _msState.dataUrl = canvas.toDataURL('image/png');
       _msState.filename = buildExportFileName('Selected-Report', 'png');

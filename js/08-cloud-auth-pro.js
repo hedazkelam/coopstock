@@ -1,5 +1,5 @@
     /* =========================================================================
-       ۱۵.۵. سیستم احراز هویت ابری واقعی (Supabase) و پنل مدیریت کاربران (v8.10.9)
+       ۱۵.۵. سیستم احراز هویت ابری واقعی (Supabase) و پنل مدیریت کاربران (v8.10.10)
        ========================================================================= */
     function getCloudCfg() {
       const url = (HARDCODED_CLOUD.sbUrl || state.settings.sbUrl || '').trim().replace(/\/+$/, '');
@@ -357,7 +357,7 @@
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
           }
-          showToast(t('خوش آمدید به CoopStock نسخه ۸.۱۰.۹', 'Welcome to CoopStock v8.10.9', 'CoopStock v8.10.9 sürümüne hoş geldiniz'));
+          showToast(t('خوش آمدید به CoopStock نسخه ۸.۱۰.۱۰', 'Welcome to CoopStock v8.10.10', 'CoopStock v8.10.10 sürümüne hoş geldiniz'));
         } else {
           showAuthGateAlert(t('نام کاربری یا رمز عبور اشتباه است.', 'Invalid username or password.', 'Kullanıcı adı veya şifre hatalı.'), 'err');
         }
@@ -703,7 +703,7 @@
       if (!ta) return;
       if (isCloudAdmin()) {
         ta.value = `-- ============================================================================
--- CoopStock v8.10.9 — Master Cloud Auth, Device License Lock, USDT Pro, Visits & Sync
+-- CoopStock v8.10.10 — Master Cloud Auth, Device License Lock, USDT Pro, Visits & Sync
 -- ============================================================================
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
@@ -793,7 +793,7 @@ CREATE POLICY "Anyone insert app_visits" ON public.app_visits FOR INSERT TO anon
 DROP POLICY IF EXISTS "Admin read app_visits" ON public.app_visits;
 CREATE POLICY "Admin read app_visits" ON public.app_visits FOR SELECT TO authenticated USING (public.is_super_admin());`;
       } else {
-        ta.value = `-- CoopStock v8.10.9 — Personal Cloud Backup & Sync Table
+        ta.value = `-- CoopStock v8.10.10 — Personal Cloud Backup & Sync Table
 CREATE TABLE IF NOT EXISTS public.coopstock_sync (
     owner_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
     payload JSONB NOT NULL DEFAULT '{}'::jsonb,
@@ -818,7 +818,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
     }
 
     /* =========================================================================
-       ۱۵.۶. قفل سخت‌افزاری دستگاه، اعتبارسنجی لایسنس ابری، پرداخت تتر Pro و پنل سوپرادمین (نسخه ۸.۱۰.۹)
+       ۱۵.۶. قفل سخت‌افزاری دستگاه، اعتبارسنجی لایسنس ابری، پرداخت تتر Pro و پنل سوپرادمین (نسخه ۸.۱۰.۱۰)
        ========================================================================= */
     const DEFAULT_USDT_TRC20_WALLET = 'TPoH5von9EieKngbvifrU53N8HsrVAaYBG';
 
@@ -1477,7 +1477,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
     }
 
     /* =========================================================================
-       ۱۵.۸. مرکز فرماندهی، داشبورد آماری و ردیاب هوشمند بازدیدهای سوپرادمین (v8.10.9)
+       ۱۵.۸. مرکز فرماندهی، داشبورد آماری و ردیاب هوشمند بازدیدهای سوپرادمین (v8.10.10)
        ========================================================================= */
     state.cloud.visits = state.cloud.visits || [];
     state.cloud.visitsTableMissing = false;
@@ -2207,7 +2207,7 @@ CREATE POLICY "Users manage own sync" ON public.coopstock_sync
       }
     }
 
-    // === تاریخچه تغییر آدرس کیف پول تتر در بخش مدیریت کل (نسخه ۸.۱۰.۹) ===
+    // === تاریخچه تغییر آدرس کیف پول تتر در بخش مدیریت کل (نسخه ۸.۱۰.۱۰) ===
     const WALLET_HISTORY_STORAGE_KEY = 'coopstock_wallet_history_v1';
 
     function getWalletChangeHistory() {

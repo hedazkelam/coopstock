@@ -1030,7 +1030,7 @@
       if (!document.getElementById('worker-report-modal').classList.contains('hidden')) renderWorkerReportModal();
       showToast('واریزی ذخیره شد');
     }
-    // موتور تسویه خودکار علی‌الحساب کارگران به ترتیب قدیمی‌ترین‌ها (FIFO — نسخه ۸.۱۰.۹)
+    // موتور تسویه خودکار علی‌الحساب کارگران به ترتیب قدیمی‌ترین‌ها (FIFO — نسخه ۸.۱۰.۱۰)
     function computeWorkerFifoAllocation(workerId = 'all', whId = state.activeWarehouseId) {
       const activePayIds = new Set((state.payments || []).map(p => p && p.id).filter(Boolean));
       const recs = getScopedRecords(state.records, whId).filter(r =>
@@ -1872,7 +1872,7 @@
     }
 
     /* =========================================================================
-       گزارش تفکیک‌شده رانندگان تسویه‌شده و تسویه‌نشده (PNG Ultra-HD + متن — نسخه ۸.۱۰.۹)
+       گزارش تفکیک‌شده رانندگان تسویه‌شده و تسویه‌نشده (PNG Ultra-HD + متن — نسخه ۸.۱۰.۱۰)
        ========================================================================= */
     function openDriversSettlementReportModal(modeOverride) {
       const cur = modeOverride || (state.driverPayFilter === 'settled' ? 'settled' : (state.driverPayFilter === 'unpaid' ? 'unpaid' : 'unpaid'));
@@ -1998,7 +1998,7 @@
       let H = 36 + 136 + 22 + 96 + 24;
       if (showUnpaid) H += 48 + uCount * (rowH + 8) + 20;
       if (showSettled) H += 48 + sCount * (rowH + 8) + 20;
-      H += 56;
+      H += 112;
 
       const avImg = await loadCanvasImage(bp.logo || '');
       if (seq !== state.driversRep.renderSeq) return;
@@ -2110,9 +2110,13 @@
         drawSection(en ? `Settled Drivers (${settledList.length})` : `رانندگان تسویه‌شده (${fmtNum(settledList.length)} نفر)`, settledList, false);
       }
 
-      ctx.textAlign = 'center';
-      ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
-      ctx.fillText(`CoopStock v8.10.9 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
+      if (typeof drawCoopStockViralQrFooter === 'function') {
+        drawCoopStockViralQrFooter(ctx, W, H, pad, C, fontBase, t('گزارش وضعیت رانندگان', 'Drivers Status Report', 'Sürücü Durum Raporu'), bp.name || '');
+      } else {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
+        ctx.fillText(`CoopStock v8.10.10 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
+      }
 
       const dataUrl = canvas.toDataURL('image/png');
       state.driversRep.dataUrl = dataUrl;

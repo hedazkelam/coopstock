@@ -1,5 +1,5 @@
     /* =========================================================================
-       ماژول مدیریت پیمانکار / کارگر ارشد و صورت‌حساب دوره‌ای کارگران — نسخه ۸.۱۰.۹
+       ماژول مدیریت پیمانکار / کارگر ارشد و صورت‌حساب دوره‌ای کارگران — نسخه ۸.۱۰.۱۰
        ========================================================================= */
     function isDeductionCategory(cat) {
       return String(cat || '').includes('کسر') || String(cat || '').includes('جریمه');
@@ -51,7 +51,7 @@
         <button type="button" class="choice-btn ${state.form.workerId === w.id ? 'active' : ''}" onclick="state.form.workerId='${w.id}';renderEntryWorkerPicker()">${escapeHtml(w.name)}</button>`).join('');
     }
 
-    /* --- مدیریت چند حساب بانکی مجزا برای پیمانکار + ارسال مستقیم به شبکه‌های اجتماعی (نسخه ۸.۱۰.۹) --- */
+    /* --- مدیریت چند حساب بانکی مجزا برای پیمانکار + ارسال مستقیم به شبکه‌های اجتماعی (نسخه ۸.۱۰.۱۰) --- */
     function normalizeCardDigits(raw) {
       return toEnDigits(String(raw || '')).replace(/[^0-9]/g, '');
     }
@@ -926,7 +926,7 @@
       });
       const rowsTotalH = wrappedRows.reduce((a, b) => a + b.h + 10, 0);
       const photoBlockH = cargoImg ? 420 : 0;
-      const H = 36 + 148 + 20 + rowsTotalH + (photoBlockH ? 14 + photoBlockH : 0) + 64;
+      const H = 36 + 148 + 20 + rowsTotalH + (photoBlockH ? 14 + photoBlockH : 0) + 114;
       const { canvas, ctx } = createHiDPICanvas(W, H, 3);
 
       ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
@@ -982,9 +982,13 @@
         ctx.fillText(t('عکس بار', 'Cargo Photo', 'Yük Fotoğrafı'), pad + 96, y + 350);
       }
 
-      ctx.textAlign = 'center';
-      ctx.fillStyle = C.muted; ctx.font = `700 17px ${fontBase}`;
-      ctx.fillText(`CoopStock v8.10.9 • ${t('گزارش اختصاصی کارکرد کارگران', 'Crew Work Report', 'Ekip İş Raporu')}`, W / 2, H - 28);
+      if (typeof drawCoopStockViralQrFooter === 'function') {
+        drawCoopStockViralQrFooter(ctx, W, H, pad, C, fontBase, t('گزارش اختصاصی کارکرد کارگران', 'Crew Work Report', 'Ekip İş Raporu'), bp.name || '');
+      } else {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = C.muted; ctx.font = `700 17px ${fontBase}`;
+        ctx.fillText(`CoopStock v8.10.10 • ${t('گزارش اختصاصی کارکرد کارگران', 'Crew Work Report', 'Ekip İş Raporu')}`, W / 2, H - 28);
+      }
 
       state.workerJobShare.dataUrl = canvas.toDataURL('image/png');
       state.workerJobShare.filename = buildExportFileName('Crew-Job', 'png');
@@ -1037,7 +1041,7 @@
     }
 
     // =========================================================================
-    // گزارش لیست‌وار فیلترشده سرویس‌ها و بارهای کارگران (نسخه ۸.۱۰.۹)
+    // گزارش لیست‌وار فیلترشده سرویس‌ها و بارهای کارگران (نسخه ۸.۱۰.۱۰)
     // =========================================================================
     const _wkjrState = { dataUrl: '', blob: null, filename: 'worker-jobs-list.png' };
 
@@ -1143,7 +1147,7 @@
       };
       const fontBase = isLtr() ? 'Inter, system-ui, sans-serif' : 'Vazirmatn, Tahoma, sans-serif';
       const maxRows = Math.min(jobs.length, 32);
-      const W = 960, rowH = 44, headH = 215, footH = 115;
+      const W = 960, rowH = 44, headH = 215, footH = 148;
       const H = headH + (maxRows * rowH) + (jobs.length > maxRows ? 38 : 0) + footH;
       const { canvas, ctx } = createHiDPICanvas(W, H, 3);
       ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
@@ -1190,8 +1194,12 @@
         ctx.fillText(`+ ${fmtNum(jobs.length - maxRows)} ${t('مورد دیگر (لیست کامل در متن گزارش)', 'more items in text', 'kayıt daha (tam metinde)')}`, W / 2, y + 6);
       }
 
-      ctx.textAlign = 'center'; ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
-      ctx.fillText(`CoopStock v${APP_VERSION}  •  ${dateLbl}`, W / 2, H - 46);
+      if (typeof drawCoopStockViralQrFooter === 'function') {
+        drawCoopStockViralQrFooter(ctx, W, H - 36, 50, C, fontBase, t('لیست سرویس‌ها و بارهای کارگران', 'Worker Jobs List', 'İşçi Servis Listesi'), dateLbl);
+      } else {
+        ctx.textAlign = 'center'; ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
+        ctx.fillText(`CoopStock v${APP_VERSION}  •  ${dateLbl}`, W / 2, H - 46);
+      }
 
       _wkjrState.dataUrl = canvas.toDataURL('image/png');
       _wkjrState.filename = buildExportFileName('Crew-Jobs-List', 'png');
@@ -1540,7 +1548,7 @@
       };
       const fontBase = ltr ? 'Inter, system-ui, sans-serif' : 'Vazirmatn, Tahoma, sans-serif';
       const W = 1000, pad = 42, innerW = W - pad * 2, rowH = 62;
-      const H = 36 + 140 + 20 + rows.length * (rowH + 8) + 60;
+      const H = 36 + 140 + 20 + rows.length * (rowH + 8) + 112;
       const avImg = await loadCanvasImage(bp.logo || '');
       if (seq !== state.workerPayout.renderSeq) return;
       const { canvas, ctx } = createHiDPICanvas(W, H, 3);
@@ -1591,9 +1599,13 @@
         y += rowH + 8;
       });
 
-      ctx.textAlign = 'center';
-      ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
-      ctx.fillText(`CoopStock v8.10.9 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
+      if (typeof drawCoopStockViralQrFooter === 'function') {
+        drawCoopStockViralQrFooter(ctx, W, H, pad, C, fontBase, t('رسید تسویه دستمزد کارگر', 'Worker Wage Payout Slip', 'İşçi Ücret Ödeme Makbuzu'), bp.name || '');
+      } else {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = C.muted; ctx.font = `700 15px ${fontBase}`;
+        ctx.fillText(`CoopStock v8.10.10 — ${bp.name || 'Smart Egg Warehouse'}`, W / 2, H - 24);
+      }
 
       const dataUrl = canvas.toDataURL('image/png');
       state.workerPayout.dataUrl = dataUrl;
@@ -2062,7 +2074,7 @@
 
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 16px ${fontBase}`;
-      if (typeof drawCoopStockViralQrFooter === 'function') drawCoopStockViralQrFooter(ctx, W, H, pad, C, fontBase, t('صورت‌حساب کارکرد کارگران', 'Crew Statement', 'Ekip Hesap Ekstresi'), periodLbl); else ctx.fillText(`CoopStock v8.10.9 • ${periodLbl}`, W / 2, H - 26);
+      if (typeof drawCoopStockViralQrFooter === 'function') drawCoopStockViralQrFooter(ctx, W, H, pad, C, fontBase, t('صورت‌حساب کارکرد کارگران', 'Crew Statement', 'Ekip Hesap Ekstresi'), periodLbl); else ctx.fillText(`CoopStock v8.10.10 • ${periodLbl}`, W / 2, H - 26);
 
       state.workerRep.dataUrl = canvas.toDataURL('image/png');
       state.workerRep.filename = buildExportFileName('Worker-Statement', 'png');
@@ -2194,7 +2206,7 @@
 
     
     /* =========================================================================
-       ۱۵.۵. گزارش اختصاصی کارفرمای کارگران (لیست تمیز، بدون عکس بار، PNG + متن + PDF — نسخه ۸.۱۰.۹)
+       ۱۵.۵. گزارش اختصاصی کارفرمای کارگران (لیست تمیز، بدون عکس بار، PNG + متن + PDF — نسخه ۸.۱۰.۱۰)
        ========================================================================= */
     function syncWorkerEmployerPeriodBtns(mode) {
       state.workerEmpRep.period = mode;
@@ -2517,7 +2529,7 @@
 
       ctx.textAlign = 'right';
       ctx.fillStyle = C.muted; ctx.font = `700 17px ${fontBase}`;
-      if (typeof drawCoopStockViralQrFooter === 'function') drawCoopStockViralQrFooter(ctx, W, H, pad, C, fontBase, 'گزارش اختصاصی کارفرمای کارگران', ''); else ctx.fillText('CoopStock • گزارش اختصاصی کارفرمای کارگران (نسخه ۸.۱۰.۹)', W - pad, H - 18);
+      if (typeof drawCoopStockViralQrFooter === 'function') drawCoopStockViralQrFooter(ctx, W, H, pad, C, fontBase, 'گزارش اختصاصی کارفرمای کارگران', ''); else ctx.fillText('CoopStock • گزارش اختصاصی کارفرمای کارگران (نسخه ۸.۱۰.۱۰)', W - pad, H - 18);
 
       const fname = buildExportFileName('Crew-Employer', 'png');
       state.workerEmpRep.filename = fname;
@@ -2589,7 +2601,7 @@
           </div>
           <div style="text-align:left;font-size:10.5px;color:#4b5563;">
             <div>تاریخ چاپ: ${toFaDigits(getShamsiDateEn(0))}</div>
-            <div>CoopStock v8.10.9</div>
+            <div>CoopStock v8.10.10</div>
           </div>
         </div>
         <div class="pr-kpi-grid">
@@ -2630,7 +2642,7 @@
     }
 
 /* =========================================================================
-       ماژول ارسال گزارش اختصاصی تک‌بار (PNG + عکس‌های اصلی + تفکیک مالی) — نسخه ۸.۱۰.۹
+       ماژول ارسال گزارش اختصاصی تک‌بار (PNG + عکس‌های اصلی + تفکیک مالی) — نسخه ۸.۱۰.۱۰
        ========================================================================= */
     function getRecordAttachedPhotos(r) {
       if (!r) return [];
@@ -2887,7 +2899,7 @@
       // فوتر
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted; ctx.font = `700 17px ${fontBase}`;
-      if (typeof drawCoopStockViralQrFooter === 'function') drawCoopStockViralQrFooter(ctx, W, H, pad, C, fontBase, 'گزارش اختصاصی ثبت انبار', ''); else ctx.fillText(`CoopStock نسخه ۸.۱۰.۹ • گزارش اختصاصی ثبت انبار`, W / 2, H - 28);
+      if (typeof drawCoopStockViralQrFooter === 'function') drawCoopStockViralQrFooter(ctx, W, H, pad, C, fontBase, 'گزارش اختصاصی ثبت انبار', ''); else ctx.fillText(`CoopStock نسخه ۸.۱۰.۱۰ • گزارش اختصاصی ثبت انبار`, W / 2, H - 28);
 
       state.recordShare.dataUrl = canvas.toDataURL('image/png');
       state.recordShare.filename = buildExportFileName('Load-Card', 'png');
