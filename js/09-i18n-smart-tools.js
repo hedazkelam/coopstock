@@ -621,8 +621,6 @@
        ========================================================================= */
     const CoopI18n = (() => {
       const EXACT = {
-        '🌐 صفحه معرفی و خرید اشتراک': '🌐 Product Overview & Pricing',
-        '🚀 اجرای دمو': '🚀 Launch Live Demo',
         'سرور ابری و همگام‌سازی (Supabase)': 'Cloud Server & Sync (Supabase)',
         'مرکز فرماندهی': 'Command Center',
         'مرکز فرماندهی سوپرادمین': 'SuperAdmin Command Center',
@@ -3689,8 +3687,6 @@
     }
 
     const TR_EXACT = {
-        '🌐 صفحه معرفی و خرید اشتراک': '🌐 Tanıtım ve Abonelik Sayfası',
-        '🚀 اجرای دمو': '🚀 Canlı Demoyu Başlat',
         'سرور ابری و همگام‌سازی (Supabase)': 'Bulut Sunucu ve Senkronizasyon (Supabase)',
         'صفحه معرفی و خرید اشتراک': 'Tanıtım ve Abonelik Sayfası',
         'صفحه معرفی و وب‌سایت رسمی': 'Resmi Web Sitesi ve Tanıtım',
